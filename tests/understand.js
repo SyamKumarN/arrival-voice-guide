@@ -125,6 +125,7 @@ export async function runUnderstand(data, rates) {
     check('Without an AI answer, the rules shops card stays', formToParsed(G({ intent: 'out_of_scope', answer: '' }), parse(t, {}), null) === null);
   }
   check('AI "back" for "back to exchange": the exchange the rules heard wins', formToParsed(G({ intent: 'back' }), parse('back to exchange', {}), initialState('en-IN')) === null);
+  check('AI missed the terminal the rules heard ("టెర్మినల్ 3 దుబాయ్"): the terminal is kept', (formToParsed(G({ intent: 'exchange', airport: 'DXB', terminal: 'none' }), parse('టెర్మినల్ 3 దుబాయ్ డబ్బు మార్చాలి', {}), initialState('te-IN')) || {}).terminal === 'T3');
   check('AI hotel booking for "hotel going": the taxi the rules heard wins', formToParsed(G({ intent: 'hotel_booking' }), parse('hotel going', {}), initialState('en-IN')) === null);
   check('AI money tips for the single word "money": exchange wins', formToParsed(G({ intent: 'money_tips' }), parse('money', {}), initialState('en-IN')) === null);
   check('AI form "none" → the rules decide', formToParsed(G({}), parse('next', {})) === null);

@@ -18,7 +18,7 @@ const AIRPORTS = {
 const TERMINAL_WORDS = ['terminal', 'terminals', 'termnal', 'tarminal', 't', 'टर्मिनल', 'टरमिनल', 'टर्मिनस', 'టెర్మినల్', 'టర్మినల్'];
 // Numbers that can follow "terminal"
 const TERMINAL_NUMBERS = {
-  1: 1, 2: 2, 3: 3, 4: 4,
+  1: 1, 2: 2, 3: 3, 4: 4, '1ord': 1, '2ord': 2, '3ord': 3, '4ord': 4,
   one: 1, two: 2, three: 3, four: 4,
   'वन': 1, 'टू': 2, 'थ्री': 3, 'फोर': 4, 'వన్': 1, 'టూ': 2, 'త్రీ': 3, 'ఫోర్': 4,
   ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4,
@@ -42,7 +42,7 @@ function terminalNumber(tok) {
 }
 // Ordinals said before "terminal": "teesra terminal", "third terminal"
 const ORDINALS = {
-  first: 1, second: 2, third: 3, fourth: 4,
+  first: 1, second: 2, third: 3, fourth: 4, '1ord': 1, '2ord': 2, '3ord': 3, '4ord': 4,
   pehla: 1, pahla: 1, pehle: 1, dusra: 2, doosra: 2, dusre: 2, teesra: 3, tisra: 3, teesre: 3, chautha: 4,
   'पहला': 1, 'पहले': 1, 'दूसरा': 2, 'दूसरे': 2, 'तीसरा': 3, 'तीसरे': 3, 'चौथा': 4, 'चौथे': 4,
   'మొదటి': 1, 'రెండో': 2, 'రెండవ': 2, 'మూడో': 3, 'మూడవ': 3, 'నాలుగో': 4, 'నాలుగవ': 4, 'మూడ్': 3, 'ఒకటో': 1, 'ఒకటవ': 1,
@@ -362,11 +362,26 @@ const CURRENCY_FILLERS = ['us', 'american', 'uae', 'emirati', 'thai', 'indian', 
 const SPEECH_FIXES = [
   [/(^| )ది రా(ము|మ్)/g, '$1దిరా$2'],          // "ది రాములు" → "దిరాములు" (dirhams)
   [/(^| )ది ర్హా/g, '$1దిర్హా'],
-  [/(^| )(టర్నల్|టెర్నల్|టర్మినల్|టెర్మినల|టర్మనల్)(?= |$)/g, '$1టెర్మినల్'],
+  [/(^| )(టర్నల్|టెర్నల్|టర్మినల్|టెర్మినల|టర్మనల్|టెర్మినలు|టర్మినలు|టెర్మినాల్)(?= |$)/g, '$1టెర్మినల్'],
   [/(^| )(टर्नल|टरनल|टर्मिनस)(?= |$)/g, '$1टर्मिनल'],
   [/(^| )(turnal|ternal|terminus|termi nal)(?= |$)/g, '$1terminal'],
   [/(^| )launch(?= |$)/g, '$1lunch'], [/(^| )लॉन्च(?= |$)/g, '$1लंच'], [/(^| )లాంచ్(?= |$)/g, '$1లంచ్'],   // "launch" heard for "lunch"
 ];
+// "3rd" / "3వ" / "3వది" / "3रा" come apart in normalise ("3 rd"): join them back into one ordinal ("3rd")
+const ORD_SUFFIX = ['st', 'nd', 'rd', 'th', 'వ', 'వది', 'ో', 'రా', 'रा', 'री', 'रे', 'वां', 'वाँ'];
+function joinOrdinals(tokens) {
+  const out = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (/^[1-4]$/.test(tokens[i]) && ORD_SUFFIX.includes(tokens[i + 1])) { out.push(tokens[i] + 'ord'); i++; }
+    else out.push(tokens[i]);
+  }
+  return out;
+}
+// "T" said as a letter: "టీ త్రీ", "టి 3", "टी 3", "टी थ्री", "t three"
+const T_LETTERS = ['t', 'టీ', 'టి', 'टी'];
+const T_NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, 'వన్': 1, 'టూ': 2, 'త్రీ': 3, 'ఫోర్': 4, 'वन': 1, 'टू': 2, 'थ्री': 3, 'फोर': 4, 'फ़ोर': 4 };
+const tAfter = (tok) => (/^[1-4]$/.test(tok || '') ? Number(tok) : T_NUMBER_WORDS[tok] || null);
+
 export function fixSpeech(text) {
   let t = ' ' + text + ' ';
   for (const [re, to] of SPEECH_FIXES) t = t.replace(re, to);
@@ -460,7 +475,7 @@ export function findPrice(tokens, localCurrency = null) {
 export function parse(raw, ctx = {}) {
   const base = normalise(raw);
   base.tokens = fixSpeech(base.tokens.join(' ')).split(' ').filter(Boolean);
-  const tokens = splitJoined(base.tokens);
+  const tokens = joinOrdinals(splitJoined(base.tokens));
   const p = { norm: tokens.join(' '), tokens };
 
   // Airport (ignore "singapore dollar", which is a currency)
@@ -476,12 +491,13 @@ export function parse(raw, ctx = {}) {
   let terminal = null;
   for (let i = 0; i < tokens.length && !terminal; i++) {
     const t = tokens[i];
+    if (T_LETTERS.includes(t) && t !== 't' && tAfter(tokens[i + 1])) { terminal = 'T' + tAfter(tokens[i + 1]); continue; }
     const isTermWord = TERMINAL_WORDS.includes(t) || /^(टर्मिनल|టెర్మినల్|టర్మినల్)/.test(t);
     if (!isTermWord) continue;
     const after = terminalNumber(tokens[i + 1]);
     const before = ORDINALS[tokens[i - 1]];
     // A lone "t" only counts with a digit right after it ("t3"), not "t two".
-    if (t === 't') { if (/^[1-4]$/.test(tokens[i + 1] || '')) terminal = 'T' + tokens[i + 1]; continue; }
+    if (t === 't') { if (tAfter(tokens[i + 1])) terminal = 'T' + tAfter(tokens[i + 1]); continue; }
     if (after) terminal = 'T' + after;
     else if (before) terminal = 'T' + before;
   }
@@ -495,6 +511,8 @@ export function parse(raw, ctx = {}) {
     const m = p.norm.match(/(?:terminal|टर्मिनल|టెర్మినల్)\s+(?:number|no|nambar|नंबर|నంబర్)\s+(\S+)/);
     if (m && TERMINAL_NUMBERS[m[1]]) terminal = 'T' + TERMINAL_NUMBERS[m[1]];
   }
+  // "Dubai 3వది" / "Dubai 3rd": an ordinal digit right with the airport name means the terminal
+  if (!terminal && airport) { const o = tokens.find((t) => /^[1-4]ord$/.test(t)); if (o) terminal = 'T' + o[0]; }
   // "Emirates terminal" is Dubai T3; "flydubai" is mostly T2
   if (!terminal && (airport === 'DXB' || ctx.airport === 'DXB' || hasAny(p, ['emirates', 'एमिरेट्स', 'ఎమిరేట్స్']))) {
     if (hasAny(p, ['emirates', 'एमिरेट्स', 'ఎమిరేట్స్'])) { terminal = 'T3'; airport = airport || (ctx.airport ? null : 'DXB'); }
@@ -685,7 +703,7 @@ export function parse(raw, ctx = {}) {
   }
   const priceCheck = hasAny(p, PRICE_CHECK);
   // Telugu "టీ" on its own is tea, unless it's "T 3"
-  if (!offtopic && !intent && !topic && tokens.some((t, k) => t === 'టీ' && !/^[1-4]$/.test(tokens[k + 1] || ''))) offtopic = 'food';
+  if (!offtopic && !intent && !topic && tokens.some((t, k) => t === 'టీ' && !tAfter(tokens[k + 1]))) offtopic = 'food';
   // "Hello, this is Syam" / "నా పేరు శ్యామ్": greet them by name; nothing else said → a greeting
   const name = findName(raw);
   if (name && !topic && !intent && !command && !airport && !terminal && !offtopic && !stage && !price) topic = 'greet';

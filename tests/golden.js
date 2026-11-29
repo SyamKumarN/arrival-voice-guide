@@ -13,6 +13,8 @@ const DUBAI_T1_ROUTE = { en: ['Dubai terminal 1 change money', 'yes'], hi: ['द
 const isRoute = (s) => s.mode === 'route';
 const noRoute = (s) => s.mode !== 'route';
 const staff = (r, intent) => r.staff && (!intent || r.staff.intent === intent);
+// Airport and terminal both understood, and no "which terminal?" asked (nor a tea / off-topic reply)
+const at = (airport, terminal) => (r, s) => s.airport === airport && s.terminal === terminal && s.expecting !== 'terminal' && r.kind !== 'offtopic';
 
 export const GOLDEN = [
   { id: 1, about: 'Landed, airport only: ask the terminal, no route', setup: {},
@@ -248,6 +250,49 @@ export const GOLDEN = [
     q: { en: 'water', hi: 'पानी', te: 'నీళ్ళు' }, ok: (r, s, l) => sorryFirst(r, l) && staff(r, 'water') },
   { id: 107, bug: 'r2-2', about: 'R2: a name never delays an emergency (lost child still first, help card)', setup: {},
     q: { en: 'My name is Syam, my child is lost', hi: 'मेरा नाम श्याम है, मेरा बच्चा खो गया', te: 'నా పేరు శ్యామ్, మా పాప కనిపించట్లేదు' }, ok: (r) => r.topic === 'emergency' && staff(r, 'help') },
+  // ---- Airport + terminal in any order and any form (Telugu demo bug) ----
+  { id: 108, bug: 'term', about: 'Place: airport first, digit ("Dubai terminal 3")', setup: {}, q: { en: 'Dubai terminal 3', hi: 'दुबई टर्मिनल 3', te: 'దుబాయ్ టెర్మినల్ 3' }, ok: at('DXB', 'T3') },
+  { id: 109, bug: 'term', about: 'Place: terminal first ("terminal 3 Dubai")', setup: {}, q: { en: 'terminal 3 Dubai', hi: 'टर्मिनल 3 दुबई', te: 'టెర్మినల్ 3 దుబాయ్' }, ok: at('DXB', 'T3') },
+  { id: 110, bug: 'term', about: 'Place: digit ordinal before "terminal" (3rd / 3रा / 3వ)', setup: {}, q: { en: 'Dubai 3rd terminal', hi: 'दुबई 3रा टर्मिनल', te: 'దుబాయ్‌లో 3వ టెర్మినల్' }, ok: at('DXB', 'T3') },
+  { id: 111, bug: 'term', about: 'Place: mixed script ("దుబాయ్ లో 3rd terminal", "Dubai mein 3rd terminal")', setup: {}, q: { en: 'I am at the 3rd terminal in Dubai', hi: 'Dubai mein 3rd terminal', te: 'దుబాయ్ లో 3rd terminal' }, ok: at('DXB', 'T3') },
+  { id: 112, bug: 'term', about: 'Place: spaced forms ("T 3", "टी 3", "3 వ")', setup: {}, q: { en: 'Dubai T 3', hi: 'दुबई टी 3', te: 'దుబాయ్ 3 వ టెర్మినల్' }, ok: at('DXB', 'T3') },
+  { id: 113, bug: 'term', about: 'Place: ordinal without the word terminal ("దుబాయ్ 3వది", "the third terminal")', setup: {}, q: { en: 'Dubai, the third terminal', hi: 'दुबई, तीसरा टर्मिनल', te: 'దుబాయ్ 3వది' }, ok: at('DXB', 'T3') },
+  { id: 114, bug: 'term', about: 'Place: number words (three / तीन / మూడు)', setup: {}, q: { en: 'Dubai terminal three', hi: 'दुबई टर्मिनल तीन', te: 'దుబాయ్ టెర్మినల్ మూడు' }, ok: at('DXB', 'T3') },
+  { id: 115, bug: 'term', about: 'Place: ordinal word first, airport last (third / तीसरा / మూడో)', setup: {}, q: { en: 'third terminal Dubai', hi: 'तीसरा टर्मिनल दुबई', te: 'మూడో టెర్మినల్ దుబాయ్' }, ok: at('DXB', 'T3') },
+  { id: 116, bug: 'term', about: 'Place: "tree" (speech slip) / तीसरे … पर / మూడవ', setup: {}, q: { en: 'Dubai terminal tree', hi: 'दुबई के तीसरे टर्मिनल पर', te: 'దుబాయ్ మూడవ టెర్మినల్' }, ok: at('DXB', 'T3') },
+  { id: 117, bug: 'term', about: 'Place: "T three" / थ्री / మూడవది', setup: {}, q: { en: 'Dubai T three', hi: 'दुबई टर्मिनल थ्री', te: 'దుబాయ్ టెర్మినల్ మూడవది' }, ok: at('DXB', 'T3') },
+  { id: 118, bug: 'term', about: 'Place: T said as a letter ("టీ త్రీ" is not tea, "टी थ्री")', setup: {}, q: { en: 'Dubai T3', hi: 'दुबई टी थ्री', te: 'దుబాయ్ టీ త్రీ' }, ok: at('DXB', 'T3') },
+  { id: 119, bug: 'term', about: 'Place: "T3 Dubai" / "टी 3 दुबई" / "దుబాయ్ టి3"', setup: {}, q: { en: 'T3 Dubai', hi: 'टी 3 दुबई', te: 'దుబాయ్ టి3' }, ok: at('DXB', 'T3') },
+  { id: 120, bug: 'term', about: 'Place: "terminal number three" / Hinglish "teen" / త్రీ', setup: {}, q: { en: 'Dubai terminal number three', hi: 'Dubai terminal teen', te: 'దుబాయ్ టెర్మినల్ త్రీ' }, ok: at('DXB', 'T3') },
+  { id: 121, bug: 'term', about: 'Place: case endings in a full sentence (में … पर हूँ, దుబాయ్‌లో … 3లో ఉన్నాను)', setup: {}, q: { en: 'I landed at terminal 3 in Dubai', hi: 'मैं दुबई में टर्मिनल 3 पर हूँ', te: 'నేను దుబాయ్‌లో టెర్మినల్ 3లో ఉన్నాను' }, ok: at('DXB', 'T3') },
+  { id: 122, bug: 'term', about: 'Place: "మూడులో" / "दुबई में टर्मिनल 3" / "In Dubai, at terminal three"', setup: {}, q: { en: 'In Dubai, at terminal three', hi: 'दुबई में टर्मिनल 3', te: 'దుబాయ్ టెర్మినల్ మూడులో' }, ok: at('DXB', 'T3') },
+  { id: 123, bug: 'term', about: 'Place: "టెర్మినల్‌లో 3" / "टर्मिनल 3 पर"', setup: {}, q: { en: 'Dubai, terminal 3, please', hi: 'दुबई टर्मिनल 3 पर', te: 'దుబాయ్ టెర్మినల్‌లో 3' }, ok: at('DXB', 'T3') },
+  { id: 124, bug: 'term', about: 'Place: speech spelling టర్మినల్ / टर्नल / turnal', setup: {}, q: { en: 'Dubai turnal 3', hi: 'दुबई टर्नल 3', te: 'దుబాయ్ టర్మినల్ 3' }, ok: at('DXB', 'T3') },
+  { id: 125, bug: 'term', about: 'Place: speech spelling టెర్నల్ / टरनल / ternal', setup: {}, q: { en: 'Dubai ternal 3', hi: 'दुबई टरनल 3', te: 'దుబాయ్ టెర్నల్ 3' }, ok: at('DXB', 'T3') },
+  { id: 126, bug: 'term', about: 'Place: speech spelling టర్నల్ / टर्मिनस / terminus', setup: {}, q: { en: 'Dubai terminus 3', hi: 'दुबई टर्मिनस 3', te: 'దుబాయ్ టర్నల్ 3' }, ok: at('DXB', 'T3') },
+  { id: 127, bug: 'term', about: 'Place: speech spelling టెర్మినలు; English words in a Hindi conversation; capitals', setup: {}, q: { en: 'DUBAI TERMINAL 3', hi: 'Dubai Terminal 3', te: 'దుబాయ్ టెర్మినలు 3' }, ok: at('DXB', 'T3') },
+  { id: 128, bug: 'term', about: 'Place: Terminal 1 in words (one / एक / ఒకటి)', setup: {}, q: { en: 'Dubai terminal one', hi: 'दुबई टर्मिनल एक', te: 'దుబాయ్ టెర్మినల్ ఒకటి' }, ok: at('DXB', 'T1') },
+  { id: 129, bug: 'term', about: 'Place: Terminal 1 as an ordinal (first / पहला / ఒకటో)', setup: {}, q: { en: 'Dubai first terminal', hi: 'दुबई पहला टर्मिनल', te: 'దుబాయ్ ఒకటో టెర్మినల్' }, ok: at('DXB', 'T1') },
+  { id: 130, bug: 'term', about: 'Place: Terminal 1 (1st / वन / వన్)', setup: {}, q: { en: 'Dubai 1st terminal', hi: 'दुबई टर्मिनल वन', te: 'దుబాయ్ టెర్మినల్ వన్' }, ok: at('DXB', 'T1') },
+  { id: 131, bug: 'term', about: 'Place: Terminal 2 in words (two / दो / రెండు)', setup: {}, q: { en: 'Dubai terminal two', hi: 'दुबई टर्मिनल दो', te: 'దుబాయ్ టెర్మినల్ రెండు' }, ok: at('DXB', 'T2') },
+  { id: 132, bug: 'term', about: 'Place: Terminal 2, terminal first (second / दूसरा / రెండో)', setup: {}, q: { en: 'second terminal Dubai', hi: 'दूसरा टर्मिनल दुबई', te: 'రెండో టెర్మినల్ దుబాయ్' }, ok: at('DXB', 'T2') },
+  { id: 133, bug: 'term', about: 'Place: Terminal 2 (2nd / टू / టూ)', setup: {}, q: { en: 'Dubai 2nd terminal', hi: 'दुबई टर्मिनल टू', te: 'దుబాయ్ టెర్మినల్ టూ' }, ok: at('DXB', 'T2') },
+  { id: 134, bug: 'term', about: 'Place: Singapore Terminal 4 in words (four / चार / నాలుగు)', setup: {}, q: { en: 'Singapore terminal four', hi: 'सिंगापुर टर्मिनल चार', te: 'సింగపూర్ టెర్మినల్ నాలుగు' }, ok: at('SIN', 'T4') },
+  { id: 135, bug: 'term', about: 'Place: Terminal 4 as an ordinal (fourth / चौथा / నాలుగో)', setup: {}, q: { en: 'fourth terminal Singapore', hi: 'सिंगापुर चौथा टर्मिनल', te: 'సింగపూర్ నాలుగో టెర్మినల్' }, ok: at('SIN', 'T4') },
+  { id: 136, bug: 'term', about: 'Place: Terminal 4 (4th / फोर / ఫోర్)', setup: {}, q: { en: 'Singapore 4th terminal', hi: 'सिंगापुर टर्मिनल फोर', te: 'సింగపూర్ టెర్మినల్ ఫోర్' }, ok: at('SIN', 'T4') },
+  { id: 137, bug: 'term', about: 'Answer to "Which terminal?": 3rd / तीसरा / 3వ', setup: { en: ['Dubai'], hi: ['दुबई'], te: ['దుబాయ్'] }, q: { en: '3rd', hi: 'तीसरा', te: '3వ' }, ok: at('DXB', 'T3') },
+  { id: 138, bug: 'term', about: 'Answer: third / तीसरे / మూడవది', setup: { en: ['Dubai'], hi: ['दुबई'], te: ['దుబాయ్'] }, q: { en: 'third', hi: 'तीसरे', te: 'మూడవది' }, ok: at('DXB', 'T3') },
+  { id: 139, bug: 'term', about: 'Answer: tree / थ्री / టీ త్రీ (not tea)', setup: { en: ['Dubai'], hi: ['दुबई'], te: ['దుబాయ్'] }, q: { en: 'tree', hi: 'थ्री', te: 'టీ త్రీ' }, ok: at('DXB', 'T3') },
+  { id: 140, bug: 'term', about: 'Answer: T 3 / टी 3 / టి3', setup: { en: ['Dubai'], hi: ['दुबई'], te: ['దుబాయ్'] }, q: { en: 'T 3', hi: 'टी 3', te: 'టి3' }, ok: at('DXB', 'T3') },
+  { id: 141, bug: 'term', about: 'Answer: terminal 3 / टर्मिनल 3 पर / మూడులో', setup: { en: ['Dubai'], hi: ['दुबई'], te: ['దుబాయ్'] }, q: { en: 'terminal 3', hi: 'टर्मिनल 3 पर', te: 'మూడులో' }, ok: at('DXB', 'T3') },
+  { id: 142, bug: 'term', about: 'A terminal that does not exist (Dubai T4) → says which exist and asks', setup: {}, q: { en: 'Dubai terminal 4', hi: 'दुबई टर्मिनल 4', te: 'దుబాయ్ టెర్మినల్ 4' },
+    ok: (r, s) => s.airport === 'DXB' && !s.terminal && s.expecting === 'terminal' && /1, 2/.test(r.text) },
+  { id: 143, bug: 'term', about: 'Terminal said first, airport next turn → terminal kept, never asked again', setup: { en: ['terminal 3'], hi: ['टर्मिनल 3'], te: ['టెర్మినల్ 3'] },
+    q: { en: 'Dubai', hi: 'दुबई', te: 'దుబాయ్' }, ok: at('DXB', 'T3') },
+  { id: 144, bug: 'term', about: 'Terminal first + a request → straight to "Is that right?" (no terminal question)', setup: {},
+    q: { en: 'terminal 3 Dubai, change money', hi: 'टर्मिनल 3 दुबई, पैसे बदलने हैं', te: 'టెర్మినల్ 3 దుబాయ్, డబ్బు మార్చాలి' }, ok: (r, s) => at('DXB', 'T3')(r, s) && s.expecting === 'confirm' && s.dest === 'exchange' },
+  { id: 145, bug: 'term', about: 'An emergency with a place still comes first', setup: {},
+    q: { en: 'terminal 3 Dubai, my child is lost', hi: 'टर्मिनल 3 दुबई, मेरा बच्चा खो गया', te: 'టెర్మినల్ 3 దుబాయ్, మా పాప కనిపించట్లేదు' }, ok: (r) => r.topic === 'emergency' && staff(r, 'help') },
 ];
 
 export const LANGS = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' };

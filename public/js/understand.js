@@ -160,6 +160,12 @@ export function formToParsed(form, rules, state = null) {
     yesno: null, price: null, amounts: [], numbers: [], amountQuery: null, priceCheck: false,
     progress: false, atPlace: false, offered: false, jumpStep: null,
   };
+  // The rules heard a new airport / terminal the AI missed ("టెర్మినల్ 3 దుబాయ్"): keep it, so we never ask "which terminal?" again
+  if (rules) {
+    if (!p.airport && rules.airport && (!state || rules.airport !== state.airport)) p.airport = rules.airport;
+    if (!p.terminal && rules.terminal && (!p.airport || !rules.airport || p.airport === rules.airport) &&
+      (!state || rules.terminal !== state.terminal || (rules.airport && rules.airport !== state.airport))) p.terminal = rules.terminal;
+  }
   const i = f.intent;
   if (['exchange', 'sim', 'taxi', 'metro'].includes(i)) p.intent = i;
   else if (i === 'guide_out') p.intent = 'exit';
