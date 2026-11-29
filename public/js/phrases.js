@@ -630,7 +630,7 @@ for (const l of Object.keys(EXTRA8)) Object.assign(T[l], EXTRA8[l]);
 // Tester feedback round: apologise first for anything out of scope; answer "best value" before any steps
 const SORRY_LINE = {
   en: "Sorry, I can't help with that. I only help with money exchange, SIM cards and taxis after you land.",
-  hi: 'माफ़ कीजिए, मैं इसमें मदद नहीं कर सकता। मैं सिर्फ़ पैसे बदलने, सिम कार्ड और टैक्सी में मदद करता हूँ।',
+  hi: 'माफ़ कीजिए, मैं इसमें मदद नहीं कर सकती। मैं सिर्फ़ पैसे बदलने, सिम कार्ड और टैक्सी में मदद करती हूँ।',
   te: 'క్షమించండి, దీనిలో నేను సహాయం చేయలేను. నేను డబ్బు మార్పిడి, సిమ్ కార్డ్, టాక్సీ విషయంలో మాత్రమే సహాయం చేస్తాను.',
 };
 const plainLines = (items) => items.map((c, i) => `${i + 1}. ${c.name}, ${c.location}`).join(' ');

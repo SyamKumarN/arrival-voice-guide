@@ -7,7 +7,7 @@ const DUBAI_ROUTE = { en: ['Dubai terminal 3 change money', 'yes'], hi: ['दु
 const SIN_PLACE = { en: ['Singapore terminal 3'], hi: ['सिंगापुर टर्मिनल 3'], te: ['సింగపూర్ టెర్మినల్ 3'] };
 const DUBAI_PLACE = { en: ['Dubai terminal 1'], hi: ['दुबई टर्मिनल 1'], te: ['దుబాయ్ టెర్మినల్ 1'] };
 
-const SORRY = { en: "Sorry, I can't help with that.", hi: 'माफ़ कीजिए, मैं इसमें मदद नहीं कर सकता।', te: 'క్షమించండి, దీనిలో నేను సహాయం చేయలేను.' };
+const SORRY = { en: "Sorry, I can't help with that.", hi: 'माफ़ कीजिए, मैं इसमें मदद नहीं कर सकती।', te: 'క్షమించండి, దీనిలో నేను సహాయం చేయలేను.' };
 const sorryFirst = (r, lang) => r.text.startsWith(SORRY[lang]);
 const DUBAI_T1_ROUTE = { en: ['Dubai terminal 1 change money', 'yes'], hi: ['दुबई टर्मिनल 1 पैसे बदलने हैं', 'हाँ'], te: ['దుబాయ్ టెర్మినల్ 1 డబ్బు మార్చాలి', 'అవును'] };
 const isRoute = (s) => s.mode === 'route';
