@@ -27,6 +27,7 @@ const TERMINAL_NUMBERS = {
   // Spoken variants the recogniser returns on phones
   'ఒకట్': 1, 'ఒన్': 1, 'రెండ్': 2, 'మూడ్': 3, 'మూడొ': 3, 'మూడవ': 3, 'నాల్గు': 4, 'నాల్గో': 4,
   'फ़ोर': 4, 'थ्रि': 3, 'तिन': 3, won: 1, to: 2, too: 2, tree: 3,
+  'తీన్': 3, 'ఏక్': 1,                       // Hindi numbers said in Telugu script
 };
 /** "మూడులో", "మూడుకి" → the number. Latin tokens must match exactly. */
 function terminalNumber(tok) {
@@ -61,6 +62,7 @@ const SIM_WORDS = [
   'इंटरनेट कार्ड', 'ఇంటర్నెట్ కార్డ్', 'ఇంటర్నెట్ కార్డు',
   'सिम', 'सिमकार्ड', 'सिम कार्ड', 'ई सिम', 'मोबाइल डेटा',
   'సిమ్', 'సిమ్కార్డ్', 'మొబైల్ డేటా',
+  'recharge', 'recharge plan', 'data pack', 'data plan', 'रिचार्ज', 'डेटा पैक', 'రీఛార్జ్', 'రీచార్జ్', 'డేటా ప్యాక్',
 ];
 const TAXI_WORDS = [
   'taxi', 'taxis', 'taxi stand', 'cab', 'cabs', 'taksi', 'texi', 'ride', 'ride to', 'car to', 'uber', 'grab', 'careem',
@@ -174,23 +176,27 @@ const OFFTOPIC = [
     'baggage missing', 'bag didnt come', 'bag hasnt arrived', 'bag has not arrived', 'bag did not arrive', 'my bag',
     'samaan nahi aaya', 'saman nahi aaya', 'bag nahi aaya', 'bag kho gaya', 'samaan kho gaya',
     'सामान नहीं आया', 'सामान खो', 'बैग नहीं आया', 'बैग खो', 'बैग गुम', 'सामान गुम',
-    'బ్యాగ్ రాలేదు', 'లగేజ్ రాలేదు', 'బ్యాగ్ పోయింది', 'లగేజ్ పోయింది', 'సామాను రాలేదు', 'బ్యాగ్ కనిపించడం లేదు']],
+    'బ్యాగ్ రాలేదు', 'లగేజ్ రాలేదు', 'బ్యాగ్ పోయింది', 'లగేజ్ పోయింది', 'సామాను రాలేదు', 'బ్యాగ్ కనిపించడం లేదు',
+    'my luggage', 'my baggage', 'my bags', 'my suitcase', 'mera saman', 'mera samaan', 'मेरा सामान', 'मेरा बैग', 'सामान कहाँ',
+    'నా లగేజీ', 'నా లగేజ్', 'నా బ్యాగ్', 'నా సామాను', 'లగేజీ ఎక్కడ', 'లగేజ్ ఎక్కడ']],
   ['toilet', ['toilet', 'toilets', 'restroom', 'washroom', 'bathroom', 'loo', 'ladies room', 'mens room',
     'टॉयलेट', 'शौचालय', 'बाथरूम', 'वॉशरूम', 'वाशरूम', 'టాయిలెట్', 'బాత్రూమ్', 'వాష్రూమ్', 'వాష్‌రూమ్', 'మరుగుదొడ్డి']],
   ['prayer', ['prayer', 'prayer room', 'pray', 'namaz', 'namaaz', 'mosque', 'temple', 'chapel',
     'नमाज', 'नमाज़', 'प्रार्थना', 'पूजा', 'ప్రార్థన', 'నమాజ్', 'పూజ']],
   ['lounge', ['lounge', 'lounges', 'लाउंज', 'లాంజ్']],
+  // Drinking water: we never say where it is; the card asks staff
+  ['water', ['water', 'drinking water', 'pani', 'paani', 'पानी', 'पीने का पानी', 'నీళ్ళు', 'నీళ్లు', 'నీరు', 'మంచినీళ్ళు', 'మంచినీళ్లు', 'మంచి నీళ్ళు']],
   ['shop', ['shop', 'shops', 'shopping', 'buy', 'purchase', 'kharidna', 'kharidne', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి', 'books', 'book', 'bookshop', 'book shop', 'alcohol', 'liquor', 'beer', 'wine', 'whisky',
     'duty free', 'dutyfree', 'perfume', 'chocolate', 'chocolates', 'kitab', 'kitaab', 'sharab', 'daru',
     'शॉपिंग', 'दुकान', 'किताब', 'शराब', 'दारू', 'ड्यूटी फ्री', 'ड्यूटी फ़्री', 'बियर',
     'షాపింగ్', 'షాప్', 'దుకాణ', 'పుస్తక', 'మద్యం', 'డ్యూటీ ఫ్రీ', 'బీర్']],
-  ['food', ['food', 'eat', 'hungry', 'lunch', 'लंच', 'లంచ్', 'restaurant', 'coffee', 'tea', 'snack', 'snacks', 'breakfast', 'lunch', 'dinner', 'water',
+  ['food', ['food', 'eat', 'hungry', 'lunch', 'लंच', 'లంచ్', 'restaurant', 'coffee', 'tea', 'snack', 'snacks', 'breakfast', 'lunch', 'dinner',
     'khana', 'khaana', 'bhook', 'bhookh', 'chai', 'nashta',
-    'खाना', 'भूख', 'चाय', 'कॉफी', 'कॉफ़ी', 'रेस्टोरेंट', 'रेस्टोरेंट', 'नाश्ता', 'पानी',
-    'tiffin', 'pani', 'paani', 'drinking water', 'cafe',
-    'स्नैक', 'टिफ़िन', 'टिफिन', 'पीने का पानी', 'कैफ़े',
-    'భోజనం', 'ఆహారం', 'ఆకలి', 'కాఫీ', 'చాయ్', 'రెస్టారెంట్', 'టిఫిన్', 'తినడానికి', 'నీళ్ళు', 'నీళ్లు', 'నీరు',
-    'మంచినీళ్ళు', 'మంచినీళ్లు', 'స్నాక్', 'తాగడానికి', 'టీ కావాలి', 'టీ ఎక్కడ', 'టీ తాగ']],
+    'खाना', 'भूख', 'चाय', 'कॉफी', 'कॉफ़ी', 'रेस्टोरेंट', 'रेस्टोरेंट', 'नाश्ता',
+    'tiffin', 'cafe',
+    'स्नैक', 'टिफ़िन', 'टिफिन', 'कैफ़े',
+    'భోజనం', 'ఆహారం', 'ఆకలి', 'కాఫీ', 'చాయ్', 'రెస్టారెంట్', 'టిఫిన్', 'తినడానికి',
+    'స్నాక్', 'తాగడానికి', 'టీ కావాలి', 'టీ ఎక్కడ', 'టీ తాగ']],
 ];
 
 // "Where is the ATM?" (a place) vs "ATM tips" (advice)
@@ -219,6 +225,38 @@ const PRICE_FOLLOW = ['is that okay', 'is it okay', 'is that ok', 'is it ok', 'i
 // Going somewhere after the airport (we have no buses or fares)
 const ONWARD_PLACES = ['pattaya', 'city', 'downtown', 'city centre', 'city center', 'hua hin', 'sentosa', 'marina bay', 'shahar', 'sheher',
   'शहर', 'पटाया', 'సిటీ', 'నగరం', 'పట్టాయా', 'పట్టయా'];
+// Another town far away (Pattaya): bus or taxi, ask the info desk. The city itself: the taxi stand.
+const FAR_PLACES = ['pattaya', 'hua hin', 'पटाया', 'పట్టాయా', 'పట్టయా'];
+// "I want to go to Burj Khalifa / my hotel": we guide them to the taxi stand (no fares, no times)
+const DEST_GO = ['go to', 'want to go', 'need to go', 'take me to', 'get to', 'going to', 'jaana hai', 'jana hai', 'जाना है', 'जाना चाहत', 'पहुँचना है',
+  'వెళ్ళాలి', 'వెళ్లాలి', 'తీసుకెళ్ళండి', 'తీసుకెళ్లండి'];
+// "Where is my next flight / what time is my flight?": we have no live flight times
+const FLIGHT_Q = ['next flight', 'flight time', 'what time is my flight', 'when is my flight', 'my flight time', 'agli flight', 'flight kab',
+  'अगली फ्लाइट', 'अगली फ़्लाइट', 'फ्लाइट कब', 'फ़्लाइट कब', 'फ्लाइट का समय', 'फ़्लाइट का समय', 'फ्लाइट का टाइम',
+  'తర్వాతి ఫ్లైట్', 'ఇంకో ఫ్లైట్', 'ఫ్లైట్ ఎప్పుడు', 'ఫ్లైట్ టైమ్', 'ఫ్లైట్ ఎన్నింటికి', 'ఫ్లైట్ సమయం'];
+const MY_FLIGHT = ['my flight', 'my connecting flight', 'connecting flight', 'meri flight', 'मेरी फ्लाइट', 'मेरी फ़्लाइट', 'कनेक्टिंग फ्लाइट', 'कनेक्टिंग फ़्लाइट',
+  'నా ఫ్లైట్', 'కనెక్టింగ్ ఫ్లైట్'];
+const WHEN_WORDS = ['when', 'what time', 'kab', 'कब', 'ఎప్పుడు', 'ఎన్నింటికి'];
+// "I want a car": ask if they mean a taxi. "Buy a car": out of scope.
+const CAR_WORDS = ['car', 'a car', 'gaadi', 'gadi', 'कार चाहिए', 'गाड़ी चाहिए', 'गाडी चाहिए', 'कार खरीद', 'गाड़ी खरीद', 'गाडी खरीद', 'एक कार', 'కారు', 'బండి'];
+const BUY_WORDS = ['buy', 'purchase', 'kharid', 'kharidna', 'kharidni', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి', 'కొంటాను'];
+// Frustration: never argue, just say what we do
+const RUDE_WORDS = ['useless', 'broken tool', 'broken app', 'not helping', 'not helpful', 'no use', 'dont want to use you', 'do not want to use you',
+  'dont want to use this', 'waste of time', 'stupid', 'rubbish', 'bekaar', 'bekar', 'bakwas', 'बेकार', 'बकवास', 'काम का नहीं', 'मदद नहीं कर रही', 'मदद नहीं कर रहा',
+  'పనికిరా', 'వేస్ట్', 'ఉపయోగం లేదు', 'సహాయం చేయట్లేదు'];
+// "Hello, this is Syam" / "my name is …": the name, to greet them. Not a place or a common word.
+const NOT_NAMES = new Set(['my', 'the', 'a', 'an', 'not', 'very', 'so', 'it', 'is', 'useless', 'terminal', 'urgent', 'first', 'here', 'है', 'हैं', 'ఉంది']);
+function findName(raw) {
+  const t = String(raw || '');
+  const m = t.match(/\b(?:my name is|my names|i am called|call me)\s+([A-Za-z][A-Za-z-]{1,20})/i) ||
+    t.match(/(?:^|[\s,.!])this is\s+([A-Z][A-Za-z-]{1,20})/) ||
+    t.match(/(?:मेरा नाम|mera naam|mera nam|mera name)\s+([^\s,.!?।]+)/i) ||
+    t.match(/నా పేరు\s+([^\s,.!?]+)/);
+  if (!m) return null;
+  const n = m[1];
+  if (NOT_NAMES.has(n.toLowerCase()) || Object.values(AIRPORTS).some((ws) => ws.includes(n.toLowerCase()))) return null;
+  return /^[a-z]/i.test(n) ? n[0].toUpperCase() + n.slice(1).toLowerCase() : n;
+}
 const GO_WORDS = ['go', 'going', 'get to', 'reach', 'how to get', 'jaana', 'jana', 'jaun', 'jaaun', 'जाना', 'जाऊँ', 'जाऊं', 'पहुँच',
   'వెళ్ళాలి', 'వెళ్లాలి', 'వెళ్ళడం', 'వెళ్ళేది', 'చేరుకోవాలి'];
 const HOTEL_WORDS = ['hotel', 'hotels', 'होटल', 'హోటల్'];
@@ -234,7 +272,7 @@ const MENTION_CUES = ['weather', 'temperature', 'forecast', 'rain', 'mausam', '�
 const YES_WORDS = ['yes', 'yeah', 'yep', 'yup', 'correct', 'right', 'thats right', 'ok', 'okay', 'sure', 'haan', 'han', 'haa', 'ji',
   'haanji', 'sahi', 'theek', 'thik', 'हाँ', 'हां', 'जी', 'सही', 'ठीक', 'अवुनु', 'అవును', 'ఔను', 'సరే', 'కరెక్ట్', 'ఓకే', 'అవునండి'];
 const NO_WORDS = ['no', 'nope', 'wrong', 'not right', 'incorrect', 'nahi', 'nahin', 'nai', 'galat', 'नहीं', 'नही', 'गलत', 'ग़लत',
-  'కాదు', 'లేదు', 'తప్పు'];
+  'కాదు', 'లేదు', 'తప్పు', 'nothing', 'no thanks', 'vaddu', 'వద్దు', 'कुछ नहीं'];
 
 // ---------- "What do you see?" answers, for the I'm-lost flow ----------
 const STAGES = {
@@ -497,6 +535,8 @@ export function parse(raw, ctx = {}) {
   }
   // "Where is the ATM?" is a place; "ATM tips / fees / withdraw" is advice
   if (topic === 'atm' && !hasAny(p, ATM_ADVICE)) topic = 'atmwhere';
+  // "Where is my next flight?" / "What time is my flight?": no live flight times ("I have a connecting flight" stays the transit tip)
+  if ((!topic || topic === 'transit') && (hasAny(p, FLIGHT_Q) || (hasAny(p, MY_FLIGHT) && (hasAny(p, QUESTION_WORDS) || hasAny(p, WHEN_WORDS))))) topic = 'flightinfo';
   // A plain "card" means card advice, unless it's a SIM card or the staff card.
   if (!topic && command !== 'staff' && !hasAny(p, SIM_WORDS) && hasAny(p, CARD_WORDS)) topic = 'cards';
 
@@ -518,7 +558,7 @@ export function parse(raw, ctx = {}) {
   }
   // Traveller questions: the question wins over commands and destinations in the same sentence
   if (topic === 'battery' && hasAny(p, ['buy', 'purchase', 'kharid', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి'])) topic = null;
-  const Q_TOPICS = ['emergency', 'overview', 'taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
+  const Q_TOPICS = ['emergency', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
     'visa', 'wifi', 'nodata', 'battery', 'latenight', 'trolley'];
   const qNumbers = findNumbers(tokens, (t) => !!currencyOf(t)).filter((n) => !TERMINAL_WORDS.includes(tokens[n.start - 1]));
   if (topic === 'confused' && command === 'lost') topic = null;                // "don't know where I am" is the lost flow
@@ -540,6 +580,10 @@ export function parse(raw, ctx = {}) {
       hasAny(p, ['hi', 'hello', 'hey', 'namaste', 'namaskar', 'good morning', 'नमस्ते', 'नमस्कार', 'हाय', 'हेलो', 'హాయ్', 'హలో', 'నమస్తే', 'నమస్కారం'])) {
     topic = 'greet';
   }
+  // "You're useless": never argue, say what we do
+  if (!intent && !command && (!topic || topic === 'greet' || topic === 'helpword') && hasAny(p, RUDE_WORDS)) topic = 'rude';
+  // "I want a car" → "Do you need a taxi?"; "I want to buy a car" → out of scope
+  if (!intent && !command && !topic && hasAny(p, CAR_WORDS)) topic = hasAny(p, BUY_WORDS) ? 'outofscope' : 'carask';
   // Bug 1 / 8: "best value / best rate / cheapest" → answer that first (exchange counters, or taxi)
   if (hasAny(p, BEST_WORDS) && (!topic || topic === 'howmuch' || topic === 'cards') && command !== 'lost') {
     if (hasAny(p, TAXI_WORDS)) { topic = 'taxivalue'; intent = null; }
@@ -570,13 +614,13 @@ export function parse(raw, ctx = {}) {
   const hasHotel = hasAny(p, HOTEL_WORDS);
   if (hasHotel && !intent && !topic) {
     if (hasAny(p, HOTEL_BOOK)) topic = 'hotelbook';
-    else if (hasAny(p, GO_WORDS)) intent = 'taxi';
+    else if (hasAny(p, GO_WORDS)) topic = 'destination';
     else if (tokens.length <= 2) topic = 'hotelask';
   }
   // Going on to another city ("Pattaya jaana hai", "need go city"): taxi or bus, ask the info desk; never a route
   if (!topic && intent !== 'exit' && !hasAny(p, TAXI_WORDS) && hasAny(p, ONWARD_PLACES) &&
       (hasAny(p, GO_WORDS) || tokens.length <= 3 || hasAny(p, ['how', 'kaise', 'कैसे', 'ఎలా']))) {
-    topic = 'onward'; intent = null;
+    topic = hasAny(p, FAR_PLACES) ? 'onward' : 'destination'; intent = null;
   }
   // "taxi to hotel how much": a fare question (we have no fares), not a route
   if (intent === 'taxi' && !topic && hasAny(p, ['how much', 'fare', 'cost', 'price', 'kitne', 'kitna', 'कितना', 'कितने', 'किराया', 'ఎంత', 'ఛార్జీ']) &&
@@ -590,7 +634,7 @@ export function parse(raw, ctx = {}) {
   if (!topic && !intent && hasAny(p, ['weather', 'temperature', 'forecast', 'mausam', 'मौसम', 'వాతావరణం'])) topic = 'outofscope';
   // A city named inside such a question isn't where they are: keep the current place
   if (airport && !terminal && !hasAny(p, HERE_WORDS) &&
-      (['onward', 'hotelbook', 'outofscope', 'visa'].includes(topic) || hasAny(p, MENTION_CUES)) && !['bestvalue', 'taxivalue', 'termtransfer'].includes(topic)) airport = null;
+      (['onward', 'destination', 'hotelbook', 'outofscope', 'visa'].includes(topic) || hasAny(p, MENTION_CUES)) && !['bestvalue', 'taxivalue', 'termtransfer'].includes(topic)) airport = null;
   const priceFollow = hasAny(p, PRICE_FOLLOW);
 
   // Outside what the guide does (toilets, food, shops …). "My bag hasn't arrived" isn't "I'm lost".
@@ -598,15 +642,17 @@ export function parse(raw, ctx = {}) {
   for (const [name, words] of OFFTOPIC) {
     if (hasAny(p, words)) { offtopic = name; break; }
   }
-  if (offtopic === 'lostbag') {
+  if (offtopic === 'lostbag' && !intent) {
     if (command === 'lost' || command === 'cantfind') command = null;
   } else if (offtopic && (intent || topic)) {
-    offtopic = null;                     // "book a cab", "coffee money" → the real request wins
+    offtopic = null;                     // "book a cab", "coffee money", "taxi for my bags" → the real request wins
   }
+  // "I want to go to Burj Khalifa / my hotel" (not a step, a terminal or a request we know): the taxi stand
+  if (!topic && !intent && !command && !stage && !airport && !terminal && !offtopic && hasAny(p, DEST_GO)) topic = 'destination';
 
-  // Yes / no, only when we've just asked "Is that right?"
+  // Yes / no, only when we've just asked "Is that right?" (or "Do you need a taxi?" / "anything before that?")
   let yesno = null;
-  if (ctx.expecting === 'confirm') {
+  if (['confirm', 'taxiyes', 'beforetaxi'].includes(ctx.expecting)) {
     if (hasAny(p, NO_WORDS)) yesno = 'no';
     else if (hasAny(p, YES_WORDS)) yesno = 'yes';
   }
@@ -640,8 +686,12 @@ export function parse(raw, ctx = {}) {
   const priceCheck = hasAny(p, PRICE_CHECK);
   // Telugu "టీ" on its own is tea, unless it's "T 3"
   if (!offtopic && !intent && !topic && tokens.some((t, k) => t === 'టీ' && !/^[1-4]$/.test(tokens[k + 1] || ''))) offtopic = 'food';
+  // "Hello, this is Syam" / "నా పేరు శ్యామ్": greet them by name; nothing else said → a greeting
+  const name = findName(raw);
+  if (name && !topic && !intent && !command && !airport && !terminal && !offtopic && !stage && !price) topic = 'greet';
 
   return {
+    name,
     raw: String(raw || ''),
     norm: p.norm,
     airport,

@@ -107,7 +107,7 @@ const OFFTOPIC_OF = { toilet: 'toilet', food: 'food', prayer_room: 'prayer', lou
 const COMMAND_OF = { next: 'next', next_step: 'next', lost: 'lost', repeat: 'repeat', back: 'back', cant_find: 'cantfind', start_over: 'restart', ask_staff: 'staff' };
 // When the rules heard progress or a place, these AI readings are overruled ("I see Thomas Cook near customs" is a place)
 const RULE_FIRST = ['emergency', 'bestvalue', 'taxivalue', 'termtransfer', 'closed', 'overview', 'taxicost', 'translate', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'greet', 'wifi', 'battery', 'nodata', 'carddecline', 'lostitem', 'missedflight', 'shortchanged', 'taxiissue',
-  'latenight', 'unsafe', 'wheelchair', 'trolley', 'beforeafter', 'visa', 'nostaff'];
+  'latenight', 'unsafe', 'wheelchair', 'trolley', 'beforeafter', 'visa', 'nostaff', 'flightinfo', 'rude', 'carask', 'destination'];
 const TIP_INTENTS = ['pickup', 'money_tips', 'atm_tips', 'traps', 'ask_staff', 'list_counters', 'leftover_currency', 'no_staff', 'none'];
 
 /**
@@ -125,6 +125,13 @@ export function formToParsed(form, rules, state = null) {
   }
   // A question, confusion or greeting the rules recognised wins ("two ways here" must never move the step)
   if (rules && rules.topic && RULE_FIRST.includes(rules.topic) && TOPIC_OF[f.intent] !== rules.topic) return null;
+  // Luggage and drinking water: our own checked reply and card, never a free answer about where things are
+  if (rules && ['lostbag', 'water'].includes(rules.offtopic)) return null;
+  // A short answer to the question we just asked ("3", "తీన్", "Dubai", "yes" to "Do you need a taxi?") is taken as said
+  const words = rules ? String(rules.norm || '').split(' ').filter(Boolean).length : 0;
+  if (rules && state && words <= 2 && !rules.intent && !rules.topic &&
+    ((state.expecting === 'terminal' && rules.terminal) || (state.expecting === 'airport' && rules.airport))) return null;
+  if (rules && state && rules.yesno && !rules.intent && ['taxiyes', 'beforetaxi'].includes(state.expecting)) return null;
   if (rules && (rules.progress || rules.atPlace) && TIP_INTENTS.includes(f.intent)) return null;
   // A destination the rules heard ("back to exchange", "hotel going") beats a step command or a chatty reading
   if (rules && rules.intent && (COMMAND_OF[f.intent] || ['hotel_booking', 'money_tips', 'out_of_scope', 'overview', 'travel_onward'].includes(f.intent))) return null;
@@ -148,7 +155,7 @@ export function formToParsed(form, rules, state = null) {
   // A place the rules recognised ("big hall", "belts") beats the AI's step number
   if (rules && rules.atPlace && rules.stage && f.intent === 'jump_to_step') return null;
   const p = {
-    raw: rules ? rules.raw : '', norm: rules ? rules.norm : '',
+    raw: rules ? rules.raw : '', norm: rules ? rules.norm : '', name: rules ? rules.name || null : null,
     airport: f.airport, terminal: f.terminal, intent: null, command: null, stage: null, topic: null, offtopic: null,
     yesno: null, price: null, amounts: [], numbers: [], amountQuery: null, priceCheck: false,
     progress: false, atPlace: false, offered: false, jumpStep: null,

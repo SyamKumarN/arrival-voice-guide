@@ -679,6 +679,38 @@ const EXTRA9 = {
   },
 };
 for (const l of Object.keys(EXTRA9)) Object.assign(T[l], EXTRA9[l]);
+
+// Tester feedback round 2: names, luggage, flight times, "a car", a place to go, frustration
+const EXTRA10 = {
+  en: {
+    hiName: (n) => `Hi ${n}!`,
+    luggage: "Your bags come on the belts in the baggage hall after immigration. Find your flight number on the screens. If your bag doesn't come, go to your airline's baggage desk in the baggage hall before you leave.",
+    flightinfo: "Sorry, I don't have live flight times. Check the flight screens or your airline app, and follow the Transfer / Connecting flights signs.",
+    carAsk: 'Do you need a taxi?',
+    carNo: 'Okay. I can help with money exchange, a SIM card or a taxi. Just tell me which.',
+    destination: "I'll guide you to the taxi stand. Do you need anything before that, like money or a SIM?",
+    rude: "Sorry it's not helping. Tell me your airport, and whether you need money exchange, a SIM or a taxi.",
+  },
+  hi: {
+    hiName: (n) => `नमस्ते ${n}!`,
+    luggage: 'आपका सामान इमिग्रेशन के बाद बैगेज हॉल में बेल्ट पर आता है। स्क्रीन पर अपना फ़्लाइट नंबर देखिए। अगर आपका बैग न आए, तो बाहर जाने से पहले बैगेज हॉल में अपनी एयरलाइन के बैगेज डेस्क पर जाइए।',
+    flightinfo: 'माफ़ कीजिए, मेरे पास फ़्लाइट का लाइव समय नहीं है। फ़्लाइट स्क्रीन या अपनी एयरलाइन का ऐप देखिए, और Transfer / Connecting flights के बोर्ड के हिसाब से चलिए।',
+    carAsk: 'क्या आपको टैक्सी चाहिए?',
+    carNo: 'ठीक है। मैं पैसे बदलने, सिम कार्ड या टैक्सी में मदद कर सकती हूँ। बस बताइए कौन सा।',
+    destination: 'मैं आपको टैक्सी स्टैंड तक ले चलूँगी। उससे पहले कुछ चाहिए, जैसे पैसे या सिम?',
+    rude: 'माफ़ कीजिए, मैं ठीक से मदद नहीं कर पा रही। अपना एयरपोर्ट बताइए, और यह कि आपको पैसे बदलने हैं, सिम चाहिए या टैक्सी।',
+  },
+  te: {
+    hiName: (n) => `నమస్తే ${n}!`,
+    luggage: 'మీ బ్యాగులు ఇమ్మిగ్రేషన్ తర్వాత బ్యాగేజ్ హాల్‌లో బెల్ట్‌ల మీద వస్తాయి. స్క్రీన్‌ల మీద మీ ఫ్లైట్ నంబర్ చూడండి. మీ బ్యాగ్ రాకపోతే, బయటకు వెళ్ళే ముందు బ్యాగేజ్ హాల్‌లో మీ ఎయిర్‌లైన్ బ్యాగేజ్ డెస్క్‌కి వెళ్ళండి.',
+    flightinfo: 'క్షమించండి, నా దగ్గర ఫ్లైట్ల లైవ్ సమయాలు లేవు. ఫ్లైట్ స్క్రీన్‌లు లేదా మీ ఎయిర్‌లైన్ యాప్ చూడండి, Transfer / Connecting flights బోర్డుల ప్రకారం వెళ్ళండి.',
+    carAsk: 'మీకు టాక్సీ కావాలా?',
+    carNo: 'సరే. డబ్బు మార్పిడి, సిమ్ కార్డ్ లేదా టాక్సీలో సహాయం చేయగలను. ఏది కావాలో చెప్పండి.',
+    destination: 'మిమ్మల్ని టాక్సీ స్టాండ్‌కి తీసుకెళ్తాను. దానికి ముందు డబ్బు లేదా సిమ్ లాంటివి ఏమైనా కావాలా?',
+    rude: 'క్షమించండి, సరిగ్గా సహాయం అందట్లేదు. మీ ఎయిర్‌పోర్ట్ చెప్పండి, మీకు డబ్బు మార్పిడి, సిమ్ లేదా టాక్సీలో ఏది కావాలో చెప్పండి.',
+  },
+};
+for (const l of Object.keys(EXTRA10)) Object.assign(T[l], EXTRA10[l]);
 export const tipList = (key, lang) => (TIP_LISTS[key] && (TIP_LISTS[key][short(lang)] || TIP_LISTS[key].en)) || [];
 
 // ---------- Ask-staff card ----------
@@ -703,6 +735,7 @@ const STAFF_MORE = {
     prayer: 'Excuse me, where is the prayer room?', food: 'Excuse me, where can I get food or coffee?',
     shop: 'Excuse me, where are the shops and duty free?', lounge: 'Excuse me, where is the lounge?',
     lostbag: "Excuse me, my bag hasn't arrived. Where is the baggage services desk?",
+    water: 'Excuse me, where can I get drinking water?', flight: 'Excuse me, where do I go for my connecting flight?',
   },
   ar: {
     transfer: 'من فضلك، كيف أصل إلى المبنى الآخر؟',
@@ -714,6 +747,7 @@ const STAFF_MORE = {
     prayer: 'من فضلك، أين المصلى؟', food: 'من فضلك، أين يمكنني شراء طعام أو قهوة؟',
     shop: 'من فضلك، أين المحلات والسوق الحرة؟', lounge: 'من فضلك، أين صالة الانتظار؟',
     lostbag: 'من فضلك، حقيبتي لم تصل. أين مكتب خدمات الأمتعة؟',
+    water: 'من فضلك، أين يمكنني الحصول على مياه الشرب؟', flight: 'من فضلك، إلى أين أذهب لرحلتي التالية؟',
   },
   th: {
     transfer: 'ขอโทษครับ/ค่ะ ไปอาคารผู้โดยสารอีกอาคารได้อย่างไร',
@@ -725,6 +759,7 @@ const STAFF_MORE = {
     prayer: 'ขอโทษครับ/ค่ะ ห้องละหมาดอยู่ที่ไหน', food: 'ขอโทษครับ/ค่ะ ร้านอาหารหรือร้านกาแฟอยู่ที่ไหน',
     shop: 'ขอโทษครับ/ค่ะ ร้านค้าและดิวตี้ฟรีอยู่ที่ไหน', lounge: 'ขอโทษครับ/ค่ะ เลานจ์อยู่ที่ไหน',
     lostbag: 'ขอโทษครับ/ค่ะ กระเป๋าของฉันไม่มา ติดต่อแผนกสัมภาระได้ที่ไหน',
+    water: 'ขอโทษครับ/ค่ะ น้ำดื่มมีที่ไหน', flight: 'ขอโทษครับ/ค่ะ ต่อเครื่องต้องไปทางไหน',
   },
   hi: {
     transfer: 'माफ़ कीजिए, दूसरे टर्मिनल तक कैसे जाऊँ?',
@@ -736,6 +771,7 @@ const STAFF_MORE = {
     prayer: 'कृपया बताइए, प्रार्थना कक्ष कहाँ है?', food: 'कृपया बताइए, खाना या कॉफ़ी कहाँ मिलेगी?',
     shop: 'कृपया बताइए, दुकानें और ड्यूटी फ़्री कहाँ हैं?', lounge: 'कृपया बताइए, लाउंज कहाँ है?',
     lostbag: 'मेरा सामान नहीं आया। बैगेज सर्विस डेस्क कहाँ है?',
+    water: 'कृपया बताइए, पीने का पानी कहाँ मिलेगा?', flight: 'कृपया बताइए, मेरी कनेक्टिंग फ़्लाइट के लिए कहाँ जाऊँ?',
   },
   te: {
     transfer: 'క్షమించండి, వేరే టెర్మినల్‌కి ఎలా వెళ్ళాలి?',
@@ -747,6 +783,7 @@ const STAFF_MORE = {
     prayer: 'దయచేసి చెప్పండి, ప్రార్థన గది ఎక్కడ ఉంది?', food: 'దయచేసి చెప్పండి, భోజనం లేదా కాఫీ ఎక్కడ దొరుకుతుంది?',
     shop: 'దయచేసి చెప్పండి, షాపులు, డ్యూటీ ఫ్రీ ఎక్కడ ఉన్నాయి?', lounge: 'దయచేసి చెప్పండి, లాంజ్ ఎక్కడ ఉంది?',
     lostbag: 'నా బ్యాగ్ రాలేదు. బ్యాగేజ్ సర్వీస్ డెస్క్ ఎక్కడ ఉంది?',
+    water: 'దయచేసి చెప్పండి, తాగే నీళ్ళు ఎక్కడ దొరుకుతాయి?', flight: 'దయచేసి చెప్పండి, నా కనెక్టింగ్ ఫ్లైట్ కోసం ఎక్కడికి వెళ్ళాలి?',
   },
 };
 for (const l of Object.keys(STAFF_MORE)) Object.assign(STAFF[l], STAFF_MORE[l]);
@@ -848,7 +885,7 @@ const UI_EXTRA3 = {
     saved: (d, r) => `Saved on this phone (${d}): routes, counters, staff cards and rates from ${r}. The buttons work offline; voice needs internet.`,
     saveFailed: 'Could not save. Try again with internet.', install: 'Add to home screen',
     slower: 'Speak slower', yes: 'Yes', no: 'No', ratesSaved: 'Rates saved on this phone', langTipTitle: 'Language help:',
-    dest: { metro: 'Metro / train', toilet: 'Toilet', prayer: 'Prayer room', food: 'Food & coffee', shop: 'Shops & duty free', lounge: 'Lounge', lostbag: 'Missing bag', atm: 'ATM', lost: 'Lost', help: 'Help', bus: 'Bus or taxi', transfer: 'Other terminal' },
+    dest: { metro: 'Metro / train', toilet: 'Toilet', prayer: 'Prayer room', food: 'Food & coffee', shop: 'Shops & duty free', lounge: 'Lounge', lostbag: 'Missing bag', water: 'Drinking water', flight: 'Connecting flight', atm: 'ATM', lost: 'Lost', help: 'Help', bus: 'Bus or taxi', transfer: 'Other terminal' },
     tries: ['Dubai terminal 3, I need currency', 'I want a SIM', 'taxi stand', "I'm lost", 'I have a connecting flight', 'I have a forex card', 'They give 1700 dirhams for 500 dollars'],
   },
   hi: {
@@ -856,7 +893,7 @@ const UI_EXTRA3 = {
     saved: (d, r) => `इस फ़ोन पर सेव हो गया (${d}): रास्ते, काउंटर, स्टाफ कार्ड और ${r} के रेट। बटन बिना इंटरनेट के चलेंगे; आवाज़ के लिए इंटरनेट चाहिए।`,
     saveFailed: 'सेव नहीं हुआ। इंटरनेट के साथ फिर कोशिश कीजिए।', install: 'होम स्क्रीन पर जोड़ें',
     slower: 'धीरे बोलिए', yes: 'हाँ', no: 'नहीं', ratesSaved: 'इस फ़ोन पर सेव किए रेट', langTipTitle: 'भाषा में मदद:',
-    dest: { metro: 'मेट्रो / ट्रेन', toilet: 'शौचालय', prayer: 'प्रार्थना कक्ष', food: 'खाना / कॉफ़ी', shop: 'दुकानें', lounge: 'लाउंज', lostbag: 'सामान नहीं आया', atm: 'एटीएम', lost: 'रास्ता भूल गए', help: 'मदद', bus: 'बस या टैक्सी', transfer: 'दूसरा टर्मिनल' },
+    dest: { metro: 'मेट्रो / ट्रेन', toilet: 'शौचालय', prayer: 'प्रार्थना कक्ष', food: 'खाना / कॉफ़ी', shop: 'दुकानें', lounge: 'लाउंज', lostbag: 'सामान नहीं आया', water: 'पीने का पानी', flight: 'कनेक्टिंग फ़्लाइट', atm: 'एटीएम', lost: 'रास्ता भूल गए', help: 'मदद', bus: 'बस या टैक्सी', transfer: 'दूसरा टर्मिनल' },
     tries: ['dubai terminal teen, paise badalne hain', 'मुझे सिम चाहिए', 'होटल जाने के लिए टैक्सी', 'पता नहीं कहाँ हूँ', 'मेरी कनेक्टिंग फ़्लाइट है', 'मेरे पास फॉरेक्स कार्ड है', '500 dollar ke satrah sau dirham de rahe hain'],
   },
   te: {
@@ -864,7 +901,7 @@ const UI_EXTRA3 = {
     saved: (d, r) => `ఈ ఫోన్‌లో సేవ్ అయింది (${d}): దారులు, కౌంటర్లు, స్టాఫ్ కార్డ్‌లు, ${r} రేట్లు. బటన్లు ఇంటర్నెట్ లేకుండా పనిచేస్తాయి; వాయిస్‌కి ఇంటర్నెట్ కావాలి.`,
     saveFailed: 'సేవ్ కాలేదు. ఇంటర్నెట్‌తో మళ్ళీ ప్రయత్నించండి.', install: 'హోమ్ స్క్రీన్‌కి జోడించు',
     slower: 'నెమ్మదిగా మాట్లాడు', yes: 'అవును', no: 'కాదు', ratesSaved: 'ఈ ఫోన్‌లో సేవ్ చేసిన రేట్లు', langTipTitle: 'భాషా సహాయం:',
-    dest: { metro: 'మెట్రో / రైలు', toilet: 'టాయిలెట్', prayer: 'ప్రార్థన గది', food: 'భోజనం / కాఫీ', shop: 'షాపులు', lounge: 'లాంజ్', lostbag: 'బ్యాగ్ రాలేదు', atm: 'ఏటీఎం', lost: 'దారి తప్పాను', help: 'సహాయం', bus: 'బస్ లేదా టాక్సీ', transfer: 'వేరే టెర్మినల్' },
+    dest: { metro: 'మెట్రో / రైలు', toilet: 'టాయిలెట్', prayer: 'ప్రార్థన గది', food: 'భోజనం / కాఫీ', shop: 'షాపులు', lounge: 'లాంజ్', lostbag: 'బ్యాగ్ రాలేదు', water: 'తాగే నీళ్ళు', flight: 'కనెక్టింగ్ ఫ్లైట్', atm: 'ఏటీఎం', lost: 'దారి తప్పాను', help: 'సహాయం', bus: 'బస్ లేదా టాక్సీ', transfer: 'వేరే టెర్మినల్' },
     tries: ['దుబాయ్ టెర్మినల్ 3, డబ్బు మార్చాలి', 'సిమ్ కావాలి', 'హోటల్‌కి టాక్సీ', 'నేను ఎక్కడున్నానో తెలియదు', 'నాకు కనెక్టింగ్ ఫ్లైట్ ఉంది', 'నా దగ్గర ఫారెక్స్ కార్డ్ ఉంది', '500 డాలర్లకు 1700 దిర్హామ్‌లు ఇస్తున్నారు'],
   },
 };

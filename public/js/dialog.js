@@ -149,7 +149,18 @@ export function handle(prev, sentence, data, rates, opts = {}) {
   if (!opts.keepLang) state.lang = detectLang(sentence, state.lang);
   const lang = state.lang;
   // Every reply remembers its kind, so "is that okay?" right after a price verdict can be answered
-  const out = (st, r, extra = {}) => { st.lastKind = r.kind; return { state: st, reply: r, parsed: p, ...extra }; };
+  const out = (st, r, extra = {}) => {
+    st.lastKind = r.kind;
+    // "Hello, this is Syam": "Hi Syam!" first (instead of our own hello), then the normal reply. The name isn't kept.
+    if (p.name && r.topic !== 'emergency' && r.topic !== 'unsafe') {
+      let t = r.text;
+      const back = say(lang, 'greetBack');
+      if (t.startsWith(back)) t = t.slice(back.length).trim();
+      else if (t === say(lang, 'greet')) t = t.replace(/^[^!]*!\s*/, '');
+      r = { ...r, text: say(lang, 'hiName')(p.name) + ' ' + t };
+    }
+    return { state: st, reply: r, parsed: p, ...extra };
+  };
   const localCurrency = state.airport ? data.airports[state.airport].currency : null;
   const p = opts.parsed || parse(sentence, { expecting: state.expecting, localCurrency, airport: state.airport });
   // Never ask the same question a third time: count re-asks, reset on any other turn
@@ -267,6 +278,25 @@ export function handle(prev, sentence, data, rates, opts = {}) {
   }
   // "Help" on its own: what the guide does, and the help card
   if (p.topic === 'helpword') return out(state, reply('help', capabilities(lang), { topic: 'helpword', staff: { intent: 'help', airport: state.airport } }));
+
+  // "Where is my next flight?" → no live flight times: screens, airline app, Transfer signs, and a card
+  if (p.topic === 'flightinfo') return out(state, reply('info', say(lang, 'flightinfo'), { topic: 'flightinfo', staff: { intent: 'flight', airport: state.airport } }));
+  // "You're useless": never argue; say what we do and ask what's missing
+  if (p.topic === 'rude') {
+    if (!state.airport) Object.assign(state, { mode: 'ask', expecting: 'airport' });
+    else if (state.terminal && state.mode !== 'route') Object.assign(state, { mode: 'ask', expecting: 'need' });
+    return out(state, reply('ask', say(lang, 'rude'), { topic: 'rude' }));
+  }
+  // "I want a car" → "Do you need a taxi?" (yes → taxi, no → what we do)
+  if (p.topic === 'carask') {
+    Object.assign(state, { mode: state.mode === 'route' ? 'route' : 'ask', expecting: 'taxiyes' });
+    return out(state, reply('ask', say(lang, 'carAsk'), { topic: 'carask' }));
+  }
+  // "I want to go to Burj Khalifa / my hotel / the city" → the taxi stand, after money or a SIM if they need one
+  if (p.topic === 'destination') {
+    Object.assign(state, { dest: 'taxi', mode: 'ask', expecting: 'beforetaxi', step: 0 });
+    return out(state, reply('ask', say(lang, 'destination'), { topic: 'destination' }));
+  }
 
   // "How much is a taxi?" → we have no fares: how to pay a fair one. Never a route.
   if (p.topic === 'taxicost') return out(state, reply('info', say(lang, 'taxicost'), { topic: 'taxicost' }));
@@ -398,6 +428,8 @@ export function handle(prev, sentence, data, rates, opts = {}) {
   // 5. Outside our scope: say what we do, and hand the question to staff (never guess a location)
   if (p.offtopic && !(p.stage && (state.expecting === 'stage' || p.progress || p.atPlace))) {
     const where = p.airport || state.airport;
+    // "Where is my luggage?": general guidance (no airport facts) and the baggage card; the place is kept
+    if (p.offtopic === 'lostbag') return out(state, reply('offtopic', say(lang, 'luggage'), { staff: { intent: 'lostbag', airport: where } }));
     if (!where) {
       // At the very start: apologise, then ask which airport (a card needs the airport's language)
       Object.assign(state, { mode: 'ask', expecting: 'airport' });
@@ -471,6 +503,23 @@ export function handle(prev, sentence, data, rates, opts = {}) {
   }
   if (p.topic && LIST_TOPICS[p.topic]) {
     return out(state, startTips(state, LIST_TOPICS[p.topic]));
+  }
+
+  // Answer to "Do you need a taxi?" (after "I want a car") or "Anything before that?" (after "go to my hotel")
+  if (state.expecting === 'taxiyes' || state.expecting === 'beforetaxi') {
+    const asked = state.expecting;
+    state.expecting = null;
+    const yes = p.yesno === 'yes' || p.command === 'next';
+    if (!p.intent && !p.airport && !p.terminal && (yes || p.yesno === 'no')) {
+      if ((asked === 'taxiyes' && yes) || (asked === 'beforetaxi' && p.yesno === 'no')) {
+        p.intent = 'taxi'; p.command = null;                   // on to the taxi flow below
+      } else {
+        const place = state.airport && state.terminal;
+        Object.assign(state, { dest: null, mode: 'ask', expecting: place ? 'need' : (state.airport ? 'terminal' : 'airport') });
+        if (asked === 'taxiyes') return out(state, reply('ask', say(lang, 'carNo')));
+        return out(state, reply('ask', say(lang, 'askNeedShort')));
+      }
+    }
   }
 
   // 7. Answer to "Is that right?"
