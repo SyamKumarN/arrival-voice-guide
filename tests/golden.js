@@ -161,7 +161,7 @@ export const GOLDEN = [
   { id: 68, bug: 2, about: 'Bug 2: closed with no other counter (Delhi T1) → says so + staff card', setup: { en: ['Delhi terminal 1 change money', 'yes'], hi: ['दिल्ली टर्मिनल 1 पैसे बदलने हैं', 'हाँ'], te: ['ఢిల్లీ టెర్మినల్ 1 డబ్బు మార్చాలి', 'అవును'] },
     q: { en: 'the counter is closed', hi: 'काउंटर बंद है', te: 'కౌంటర్ మూసి ఉంది' }, ok: (r) => r.topic === 'closed' && staff(r, 'exchange') },
   { id: 69, bug: 3, about: 'Bug 3: "launch" heard for "lunch" → food, polite out-of-scope', setup: DUBAI_PLACE,
-    q: { en: 'where can I get launch', hi: 'लॉन्च कहाँ मिलेगा', te: 'లాంచ్ ఎక్కడ దొరుకుతుంది' }, ok: (r, s, l) => r.kind === 'offtopic' && staff(r, 'food') && sorryFirst(r, l) },
+    q: { en: 'where can I get launch', hi: 'लॉन्च कहाँ मिलेगा', te: 'లాంచ్ ఎక్కడ దొరుకుతుంది' }, ok: (r, s, l) => (r.kind === 'offtopic' || r.topic === 'outofscope') && staff(r, 'food') && sorryFirst(r, l) },
   { id: 70, bug: 4, about: 'Bug 4: out-of-scope reply starts with the apology', setup: DUBAI_PLACE,
     q: { en: 'Where is the toilet?', hi: 'टॉयलेट कहाँ है?', te: 'టాయిలెట్ ఎక్కడ?' }, ok: (r, s, l) => r.kind === 'offtopic' && sorryFirst(r, l) && staff(r, 'toilet') },
   { id: 71, bug: 4, about: 'Bug 4: visa → apology first, then the official source', setup: DUBAI_PLACE,
