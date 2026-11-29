@@ -23,6 +23,7 @@ export function initialState(lang = 'hi-IN') {
     lastAmount: null,           // { amount, currency } said earlier ("I have 1000 dollars")
     lastPrice: null,            // the last price checked, for "is that okay?"
     lastKind: null,             // the kind of the last reply
+    closedIds: [],              // counters they told us are closed
     asks: null,                 // { key, n }: how often the same question was asked again
     prevAirport: null,          // the airport before a "no", so "terminal 3" alone still works
     startStage: null,           // "…, I'm in the arrival hall": start the route there
@@ -277,7 +278,7 @@ export function handle(prev, sentence, data, rates, opts = {}) {
   }
   // Out of scope: the AI's short answer (already checked) plus what the guide does; without AI, a polite line
   if (p.topic === 'outofscope') {
-    const text = p.aiAnswer ? p.aiAnswer + ' ' + say(lang, 'scopeLine') : say(lang, 'outOfScope');
+    const text = say(lang, 'sorry') + ' ' + (p.aiAnswer || say(lang, 'outOfScopeTail'));
     const extra = p.card ? { staff: { intent: p.card, airport: state.airport } } : {};
     return out(state, reply('info', text, { topic: 'outofscope', ai: !!p.aiAnswer, ...extra }));
   }
@@ -292,6 +293,62 @@ export function handle(prev, sentence, data, rates, opts = {}) {
   if (p.command === 'staff') {
     const staff = { intent: p.offtopic || p.intent || state.dest || 'exchange', airport: p.airport || state.airport };
     return out(state, reply('staff', say(lang, 'staffIntro'), { staff }));
+  }
+
+  // Bug 1: "Where do I get the best rate?" → the counters we list + an honest tip, then offer the steps
+  if (p.topic === 'bestvalue' || p.topic === 'taxivalue') {
+    if (p.airport && p.airport !== state.airport) { state.airport = p.airport; state.terminal = p.terminal || null; }
+    if (p.terminal) state.terminal = p.terminal;
+    const a = state.airport ? data.airports[state.airport] : null;
+    if (a && terminalsOf(data, state.airport).length === 1) state.terminal = terminalsOf(data, state.airport)[0];
+    if (p.topic === 'taxivalue') {
+      // Bug 8: no checked taxi prices → say so, give the safe tip, then offer the taxi route
+      state.dest = 'taxi';
+      let text = say(lang, 'taxiValue');
+      if (a && state.terminal && hasRoute(data, state.airport, 'taxi')) {
+        Object.assign(state, { mode: 'confirm', expecting: 'confirm', confirmed: false, step: 0 });
+        text += ' ' + say(lang, 'taxiValueOffer');
+      } else if (!a) {
+        Object.assign(state, { mode: 'ask', expecting: 'airport' });
+        text += ' ' + say(lang, 'askAirport');
+      }
+      return out(state, reply('info', text, { topic: 'taxivalue' }));
+    }
+    state.dest = 'exchange';
+    if (!a) { Object.assign(state, { mode: 'ask', expecting: 'airport' }); return out(state, reply('ask', say(lang, 'askAirport'), { topic: 'bestvalue' })); }
+    if (!state.terminal) { Object.assign(state, { mode: 'ask', expecting: 'terminal' }); return out(state, reply('ask', askTerminal(lang, a), { topic: 'bestvalue' })); }
+    const items = rankCounters(a, state.terminal).filter((c) => !(state.closedIds || []).includes(c.id))
+      .map((c) => ({ name: pick(c.name, lang), location: pick(c.location, lang) }));
+    if (!items.length) return out(state, reply('info', say(lang, 'bestValueNone')(nameHere()), { topic: 'bestvalue' }));
+    if (state.mode !== 'route') Object.assign(state, { mode: 'confirm', expecting: 'confirm', confirmed: false, step: 0 });
+    return out(state, reply('info', say(lang, 'bestValue')(nameHere(), items), { topic: 'bestvalue', counters: items }));
+  }
+  // Bug 2: "Al Ansari is closed" → sorry, the next counter we list at this terminal (or say there is none)
+  if (p.topic === 'closed' && state.airport && state.terminal) {
+    const a = data.airports[state.airport];
+    const list = rankCounters(a, state.terminal);
+    const said = list.find((c) => {
+      const words = [c.name.en, c.name.hi, c.name.te].map((w) => String(w || '').toLowerCase().split(/[ (),]+/).filter((x) => x.length >= 4));
+      return words.some((ws) => ws.some((w) => p.norm.includes(w)));
+    });
+    const r = currentRoute(state, data);
+    const closed = said || (r && r.counter) || list[0];
+    state.closedIds = [...new Set([...(state.closedIds || []), ...(closed ? [closed.id] : [])])];
+    const next = list.find((c) => !state.closedIds.includes(c.id));
+    if (next) {
+      return out(state, reply('info', say(lang, 'closedNext')({ name: pick(next.name, lang), location: pick(next.location, lang), side: next.side }), { topic: 'closed' }));
+    }
+    return out(state, reply('info', say(lang, 'closedNone')(nameHere()), { topic: 'closed', staff: { intent: 'exchange', airport: state.airport } }));
+  }
+  // Bug 5: "from Terminal 1 to Terminal 3" → a transfer: never set the location to the other terminal
+  if (p.topic === 'termtransfer') {
+    if (p.airport && !state.airport) state.airport = p.airport;
+    const a = state.airport ? data.airports[state.airport] : null;
+    const t = p.transfer || {};
+    const note = a && a.transfers && (a.transfers[t.from] || a.transfers[t.to]);
+    const staff = { intent: 'transfer', airport: state.airport };
+    if (note) return out(state, reply('info', say(lang, 'transferData')(pick(note, lang)), { topic: 'termtransfer', staff }));
+    return out(state, reply('info', say(lang, 'transferNone')(t.to), { topic: 'termtransfer', staff }));
   }
 
   // 4. Price check works at any point in the flow
@@ -340,7 +397,13 @@ export function handle(prev, sentence, data, rates, opts = {}) {
 
   // 5. Outside our scope: say what we do, and hand the question to staff (never guess a location)
   if (p.offtopic && !(p.stage && (state.expecting === 'stage' || p.progress || p.atPlace))) {
-    const staff = { intent: p.offtopic, airport: p.airport || state.airport };
+    const where = p.airport || state.airport;
+    if (!where) {
+      // At the very start: apologise, then ask which airport (a card needs the airport's language)
+      Object.assign(state, { mode: 'ask', expecting: 'airport' });
+      return out(state, reply('offtopic', say(lang, 'offtopicStart')));
+    }
+    const staff = { intent: p.offtopic, airport: where };
     return out(state, reply('offtopic', say(lang, 'offtopic'), { staff }));
   }
 
@@ -402,7 +465,9 @@ export function handle(prev, sentence, data, rates, opts = {}) {
       const staff = { intent: INFO_STAFF[p.topic] || state.dest || 'exchange', airport: state.airport };
       return out(state, reply('info', say(lang, 'info')[p.topic], { topic: p.topic, staff }));
     }
-    return out(state, reply('info', say(lang, 'info')[p.topic], { topic: p.topic }));
+    // Official things (visa): apologise first, then point to the official source
+    const lead = p.topic === 'visa' ? say(lang, 'sorry') + ' ' : '';
+    return out(state, reply('info', lead + say(lang, 'info')[p.topic], { topic: p.topic }));
   }
   if (p.topic && LIST_TOPICS[p.topic]) {
     return out(state, startTips(state, LIST_TOPICS[p.topic]));

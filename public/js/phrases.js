@@ -626,6 +626,59 @@ const EXTRA8 = {
   },
 };
 for (const l of Object.keys(EXTRA8)) Object.assign(T[l], EXTRA8[l]);
+
+// Tester feedback round: apologise first for anything out of scope; answer "best value" before any steps
+const SORRY_LINE = {
+  en: "Sorry, I can't help with that. I only help with money exchange, SIM cards and taxis after you land.",
+  hi: 'माफ़ कीजिए, मैं इसमें मदद नहीं कर सकता। मैं सिर्फ़ पैसे बदलने, सिम कार्ड और टैक्सी में मदद करता हूँ।',
+  te: 'క్షమించండి, దీనిలో నేను సహాయం చేయలేను. నేను డబ్బు మార్పిడి, సిమ్ కార్డ్, టాక్సీ విషయంలో మాత్రమే సహాయం చేస్తాను.',
+};
+const plainLines = (items) => items.map((c, i) => `${i + 1}. ${c.name}, ${c.location}`).join(' ');
+const EXTRA9 = {
+  en: {
+    sorry: SORRY_LINE.en,
+    offtopic: `${SORRY_LINE.en} For this, please ask the airport staff. I've opened a card with your question to show them.`,
+    offtopicStart: `${SORRY_LINE.en} Which airport did you land at?`,
+    outOfScopeTail: 'Please ask airport staff or check the official source.',
+    bestValue: (name, items) => `Exchange counters listed at ${name}: ${plainLines(items)}. Airport rates are usually weaker than in the city, so change only a small amount here. When a counter tells you the final amount, tell me and I'll check if it's fair. Want me to guide you there?`,
+    bestValueNone: (name) => `No exchange counter is listed at ${name}. Airport rates are usually weaker than in the city, so change only a small amount here, or use an ATM.`,
+    taxiValue: "Sorry, I don't have checked taxi prices. The safest value is the official taxi stand: make sure the meter is on, and avoid people offering rides inside the terminal.",
+    taxiValueOffer: 'Want me to guide you to the taxi stand?',
+    closedNext: (c) => `Sorry about that. The next counter listed here is ${c.name}, ${c.location}.${c.side === 'airside' ? " It's in the baggage hall, before Customs, so you may not be able to go back; ask airport staff if you're unsure." : ''}`,
+    closedNone: (name) => `Sorry about that. I don't have another exchange counter listed at ${name}. Please ask airport staff, or use an ATM. I've opened a card to show them.`,
+    transferData: (text) => `${text} Ask airport staff if you're unsure; I've opened a card.`,
+    transferNone: (to) => `${SORRY_LINE.en} I don't have checked directions between terminals yet. Follow the Transfer or ${to ? 'Terminal ' + to.slice(1) : 'terminal'} signs, or ask airport staff. I've opened a card to show them.`,
+  },
+  hi: {
+    sorry: SORRY_LINE.hi,
+    offtopic: `${SORRY_LINE.hi} इसके लिए कृपया एयरपोर्ट स्टाफ से पूछिए। उन्हें दिखाने के लिए आपके सवाल वाला कार्ड खोल दिया है।`,
+    offtopicStart: `${SORRY_LINE.hi} आप किस एयरपोर्ट पर उतरे हैं?`,
+    outOfScopeTail: 'कृपया एयरपोर्ट स्टाफ से पूछिए या आधिकारिक स्रोत देखिए।',
+    bestValue: (name, items) => `${name} में ये एक्सचेंज काउंटर हैं: ${plainLines(items)}। एयरपोर्ट पर रेट आमतौर पर शहर से कम होते हैं, इसलिए यहाँ थोड़े ही पैसे बदलिए। काउंटर फ़ाइनल रकम बताए तो मुझे बताइए, मैं देख लूँगी कि सही है या नहीं। क्या मैं आपको वहाँ ले चलूँ?`,
+    bestValueNone: (name) => `${name} में कोई एक्सचेंज काउंटर नहीं है। एयरपोर्ट पर रेट आमतौर पर शहर से कम होते हैं, इसलिए यहाँ थोड़े ही पैसे बदलिए, या एटीएम इस्तेमाल कीजिए।`,
+    taxiValue: 'माफ़ कीजिए, मेरे पास टैक्सी के जाँचे हुए दाम नहीं हैं। सबसे सुरक्षित आधिकारिक टैक्सी स्टैंड है: मीटर चालू है यह देखिए, और टर्मिनल के अंदर राइड ऑफ़र करने वालों से बचिए।',
+    taxiValueOffer: 'क्या मैं आपको टैक्सी स्टैंड तक ले चलूँ?',
+    closedNext: (c) => `माफ़ कीजिए। यहाँ अगला काउंटर ${c.name} है, ${c.location}।${c.side === 'airside' ? ' यह बैगेज हॉल में, कस्टम्स से पहले है, इसलिए शायद वापस न जा सकें; पक्का न हो तो एयरपोर्ट स्टाफ से पूछिए।' : ''}`,
+    closedNone: (name) => `माफ़ कीजिए। ${name} में मेरे पास कोई और एक्सचेंज काउंटर नहीं है। कृपया एयरपोर्ट स्टाफ से पूछिए, या एटीएम इस्तेमाल कीजिए। उन्हें दिखाने के लिए कार्ड खोल दिया है।`,
+    transferData: (text) => `${text} पक्का न हो तो एयरपोर्ट स्टाफ से पूछिए; कार्ड खोल दिया है।`,
+    transferNone: (to) => `${SORRY_LINE.hi} टर्मिनलों के बीच का जाँचा हुआ रास्ता अभी मेरे पास नहीं है। Transfer या ${to ? 'Terminal ' + to.slice(1) : 'टर्मिनल'} के बोर्ड देखिए, या एयरपोर्ट स्टाफ से पूछिए। उन्हें दिखाने के लिए कार्ड खोल दिया है।`,
+  },
+  te: {
+    sorry: SORRY_LINE.te,
+    offtopic: `${SORRY_LINE.te} దీని కోసం దయచేసి ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి. వాళ్ళకు చూపించడానికి మీ ప్రశ్నతో కార్డ్ తెరిచాను.`,
+    offtopicStart: `${SORRY_LINE.te} మీరు ఏ ఎయిర్‌పోర్ట్‌లో దిగారు?`,
+    outOfScopeTail: 'దయచేసి ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి లేదా అధికారిక సమాచారం చూడండి.',
+    bestValue: (name, items) => `${name}లో ఈ ఎక్స్ఛేంజ్ కౌంటర్లు ఉన్నాయి: ${plainLines(items)}. ఎయిర్‌పోర్ట్‌లో రేట్లు సాధారణంగా సిటీ కంటే తక్కువ, కాబట్టి ఇక్కడ కొంచెమే మార్చండి. కౌంటర్ ఫైనల్ మొత్తం చెప్పినప్పుడు నాకు చెప్పండి, సరైనదో కాదో చూస్తాను. అక్కడికి దారి చూపించనా?`,
+    bestValueNone: (name) => `${name}లో ఎక్స్ఛేంజ్ కౌంటర్ లేదు. ఎయిర్‌పోర్ట్‌లో రేట్లు సాధారణంగా సిటీ కంటే తక్కువ, కాబట్టి ఇక్కడ కొంచెమే మార్చండి, లేదా ఏటీఎం వాడండి.`,
+    taxiValue: 'క్షమించండి, నా దగ్గర టాక్సీ ధరలు చెక్ చేసినవి లేవు. అధికారిక టాక్సీ స్టాండ్ అన్నిటికంటే సురక్షితం: మీటర్ ఆన్‌లో ఉందో చూడండి, టెర్మినల్ లోపల రైడ్ ఆఫర్ చేసేవాళ్ళకు దూరంగా ఉండండి.',
+    taxiValueOffer: 'టాక్సీ స్టాండ్‌కి దారి చూపించనా?',
+    closedNext: (c) => `క్షమించండి. ఇక్కడ తర్వాతి కౌంటర్ ${c.name}, ${c.location}.${c.side === 'airside' ? ' ఇది బ్యాగేజ్ హాల్‌లో, కస్టమ్స్ ముందు ఉంది, కాబట్టి వెనక్కి వెళ్ళలేకపోవచ్చు; సందేహం ఉంటే ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి.' : ''}`,
+    closedNone: (name) => `క్షమించండి. ${name}లో నా దగ్గర వేరే ఎక్స్ఛేంజ్ కౌంటర్ లేదు. దయచేసి ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి, లేదా ఏటీఎం వాడండి. వాళ్ళకు చూపించడానికి కార్డ్ తెరిచాను.`,
+    transferData: (text) => `${text} సందేహం ఉంటే ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి; కార్డ్ తెరిచాను.`,
+    transferNone: (to) => `${SORRY_LINE.te} టెర్మినల్స్ మధ్య చెక్ చేసిన దారి ఇంకా నా దగ్గర లేదు. Transfer లేదా ${to ? 'Terminal ' + to.slice(1) : 'టెర్మినల్'} బోర్డులు చూడండి, లేదా ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి. వాళ్ళకు చూపించడానికి కార్డ్ తెరిచాను.`,
+  },
+};
+for (const l of Object.keys(EXTRA9)) Object.assign(T[l], EXTRA9[l]);
 export const tipList = (key, lang) => (TIP_LISTS[key] && (TIP_LISTS[key][short(lang)] || TIP_LISTS[key].en)) || [];
 
 // ---------- Ask-staff card ----------
@@ -641,6 +694,7 @@ export const STAFF = {
 // Metro and the off-topic questions the guide hands over to staff
 const STAFF_MORE = {
   en: {
+    transfer: 'Excuse me, how do I get to the other terminal?',
     bus: 'Excuse me, where can I get a bus or an official taxi to the city?',
     help: 'Excuse me, I need help. Where is the information desk or airport police?',
     lost: "Excuse me, I'm lost. How do I get to baggage claim and the arrivals hall?",
@@ -651,6 +705,7 @@ const STAFF_MORE = {
     lostbag: "Excuse me, my bag hasn't arrived. Where is the baggage services desk?",
   },
   ar: {
+    transfer: 'من فضلك، كيف أصل إلى المبنى الآخر؟',
     bus: 'من فضلك، أين يمكنني ركوب حافلة أو سيارة أجرة رسمية إلى المدينة؟',
     help: 'من فضلك، أحتاج إلى مساعدة. أين مكتب الاستعلامات أو شرطة المطار؟',
     lost: 'من فضلك، أنا تائه. كيف أصل إلى استلام الأمتعة وصالة الوصول؟',
@@ -661,6 +716,7 @@ const STAFF_MORE = {
     lostbag: 'من فضلك، حقيبتي لم تصل. أين مكتب خدمات الأمتعة؟',
   },
   th: {
+    transfer: 'ขอโทษครับ/ค่ะ ไปอาคารผู้โดยสารอีกอาคารได้อย่างไร',
     bus: 'ขอโทษครับ/ค่ะ ขึ้นรถบัสหรือแท็กซี่ทางการเข้าเมืองได้ที่ไหน',
     help: 'ขอโทษครับ/ค่ะ ฉันต้องการความช่วยเหลือ เคาน์เตอร์ประชาสัมพันธ์หรือตำรวจสนามบินอยู่ที่ไหน',
     lost: 'ขอโทษครับ/ค่ะ ฉันหลงทาง ไปที่รับกระเป๋าและโถงผู้โดยสารขาเข้าทางไหน',
@@ -671,6 +727,7 @@ const STAFF_MORE = {
     lostbag: 'ขอโทษครับ/ค่ะ กระเป๋าของฉันไม่มา ติดต่อแผนกสัมภาระได้ที่ไหน',
   },
   hi: {
+    transfer: 'माफ़ कीजिए, दूसरे टर्मिनल तक कैसे जाऊँ?',
     bus: 'माफ़ कीजिए, शहर के लिए बस या आधिकारिक टैक्सी कहाँ मिलेगी?',
     help: 'माफ़ कीजिए, मुझे मदद चाहिए। इन्फ़ॉर्मेशन डेस्क या एयरपोर्ट पुलिस कहाँ है?',
     lost: 'माफ़ कीजिए, मैं रास्ता भूल गया हूँ। बैगेज क्लेम और अराइवल हॉल कैसे जाऊँ?',
@@ -681,6 +738,7 @@ const STAFF_MORE = {
     lostbag: 'मेरा सामान नहीं आया। बैगेज सर्विस डेस्क कहाँ है?',
   },
   te: {
+    transfer: 'క్షమించండి, వేరే టెర్మినల్‌కి ఎలా వెళ్ళాలి?',
     bus: 'క్షమించండి, సిటీకి బస్ లేదా అధికారిక టాక్సీ ఎక్కడ దొరుకుతుంది?',
     help: 'క్షమించండి, నాకు సహాయం కావాలి. ఇన్ఫర్మేషన్ డెస్క్ లేదా ఎయిర్‌పోర్ట్ పోలీస్ ఎక్కడ ఉంది?',
     lost: 'క్షమించండి, నేను దారి తప్పాను. బ్యాగేజ్ క్లెయిమ్, అరైవల్స్ హాల్‌కి ఎలా వెళ్ళాలి?',
@@ -790,7 +848,7 @@ const UI_EXTRA3 = {
     saved: (d, r) => `Saved on this phone (${d}): routes, counters, staff cards and rates from ${r}. The buttons work offline; voice needs internet.`,
     saveFailed: 'Could not save. Try again with internet.', install: 'Add to home screen',
     slower: 'Speak slower', yes: 'Yes', no: 'No', ratesSaved: 'Rates saved on this phone', langTipTitle: 'Language help:',
-    dest: { metro: 'Metro / train', toilet: 'Toilet', prayer: 'Prayer room', food: 'Food & coffee', shop: 'Shops & duty free', lounge: 'Lounge', lostbag: 'Missing bag', atm: 'ATM', lost: 'Lost', help: 'Help', bus: 'Bus or taxi' },
+    dest: { metro: 'Metro / train', toilet: 'Toilet', prayer: 'Prayer room', food: 'Food & coffee', shop: 'Shops & duty free', lounge: 'Lounge', lostbag: 'Missing bag', atm: 'ATM', lost: 'Lost', help: 'Help', bus: 'Bus or taxi', transfer: 'Other terminal' },
     tries: ['Dubai terminal 3, I need currency', 'I want a SIM', 'taxi stand', "I'm lost", 'I have a connecting flight', 'I have a forex card', 'They give 1700 dirhams for 500 dollars'],
   },
   hi: {
@@ -798,7 +856,7 @@ const UI_EXTRA3 = {
     saved: (d, r) => `इस फ़ोन पर सेव हो गया (${d}): रास्ते, काउंटर, स्टाफ कार्ड और ${r} के रेट। बटन बिना इंटरनेट के चलेंगे; आवाज़ के लिए इंटरनेट चाहिए।`,
     saveFailed: 'सेव नहीं हुआ। इंटरनेट के साथ फिर कोशिश कीजिए।', install: 'होम स्क्रीन पर जोड़ें',
     slower: 'धीरे बोलिए', yes: 'हाँ', no: 'नहीं', ratesSaved: 'इस फ़ोन पर सेव किए रेट', langTipTitle: 'भाषा में मदद:',
-    dest: { metro: 'मेट्रो / ट्रेन', toilet: 'शौचालय', prayer: 'प्रार्थना कक्ष', food: 'खाना / कॉफ़ी', shop: 'दुकानें', lounge: 'लाउंज', lostbag: 'सामान नहीं आया', atm: 'एटीएम', lost: 'रास्ता भूल गए', help: 'मदद', bus: 'बस या टैक्सी' },
+    dest: { metro: 'मेट्रो / ट्रेन', toilet: 'शौचालय', prayer: 'प्रार्थना कक्ष', food: 'खाना / कॉफ़ी', shop: 'दुकानें', lounge: 'लाउंज', lostbag: 'सामान नहीं आया', atm: 'एटीएम', lost: 'रास्ता भूल गए', help: 'मदद', bus: 'बस या टैक्सी', transfer: 'दूसरा टर्मिनल' },
     tries: ['dubai terminal teen, paise badalne hain', 'मुझे सिम चाहिए', 'होटल जाने के लिए टैक्सी', 'पता नहीं कहाँ हूँ', 'मेरी कनेक्टिंग फ़्लाइट है', 'मेरे पास फॉरेक्स कार्ड है', '500 dollar ke satrah sau dirham de rahe hain'],
   },
   te: {
@@ -806,7 +864,7 @@ const UI_EXTRA3 = {
     saved: (d, r) => `ఈ ఫోన్‌లో సేవ్ అయింది (${d}): దారులు, కౌంటర్లు, స్టాఫ్ కార్డ్‌లు, ${r} రేట్లు. బటన్లు ఇంటర్నెట్ లేకుండా పనిచేస్తాయి; వాయిస్‌కి ఇంటర్నెట్ కావాలి.`,
     saveFailed: 'సేవ్ కాలేదు. ఇంటర్నెట్‌తో మళ్ళీ ప్రయత్నించండి.', install: 'హోమ్ స్క్రీన్‌కి జోడించు',
     slower: 'నెమ్మదిగా మాట్లాడు', yes: 'అవును', no: 'కాదు', ratesSaved: 'ఈ ఫోన్‌లో సేవ్ చేసిన రేట్లు', langTipTitle: 'భాషా సహాయం:',
-    dest: { metro: 'మెట్రో / రైలు', toilet: 'టాయిలెట్', prayer: 'ప్రార్థన గది', food: 'భోజనం / కాఫీ', shop: 'షాపులు', lounge: 'లాంజ్', lostbag: 'బ్యాగ్ రాలేదు', atm: 'ఏటీఎం', lost: 'దారి తప్పాను', help: 'సహాయం', bus: 'బస్ లేదా టాక్సీ' },
+    dest: { metro: 'మెట్రో / రైలు', toilet: 'టాయిలెట్', prayer: 'ప్రార్థన గది', food: 'భోజనం / కాఫీ', shop: 'షాపులు', lounge: 'లాంజ్', lostbag: 'బ్యాగ్ రాలేదు', atm: 'ఏటీఎం', lost: 'దారి తప్పాను', help: 'సహాయం', bus: 'బస్ లేదా టాక్సీ', transfer: 'వేరే టెర్మినల్' },
     tries: ['దుబాయ్ టెర్మినల్ 3, డబ్బు మార్చాలి', 'సిమ్ కావాలి', 'హోటల్‌కి టాక్సీ', 'నేను ఎక్కడున్నానో తెలియదు', 'నాకు కనెక్టింగ్ ఫ్లైట్ ఉంది', 'నా దగ్గర ఫారెక్స్ కార్డ్ ఉంది', '500 డాలర్లకు 1700 దిర్హామ్‌లు ఇస్తున్నారు'],
   },
 };

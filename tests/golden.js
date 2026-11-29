@@ -7,6 +7,9 @@ const DUBAI_ROUTE = { en: ['Dubai terminal 3 change money', 'yes'], hi: ['दु
 const SIN_PLACE = { en: ['Singapore terminal 3'], hi: ['सिंगापुर टर्मिनल 3'], te: ['సింగపూర్ టెర్మినల్ 3'] };
 const DUBAI_PLACE = { en: ['Dubai terminal 1'], hi: ['दुबई टर्मिनल 1'], te: ['దుబాయ్ టెర్మినల్ 1'] };
 
+const SORRY = { en: "Sorry, I can't help with that.", hi: 'माफ़ कीजिए, मैं इसमें मदद नहीं कर सकता।', te: 'క్షమించండి, దీనిలో నేను సహాయం చేయలేను.' };
+const sorryFirst = (r, lang) => r.text.startsWith(SORRY[lang]);
+const DUBAI_T1_ROUTE = { en: ['Dubai terminal 1 change money', 'yes'], hi: ['दुबई टर्मिनल 1 पैसे बदलने हैं', 'हाँ'], te: ['దుబాయ్ టెర్మినల్ 1 డబ్బు మార్చాలి', 'అవును'] };
 const isRoute = (s) => s.mode === 'route';
 const noRoute = (s) => s.mode !== 'route';
 const staff = (r, intent) => r.staff && (!intent || r.staff.intent === intent);
@@ -146,6 +149,40 @@ export const GOLDEN = [
   { id: 63, about: 'Single word "toilet" → staff card', setup: DUBAI_PLACE, q: { en: 'toilet', hi: 'टॉयलेट', te: 'టాయిలెట్' }, ok: (r) => r.kind === 'offtopic' && staff(r, 'toilet') },
   { id: 64, about: 'Unsure: "hotel" alone → one short question (taxi or exit), no guess', setup: DUBAI_PLACE,
     q: { en: 'hotel', hi: 'होटल', te: 'హోటల్' }, ok: (r, s) => r.topic === 'hotelask' && s.expecting === 'need' && noRoute(s) },
+  // ---- Tester feedback round (bugs 1-8): answer the question first, then offer the steps ----
+  { id: 65, bug: 1, about: 'Bug 1: best exchange value → counters from our data + honest tip + offer, no route yet', setup: DUBAI_PLACE,
+    q: { en: 'Where do I get the best exchange value?', hi: 'सबसे अच्छा रेट कहाँ मिलेगा?', te: 'మంచి రేటు ఎక్కడ వస్తుంది?' },
+    ok: (r, s) => r.topic === 'bestvalue' && noRoute(s) && s.expecting === 'confirm' && /Al Ansari|अल अंसारी|అల్ అన్సారీ/.test(r.text) && /city|शहर|సిటీ/.test(r.text) },
+  { id: 66, bug: 1, about: 'Bug 1: …then "yes" → the exchange route', setup: { en: [...DUBAI_PLACE.en, 'Where do I get the best exchange value?'], hi: [...DUBAI_PLACE.hi, 'सबसे अच्छा रेट कहाँ मिलेगा?'], te: [...DUBAI_PLACE.te, 'మంచి రేటు ఎక్కడ వస్తుంది?'] },
+    q: { en: 'yes', hi: 'हाँ', te: 'అవును' }, ok: (r, s) => isRoute(s) && s.dest === 'exchange' },
+  { id: 67, bug: 2, about: 'Bug 2: "Al Ansari is closed" (Dubai T1) → sorry + next counter from our data (Travelex)', setup: DUBAI_T1_ROUTE,
+    q: { en: 'Al Ansari Exchange is closed', hi: 'अल अंसारी एक्सचेंज बंद है', te: 'అల్ అన్సారీ ఎక్స్ఛేంజ్ మూసి ఉంది' },
+    ok: (r) => r.topic === 'closed' && /Travelex|ट्रैवलेक्स|ట్రావెలెక్స్/.test(r.text) },
+  { id: 68, bug: 2, about: 'Bug 2: closed with no other counter (Delhi T1) → says so + staff card', setup: { en: ['Delhi terminal 1 change money', 'yes'], hi: ['दिल्ली टर्मिनल 1 पैसे बदलने हैं', 'हाँ'], te: ['ఢిల్లీ టెర్మినల్ 1 డబ్బు మార్చాలి', 'అవును'] },
+    q: { en: 'the counter is closed', hi: 'काउंटर बंद है', te: 'కౌంటర్ మూసి ఉంది' }, ok: (r) => r.topic === 'closed' && staff(r, 'exchange') },
+  { id: 69, bug: 3, about: 'Bug 3: "launch" heard for "lunch" → food, polite out-of-scope', setup: DUBAI_PLACE,
+    q: { en: 'where can I get launch', hi: 'लॉन्च कहाँ मिलेगा', te: 'లాంచ్ ఎక్కడ దొరుకుతుంది' }, ok: (r, s, l) => r.kind === 'offtopic' && staff(r, 'food') && sorryFirst(r, l) },
+  { id: 70, bug: 4, about: 'Bug 4: out-of-scope reply starts with the apology', setup: DUBAI_PLACE,
+    q: { en: 'Where is the toilet?', hi: 'टॉयलेट कहाँ है?', te: 'టాయిలెట్ ఎక్కడ?' }, ok: (r, s, l) => r.kind === 'offtopic' && sorryFirst(r, l) && staff(r, 'toilet') },
+  { id: 71, bug: 4, about: 'Bug 4: visa → apology first, then the official source', setup: DUBAI_PLACE,
+    q: { en: 'Do I need a visa?', hi: 'क्या मुझे वीज़ा चाहिए?', te: 'వీసా కావాలా?' }, ok: (r, s, l) => r.topic === 'visa' && sorryFirst(r, l) && /official|सरकारी|అధికారిక/.test(r.text) },
+  { id: 72, bug: 4, about: 'Bug 4: weather → apology first, place kept', setup: DUBAI_PLACE,
+    q: { en: "What's the weather in Bangkok?", hi: 'बैंकॉक में मौसम कैसा है?', te: 'బ్యాంకాక్‌లో వాతావరణం ఎలా ఉంది?' }, ok: (r, s, l) => sorryFirst(r, l) && s.airport === 'DXB' },
+  { id: 73, bug: 5, about: 'Bug 5: "Terminal 3 from Terminal 1" → not located at T3; honest, no checked directions, staff card', setup: {},
+    q: { en: 'Guide me to Terminal 3 from Terminal 1 of Dubai Airport', hi: 'दुबई एयरपोर्ट पर टर्मिनल 1 से 3 कैसे जाऊँ', te: 'దుబాయ్ ఎయిర్‌పోర్ట్ టెర్మినల్ 1 నుండి 3 కి ఎలా వెళ్ళాలి' },
+    ok: (r, s, l) => r.topic === 'termtransfer' && s.terminal !== 'T3' && s.expecting !== 'need' && noRoute(s) && staff(r) && sorryFirst(r, l) },
+  { id: 74, bug: 5, about: 'Bug 5: Singapore T4 → T1 uses our checked shuttle note', setup: {},
+    q: { en: 'How do I go from terminal 4 to terminal 1 at Singapore?', hi: 'सिंगापुर में टर्मिनल 4 से 1 कैसे जाऊँ', te: 'సింగపూర్‌లో టెర్మినల్ 4 నుండి 1 కి ఎలా వెళ్ళాలి' },
+    ok: (r, s) => r.topic === 'termtransfer' && s.terminal !== 'T1' && /shuttle|शटल|షటిల్/.test(r.text) },
+  { id: 75, bug: 6, about: 'Bug 6: at the very start, "Where are the toilets?" → apology, then which airport', setup: {},
+    q: { en: 'Where are the toilets?', hi: 'टॉयलेट कहाँ हैं?', te: 'టాయిలెట్లు ఎక్కడ?' }, ok: (r, s, l) => sorryFirst(r, l) && s.expecting === 'airport' },
+  { id: 76, bug: 7, about: 'Bug 7: "committed customs" (heard for "completed") → next step, not customs again', setup: { en: [...DUBAI_ROUTE.en, 'next', 'next'], hi: [...DUBAI_ROUTE.hi, 'आगे', 'आगे'], te: [...DUBAI_ROUTE.te, 'తర్వాత', 'తర్వాత'] },
+    q: { en: 'committed customs', hi: 'कस्टम्स पूरा हो गया', te: 'కస్టమ్స్ దాటాను' }, ok: (r, s) => isRoute(s) && s.step === 3 },
+  { id: 77, bug: 8, about: 'Bug 8: best value taxi → no checked prices; official stand, meter, no touts; offer the route', setup: DUBAI_PLACE,
+    q: { en: 'Where is the best value for the official taxi stand?', hi: 'सबसे सस्ती टैक्सी कहाँ मिलेगी?', te: 'చవకైన టాక్సీ ఎక్కడ దొరుకుతుంది?' },
+    ok: (r, s) => r.topic === 'taxivalue' && noRoute(s) && s.expecting === 'confirm' && /meter|मीटर|మీటర్/.test(r.text) && !/[0-9]/.test(r.text) },
+  { id: 78, bug: 8, about: 'Bug 8: …then "yes" → the taxi route', setup: { en: [...DUBAI_PLACE.en, 'Where is the best value for the official taxi stand?'], hi: [...DUBAI_PLACE.hi, 'सबसे सस्ती टैक्सी कहाँ मिलेगी?'], te: [...DUBAI_PLACE.te, 'చవకైన టాక్సీ ఎక్కడ దొరుకుతుంది?'] },
+    q: { en: 'yes', hi: 'हाँ', te: 'అవును' }, ok: (r, s) => isRoute(s) && s.dest === 'taxi' },
 ];
 
 export const LANGS = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' };

@@ -148,7 +148,7 @@ const TOPICS = [
   ['transit', ['transit', 'connecting flight', 'connection flight', 'connecting', 'layover', 'transfer flight', 'next flight',
     'agli flight', 'connecting flight hai', 'कनेक्टिंग', 'ट्रांज़िट', 'ट्रांजिट', 'ट्रांसफ़र फ्लाइट', 'अगली फ्लाइट', 'अगली फ़्लाइट',
     'కనెక్టింగ్', 'ట్రాన్సిట్', 'తర్వాతి ఫ్లైట్', 'ఇంకో ఫ్లైట్']],
-  ['closed', ['closed', 'is closed', 'shut', 'band hai', 'band he', 'बंद है', 'बंद हैं', 'बंद', 'మూసి', 'మూసేశారు', 'మూసివేశారు', 'మూసేసి']],
+  ['closed', ['closed', 'is closed', 'shut', 'not open', 'isnt open', 'closed hai', 'బంద్ ఉంది', 'బంద్', 'band hai', 'band he', 'बंद है', 'बंद हैं', 'बंद', 'మూసి', 'మూసేశారు', 'మూసివేశారు', 'మూసేసి']],
   ['howmuch', ['how much should i change', 'how much to change', 'how much money should', 'how much cash', 'how much should i exchange',
     'kitne paise badlu', 'kitne paise badalne', 'kitna badlu', 'kitna change', 'कितने पैसे बदल', 'कितना बदल', 'कितने पैसे',
     'ఎంత మార్చాలి', 'ఎంత డబ్బు మార్చ', 'ఎంత మార్చుకోవాలి']],
@@ -184,7 +184,7 @@ const OFFTOPIC = [
     'duty free', 'dutyfree', 'perfume', 'chocolate', 'chocolates', 'kitab', 'kitaab', 'sharab', 'daru',
     'शॉपिंग', 'दुकान', 'किताब', 'शराब', 'दारू', 'ड्यूटी फ्री', 'ड्यूटी फ़्री', 'बियर',
     'షాపింగ్', 'షాప్', 'దుకాణ', 'పుస్తక', 'మద్యం', 'డ్యూటీ ఫ్రీ', 'బీర్']],
-  ['food', ['food', 'eat', 'hungry', 'restaurant', 'coffee', 'tea', 'snack', 'snacks', 'breakfast', 'lunch', 'dinner', 'water',
+  ['food', ['food', 'eat', 'hungry', 'lunch', 'लंच', 'లంచ్', 'restaurant', 'coffee', 'tea', 'snack', 'snacks', 'breakfast', 'lunch', 'dinner', 'water',
     'khana', 'khaana', 'bhook', 'bhookh', 'chai', 'nashta',
     'खाना', 'भूख', 'चाय', 'कॉफी', 'कॉफ़ी', 'रेस्टोरेंट', 'रेस्टोरेंट', 'नाश्ता', 'पानी',
     'tiffin', 'pani', 'paani', 'drinking water', 'cafe',
@@ -207,6 +207,11 @@ const PRICE_CHECK = ['price check', 'rate check', 'rate good', 'this rate', 'is 
   'fair rate', 'rate sahi', 'rate theek', 'रेट चेक', 'रेट जाँच', 'रेट जांच', 'रेट सही', 'रेट ठीक',
   'రేటు చెక్', 'రేట్ చెక్', 'ధర చెక్', 'రేటు సరైనదా', 'రేటు బాగుందా', 'రేటు కరెక్టా'];
 
+// "Where do I get the best rate / cheapest …": answer the question before any steps
+const BEST_WORDS = ['best value', 'best rate', 'best exchange', 'best deal', 'best price', 'cheapest', 'cheaper', 'where is it better', 'better rate',
+  'good value', 'fair price', 'lowest price', 'sabse achha rate', 'sabse accha rate', 'sabse acha rate', 'sabse sasta', 'sabse sasti',
+  'सबसे अच्छा रेट', 'अच्छा रेट कहाँ', 'सबसे सस्ता', 'सबसे सस्ती', 'सबसे बढ़िया रेट',
+  'ఎక్కడ బాగా వస్తుంది', 'మంచి రేటు ఎక్కడ', 'బాగా వస్తుంది', 'ఎక్కువ వస్తుంది', 'చవకైన', 'చౌకగా', 'తక్కువ ధర', 'బెస్ట్ రేట్', 'బెస్ట్ వాల్యూ'];
 // "Is that okay?" right after a price verdict
 const PRICE_FOLLOW = ['is that okay', 'is it okay', 'is that ok', 'is it ok', 'is that fine', 'is it fine', 'fine', 'okay', 'ok', 'good', 'good deal',
   'should i take', 'should i accept', 'take it', 'theek hai', 'thik hai', 'sahi hai', 'chalega', 'ठीक है', 'सही है', 'चलेगा',
@@ -252,7 +257,8 @@ const PLACE_WORDS = ['im in', 'i am in', 'im at', 'i am at', 'i can see', 'i see
 // "Taken / done / reached": the current step is finished
 // "Where is the belt?" asks for a place; it doesn't say where they are
 const QUESTION_WORDS = ['where', 'which way', 'how do i get', 'kahan', 'kidhar', 'कहाँ', 'कहां', 'किधर', 'ఎక్కడ', 'ఎటు', 'ఎలా వెళ్ళాలి'];
-const DONE_WORDS = ['done', 'taken', 'took', 'claimed', 'picked up my', 'got my bags', 'got my bag', 'got the bags', 'got both', 'got all', 'got everything', 'got it', 'collected', 'reached', 'finished', 'completed',
+const DONE_WORDS = ['done', 'taken', 'took', 'claimed', 'completed', 'complete', 'committed', 'crossed', 'finish',
+  'पूरा हो गया', 'पूरा हुआ', 'निकल गया', 'निकल आया', 'పూర్తి అయింది', 'picked up my', 'got my bags', 'got my bag', 'got the bags', 'got both', 'got all', 'got everything', 'got it', 'collected', 'reached', 'finished', 'completed',
   'cleared', 'passed', 'im through', 'i am through', 'ho gaya', 'ho gayi', 'le liya', 'le liye', 'mil gaya', 'mil gaye', 'pahunch gaya',
   'हो गया', 'हो गई', 'ले लिया', 'ले लिए', 'ले ली', 'मिल गया', 'मिल गए', 'पहुँच गया', 'पहुंच गया', 'पहुँच गई', 'कर लिया', 'पार कर लिया',
   'తీసుకున్నా', 'తీసేసుకున్నా', 'అయిపోయింది', 'అయింది', 'చేరుకున్నా', 'వచ్చేశా', 'దాటాను', 'దాటేశా', 'పూర్తయింది', 'కలెక్ట్ చేశా'];
@@ -321,6 +327,7 @@ const SPEECH_FIXES = [
   [/(^| )(టర్నల్|టెర్నల్|టర్మినల్|టెర్మినల|టర్మనల్)(?= |$)/g, '$1టెర్మినల్'],
   [/(^| )(टर्नल|टरनल|टर्मिनस)(?= |$)/g, '$1टर्मिनल'],
   [/(^| )(turnal|ternal|terminus|termi nal)(?= |$)/g, '$1terminal'],
+  [/(^| )launch(?= |$)/g, '$1lunch'], [/(^| )लॉन्च(?= |$)/g, '$1लंच'], [/(^| )లాంచ్(?= |$)/g, '$1లంచ్'],   // "launch" heard for "lunch"
 ];
 export function fixSpeech(text) {
   let t = ' ' + text + ' ';
@@ -511,7 +518,7 @@ export function parse(raw, ctx = {}) {
   }
   // Traveller questions: the question wins over commands and destinations in the same sentence
   if (topic === 'battery' && hasAny(p, ['buy', 'purchase', 'kharid', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి'])) topic = null;
-  const Q_TOPICS = ['emergency', 'overview', 'taxicost', 'translate', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
+  const Q_TOPICS = ['emergency', 'overview', 'taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
     'visa', 'wifi', 'nodata', 'battery', 'latenight', 'trolley'];
   const qNumbers = findNumbers(tokens, (t) => !!currencyOf(t)).filter((n) => !TERMINAL_WORDS.includes(tokens[n.start - 1]));
   if (topic === 'confused' && command === 'lost') topic = null;                // "don't know where I am" is the lost flow
@@ -532,6 +539,32 @@ export function parse(raw, ctx = {}) {
   if (!topic && !intent && !command && !airport && tokens.length <= 4 &&
       hasAny(p, ['hi', 'hello', 'hey', 'namaste', 'namaskar', 'good morning', 'नमस्ते', 'नमस्कार', 'हाय', 'हेलो', 'హాయ్', 'హలో', 'నమస్తే', 'నమస్కారం'])) {
     topic = 'greet';
+  }
+  // Bug 1 / 8: "best value / best rate / cheapest" → answer that first (exchange counters, or taxi)
+  if (hasAny(p, BEST_WORDS) && (!topic || topic === 'howmuch' || topic === 'cards') && command !== 'lost') {
+    if (hasAny(p, TAXI_WORDS)) { topic = 'taxivalue'; intent = null; }
+    else if (intent === 'exchange' || intent === null) { topic = 'bestvalue'; intent = null; }
+  }
+  // Bug 5: "from Terminal 1 to Terminal 3": a transfer, not where they are
+  let transfer = null;
+  {
+    const nums = [];
+    tokens.forEach((t, k) => { const m = t.match(/^(?:t|terminal|टर्मिनल|టెర్మినల్)?([1-4])$/); if (m) nums.push({ n: m[1], k }); });
+    const termWord = tokens.some((t) => TERMINAL_WORDS.includes(t) || /^(t[1-4]|टर्मिनल|టెర్మినల్|టర్మినల్|terminal)/.test(t));
+    const distinct = [...new Set(nums.map((x) => x.n))];
+    const explicit = hasAny(p, ['change terminal', 'switch terminal', 'transfer to terminal', 'other terminal', 'another terminal', 'terminal transfer',
+      'टर्मिनल बदल', 'दूसरे टर्मिनल', 'వేరే టెర్మినల్', 'టెర్మినల్ మార్చ']);
+    if (termWord && (explicit || (distinct.length >= 2 && hasAny(p, ['from', 'to', 'se', 'से', 'నుండి', 'నుంచి', 'కి'])))) {
+      let from = null;
+      const fi = tokens.indexOf('from');
+      if (fi >= 0) from = (nums.find((x) => x.k > fi) || {}).n;
+      const si = tokens.findIndex((t) => ['se', 'से', 'నుండి', 'నుంచి'].includes(t));
+      if (!from && si >= 0) from = ([...nums].reverse().find((x) => x.k < si) || {}).n;
+      if (!from && distinct.length >= 2) from = distinct[0];
+      const to = distinct.find((n) => n !== from) || null;
+      transfer = { from: from ? 'T' + from : null, to: to ? 'T' + to : null };
+      topic = 'termtransfer'; intent = null; terminal = null;
+    }
   }
   // "Hotel" means taxi only with taxi or going words; "book a hotel" is out of scope; "hotel" alone: ask
   const hasHotel = hasAny(p, HOTEL_WORDS);
@@ -557,7 +590,7 @@ export function parse(raw, ctx = {}) {
   if (!topic && !intent && hasAny(p, ['weather', 'temperature', 'forecast', 'mausam', 'मौसम', 'వాతావరణం'])) topic = 'outofscope';
   // A city named inside such a question isn't where they are: keep the current place
   if (airport && !terminal && !hasAny(p, HERE_WORDS) &&
-      (['onward', 'hotelbook', 'outofscope', 'visa'].includes(topic) || hasAny(p, MENTION_CUES))) airport = null;
+      (['onward', 'hotelbook', 'outofscope', 'visa'].includes(topic) || hasAny(p, MENTION_CUES)) && !['bestvalue', 'taxivalue', 'termtransfer'].includes(topic)) airport = null;
   const priceFollow = hasAny(p, PRICE_FOLLOW);
 
   // Outside what the guide does (toilets, food, shops …). "My bag hasn't arrived" isn't "I'm lost".
@@ -628,6 +661,7 @@ export function parse(raw, ctx = {}) {
     atPlace,
     placeTalk,
     priceFollow,
+    transfer,
     offered,
   };
 }

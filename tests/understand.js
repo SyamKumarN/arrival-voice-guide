@@ -120,8 +120,8 @@ export async function runUnderstand(data, rates) {
     const t = 'Where can I buy a phone charger?';
     const pp = formToParsed(G({ intent: 'out_of_scope', answer: 'Electronics shops in the terminal may sell chargers; ask the information desk.' }), parse(t, {}), initialState('en-IN'));
     const r = handle({ ...initialState('en-IN'), airport: 'DXB' }, t, data, rates, { parsed: pp });
-    check('AI out-of-scope answer + scope line, with the shops card', r.reply.topic === 'outofscope' && r.reply.text.startsWith('Electronics shops') &&
-      r.reply.text.includes('arrival guide for money') && r.reply.staff && r.reply.staff.intent === 'shop', r.reply.text);
+    check('AI out-of-scope: apology first, then the checked AI answer, with the shops card', r.reply.topic === 'outofscope' &&
+      r.reply.text.startsWith("Sorry, I can't help with that.") && r.reply.text.includes('Electronics shops') && r.reply.staff && r.reply.staff.intent === 'shop', r.reply.text);
     check('Without an AI answer, the rules shops card stays', formToParsed(G({ intent: 'out_of_scope', answer: '' }), parse(t, {}), null) === null);
   }
   check('AI "back" for "back to exchange": the exchange the rules heard wins', formToParsed(G({ intent: 'back' }), parse('back to exchange', {}), initialState('en-IN')) === null);
