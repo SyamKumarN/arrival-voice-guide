@@ -133,8 +133,21 @@ async function speak(text, lang, { keepNotice = false } = {}) {
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
 
-/** Speech recognition runs online. Without a connection, say so and point to the buttons. */
+/**
+ * Speech recognition runs online. Without a connection, say so ONCE (spoken + shown), then only
+ * the small offline banner: a later mic tap flashes it, nothing is spoken again.
+ */
+let offlineWarned = false;
+function showOfflineBanner(on, flash = false) {
+  const b = $('offlineBanner');
+  b.textContent = ui(app.state.lang).offlineBanner;
+  b.hidden = !on;
+  if (on && flash) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
+}
 function voiceOffline() {
+  showOfflineBanner(true, offlineWarned);
+  if (offlineWarned) return;
+  offlineWarned = true;
   const msg = say(app.state.lang, 'voiceNeedsNet');
   showNotice(msg);
   speak(msg, app.state.lang, { keepNotice: true });
@@ -192,6 +205,7 @@ function bestAlternative(alts) {
 /** Hands-free: after the guide finishes talking, listen for "next / repeat / can't find". */
 function afterSpeaking() {
   if (!$('staffCard').hidden) return;      // the card is open: someone is reading it, don't listen
+  if (navigator.onLine === false) return;  // offline: no hands-free mic (it would only hit the offline warning)
   const waiting = ['route', 'ask', 'lost', 'confirm', 'tips'].includes(app.state.mode);
   if (!($('handsFree').checked && waiting && Recognition && app.micUsed)) return;
   // Short pause so the speaker's last syllable isn't picked up by the mic.
@@ -354,6 +368,7 @@ function render() {
   const lang = state.lang;
   const L = ui(lang);
   document.documentElement.lang = short(lang);
+  $('offlineBanner').textContent = L.offlineBanner;
 
   // Earlier in this conversation (also restored after a refresh)
   const hist = (app.history || []).slice(0, -1);
@@ -622,6 +637,14 @@ function bind() {
     return;
   }
   if (!Recognition) showNotice(ui(app.state.lang).noVoiceIn);
+  // Going offline: the warning once, then the banner. Back online: the banner goes, quietly.
+  if (navigator.onLine === false) showOfflineBanner(true);
+  window.addEventListener('offline', () => voiceOffline());
+  window.addEventListener('online', () => {
+    showOfflineBanner(false);
+    if ($('notice').textContent === say(app.state.lang, 'voiceNeedsNet')) showNotice('');
+    offlineWarned = false;
+  });
   // After a refresh: carry on from the saved airport, terminal and step ("Continuing from step 3")
   let resumed = null, savedTrip = null;
   try { savedTrip = JSON.parse(store.get('trip') || 'null'); resumed = restore(savedTrip, app.data); } catch { resumed = null; }

@@ -91,6 +91,9 @@ h1 { font-size: 19px; font-weight: 750; }
 .talk .heard { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .talk .reply { margin: 0; font-size: 20px; line-height: 1.45; font-weight: 560; }
 .notice { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--sun-soft); font-size: 14px; }
+.offline-banner { margin: 10px 0 0; padding: 6px 12px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; text-align: center; }
+.offline-banner.flash { animation: offline-flash 1.6s ease-out; }
+@keyframes offline-flash { 0%, 40% { outline: 3px solid var(--warn); } 100% { outline: 3px solid transparent; } }
 
 /* Steps */
 .best { background: var(--good-soft); color: var(--good); border-radius: 12px; padding: 10px 12px; font-weight: 650; margin-bottom: 12px; }
