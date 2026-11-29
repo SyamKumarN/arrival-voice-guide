@@ -23,7 +23,7 @@ Beyond the route, it handles the moments that cost travellers money:
   - "What should I do first?" gives the order of things.
   - Emergencies get the safety reply and help card straight away, whatever else is going on: a lost child, medical help, a robbery, or feeling unsafe.
   - The reply follows the language you speak in.
-- **Golden test set:** 64 traveller questions, including broken grammar and single words, in English, Hindi and Telugu (`tests/golden.js`), run with the rules in `npm test` and against the live AI before each release.
+- **Golden test set:** 107 traveller questions (321 checks across English, Hindi and Telugu), including broken grammar and single words, in English, Hindi and Telugu (`tests/golden.js`), run with the rules in `npm test` and against the live AI before each release.
 - **Talking naturally:**
   - It greets you back.
   - "I don't understand, there are two ways" repeats the current step with the sign to follow, and never moves you on.
@@ -39,7 +39,7 @@ Beyond the route, it handles the moments that cost travellers money:
 - **Tips and traps:** "tips" gives three short money tips, "traps" gives five traps to avoid. Both are read one at a time, and each tip is under 15 words.
 - **Out of scope:** for toilets, food, shops, lounges, prayer rooms or a missing bag, it says politely what it does, then shows a staff card with that question in the local language. It never invents a location.
 
-**Save for my trip** keeps everything on the phone: routes, counters, staff cards, language tips and the latest rates. The app can be added to the home screen and works offline with the buttons. Voice recognition needs a connection; offline, the app says so and points to the buttons. A **Speak slower** switch is in the footer.
+**Save for my trip** keeps everything on the phone: routes, counters, staff cards, language tips and the latest rates. The app can be added to the home screen and works offline with the buttons. Voice recognition needs a connection; offline, the app says so once, then shows a small "Offline" banner and points to the buttons. A **Speak slower** switch is in the footer.
 
 ## Run it
 
@@ -107,12 +107,12 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 
 ## Tests
 
-`npm test` runs 1,743 checks, all without keys or network:
+`npm test` runs 1,872 checks, all without keys or network:
 - **Unit tests:**
-  - **Parser (196 sentences in English, Hindi, Hinglish and Telugu):** off-topic requests, advice topics, yes/no, and spoken number variants (మూడ్, త్రీ, वन, टू).
+  - **Parser (286 sentences in English, Hindi, Hinglish and Telugu):** off-topic requests, advice topics, yes/no, and spoken number variants (మూడ్, త్రీ, वन, टू).
   - **Numbers (18) and the price check (9).**
-  - **Conversation flows (50):** includes the phone-test cases, such as switching from Dubai tips to "Bengaluru T1, where is the ATM?", "how many dirhams for 500 dollars?", "nobody is here" and flight-mode help.
-- **Scenario matrix:** 700 conversations, one for every airport (5) × language style (4) × scenario (35). The scenarios cover:
+  - **Conversation flows (100):** includes the phone-test cases, such as switching from Dubai tips to "Bengaluru T1, where is the ATM?", "how many dirhams for 500 dollars?", "nobody is here" and flight-mode help.
+- **Scenario matrix:** 980 conversations, one for every airport (5) × language style (4) × scenario (49). The scenarios cover:
   - **Routes:** exchange with confirm, missing airport, missing terminal, confirm "no", SIM, taxi, metro, the full route to the receipt step and the money tips.
   - **Commands:** next/repeat/back/can't find, the price check, I'm lost, ask staff.
   - **Off-topic:** toilet, missing bag.
@@ -126,8 +126,11 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
   - **Phone-test fixes:** where is the ATM, nobody here, app help, a price check with no numbers, tea and chai, "how many … for 100 dollars", and switching airport from a tip list.
   - **Unknown requests.**
 - **Microphone (13):** a simulated Chrome-on-Android recogniser that stops after short silences, throws "no-speech" and "aborted", and repeats earlier words. The tests check that one tap keeps listening and joins the pieces.
-- **AI fallback (51), with no key and no network:** every intent on the fixed list maps to an answer from the app's own data. Off-list values, such as an invented airport, are dropped. With no key, the route says "key not set", and the rate limit holds.
-- **Content checks:** money tips and traps stay under 15 words in every language, every tip list has the same length in every language, and there's a staff-card question for every topic in Arabic, Thai, Hindi, English and Telugu.
+- **AI fallback (101), with no key and no network:** every intent on the fixed list maps to an answer from the app's own data. Off-list values, such as an invented airport, are dropped. With no key, the route says "key not set", and the rate limit holds.
+- **Content checks (20):** money tips and traps stay under 15 words in every language, every tip list has the same length in every language, and there's a staff-card question for every topic in Arabic, Thai, Hindi, English and Telugu.
+- **Refresh and short answers (13):** a refresh carries on from the saved trip; short answers to the question just asked are understood.
+- **Page loads (11):** every browser file passes a syntax check.
+- **Golden set (321):** the 107 traveller questions × English, Hindi and Telugu, end to end.
 
 Offline support was checked in headless Chrome: the server was stopped mid-test and the whole flow still worked from the phone's storage.
 
