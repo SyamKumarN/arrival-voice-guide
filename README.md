@@ -23,7 +23,7 @@ Beyond the route, it handles the moments that cost travellers money:
   - "What should I do first?" gives the order of things.
   - Emergencies get the safety reply and help card straight away, whatever else is going on: a lost child, medical help, a robbery, or feeling unsafe.
   - The reply follows the language you speak in.
-- **Golden test set:** 107 traveller questions (321 checks across English, Hindi and Telugu), including broken grammar and single words, in English, Hindi and Telugu (`tests/golden.js`), run with the rules in `npm test` and against the live AI before each release.
+- **Golden test set:** 145 traveller questions (435 checks across English, Hindi and Telugu), including broken grammar and single words, in English, Hindi and Telugu (`tests/golden.js`), run with the rules in `npm test` and against the live AI before each release.
 - **Talking naturally:**
   - It greets you back.
   - "I don't understand, there are two ways" repeats the current step with the sign to follow, and never moves you on.
@@ -107,7 +107,7 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 
 ## Tests
 
-`npm test` runs 1,872 checks, all without keys or network:
+`npm test` runs 1,987 checks, all without keys or network:
 - **Unit tests:**
   - **Parser (286 sentences in English, Hindi, Hinglish and Telugu):** off-topic requests, advice topics, yes/no, and spoken number variants (మూడ్, త్రీ, वन, टू).
   - **Numbers (18) and the price check (9).**
@@ -126,11 +126,11 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
   - **Phone-test fixes:** where is the ATM, nobody here, app help, a price check with no numbers, tea and chai, "how many … for 100 dollars", and switching airport from a tip list.
   - **Unknown requests.**
 - **Microphone (13):** a simulated Chrome-on-Android recogniser that stops after short silences, throws "no-speech" and "aborted", and repeats earlier words. The tests check that one tap keeps listening and joins the pieces.
-- **AI fallback (101), with no key and no network:** every intent on the fixed list maps to an answer from the app's own data. Off-list values, such as an invented airport, are dropped. With no key, the route says "key not set", and the rate limit holds.
+- **AI fallback (102), with no key and no network:** every intent on the fixed list maps to an answer from the app's own data. Off-list values, such as an invented airport, are dropped. With no key, the route says "key not set", and the rate limit holds.
 - **Content checks (20):** money tips and traps stay under 15 words in every language, every tip list has the same length in every language, and there's a staff-card question for every topic in Arabic, Thai, Hindi, English and Telugu.
 - **Refresh and short answers (13):** a refresh carries on from the saved trip; short answers to the question just asked are understood.
 - **Page loads (11):** every browser file passes a syntax check.
-- **Golden set (321):** the 107 traveller questions × English, Hindi and Telugu, end to end.
+- **Golden set (435):** the 145 traveller questions × English, Hindi and Telugu, end to end.
 
 Offline support was checked in headless Chrome: the server was stopped mid-test and the whole flow still worked from the phone's storage.
 
