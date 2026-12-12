@@ -14,6 +14,36 @@ const isRoute = (s) => s.mode === 'route';
 const noRoute = (s) => s.mode !== 'route';
 const staff = (r, intent) => r.staff && (!intent || r.staff.intent === intent);
 // Airport and terminal both understood, and no "which terminal?" asked (nor a tea / off-topic reply)
+const DXB3 = { en: ['Dubai terminal 3'], hi: ['दुबई टर्मिनल 3'], te: ['దుబాయ్ టెర్మినల్ 3'] };
+// Rate answer: the rate from our data, with its date (sample rates: 26 Nov 2026)
+const rateOk = (r, value) => r.kind === 'amount' && r.topic === 'rate' && r.text.includes(value) && r.text.includes('2026');
+// An amount on its own: the fair amount, not a question
+const fairOk = (value) => (r) => r.kind === 'amount' && r.text.includes(value);
+// "I want to go to <place> from <airport> airport" → "No" → never asks the airport again;
+// "I need cash first" → asks only for that airport's terminal (none at Bangkok);
+// a rate question asked before the airport is answered once the airport is said.
+const TRIPS = [
+  ['DXB', [1, 2, 3], { en: 'I want to go to Burj Khalifa from Dubai airport', hi: 'मुझे दुबई एयरपोर्ट से बुर्ज खलीफा जाना है', te: 'దుబాయ్ ఎయిర్‌పోర్ట్ నుండి బుర్జ్ ఖలీఫాకి వెళ్ళాలి' }, { en: 'Dubai', hi: 'दुबई', te: 'దుబాయ్' }],
+  ['BLR', [1, 2], { en: 'I want to go to Electronic City from Bangalore airport', hi: 'मुझे बेंगलुरु एयरपोर्ट से इलेक्ट्रॉनिक सिटी जाना है', te: 'బెంగళూరు ఎయిర్‌పోర్ట్ నుండి ఎలక్ట్రానిక్ సిటీకి వెళ్ళాలి' }, { en: 'Bangalore', hi: 'बेंगलुरु', te: 'బెంగళూరు' }],
+  ['DEL', [1, 3], { en: 'I want to go to Connaught Place from Delhi airport', hi: 'मुझे दिल्ली एयरपोर्ट से कनॉट प्लेस जाना है', te: 'ఢిల్లీ ఎయిర్‌పోర్ట్ నుండి కన్నాట్ ప్లేస్‌కి వెళ్ళాలి' }, { en: 'Delhi', hi: 'दिल्ली', te: 'ఢిల్లీ' }],
+  ['SIN', [1, 2, 3, 4], { en: 'I want to go to Marina Bay from Singapore airport', hi: 'मुझे सिंगापुर एयरपोर्ट से मरीना बे जाना है', te: 'సింగపూర్ ఎయిర్‌పోర్ట్ నుండి మరీనా బేకి వెళ్ళాలి' }, { en: 'Singapore', hi: 'सिंगापुर', te: 'సింగపూర్' }],
+  ['BKK', [], { en: 'I want to go to Sukhumvit from Bangkok airport', hi: 'मुझे बैंकॉक एयरपोर्ट से सुखुमवित जाना है', te: 'బ్యాంకాక్ ఎయిర్‌పోర్ట్ నుండి సుఖుమ్విత్‌కి వెళ్ళాలి' }, { en: 'Bangkok', hi: 'बैंकॉक', te: 'బ్యాంకాక్' }],
+];
+const NO = { en: 'No', hi: 'नहीं', te: 'వద్దు' };
+const CASH_FIRST = { en: 'I need cash first', hi: 'पहले पैसे चाहिए', te: 'ముందు డబ్బు కావాలి' };
+const RATE_Q = { en: 'What is the dollar rate today?', hi: 'dollar rate kitna hai', te: 'డాలర్ రేటు ఎంత' };
+const each = (o) => ({ en: [o.en], hi: [o.hi], te: [o.te] });
+const AIRPORT_MEMORY = TRIPS.flatMap(([code, nums, trip, name], i) => [
+  { id: 156 + i * 3, about: `Memory: ${code} destination, then "No" → the airport is kept, never asked again`, setup: each(trip),
+    q: NO, ok: (r, s) => s.airport === code && s.expecting !== 'airport' && r.kind !== 'help' && r.kind !== 'unknown' },
+  { id: 157 + i * 3, about: `Memory: ${code} destination, then "cash first" → ${nums.length ? 'only the terminal (' + nums.join('/') + ')' : 'no terminal question (one terminal)'}`, setup: each(trip),
+    q: CASH_FIRST, ok: (r, s) => s.airport === code && s.expecting !== 'airport' &&
+      (nums.length ? s.expecting === 'terminal' && nums.every((n) => r.text.includes(String(n))) : s.expecting !== 'terminal') },
+  { id: 158 + i * 3, about: `Memory: rate asked before the airport → answered once "${name.en}" is said`, setup: each(RATE_Q),
+    q: name, ok: (r, s) => s.airport === code && r.topic === 'rate' && r.kind === 'amount' },
+]);
+// Immigration: the order (immigration → bags → customs → arrivals), then "what do you need?" at that airport
+const immOk = (code) => (r, s) => r.topic === 'immigration' && r.kind === 'ask' && s.airport === code && s.expecting === 'need';
 const at = (airport, terminal) => (r, s) => s.airport === airport && s.terminal === terminal && s.expecting !== 'terminal' && r.kind !== 'offtopic';
 
 export const GOLDEN = [
@@ -293,6 +323,48 @@ export const GOLDEN = [
     q: { en: 'terminal 3 Dubai, change money', hi: 'टर्मिनल 3 दुबई, पैसे बदलने हैं', te: 'టెర్మినల్ 3 దుబాయ్, డబ్బు మార్చాలి' }, ok: (r, s) => at('DXB', 'T3')(r, s) && s.expecting === 'confirm' && s.dest === 'exchange' },
   { id: 145, bug: 'term', about: 'An emergency with a place still comes first', setup: {},
     q: { en: 'terminal 3 Dubai, my child is lost', hi: 'टर्मिनल 3 दुबई, मेरा बच्चा खो गया', te: 'టెర్మినల్ 3 దుబాయ్, మా పాప కనిపించట్లేదు' }, ok: (r) => r.topic === 'emergency' && staff(r, 'help') },
+
+  // ---- Rate questions and an amount on its own (the "$100" loop), several currencies ----
+  { id: 146, about: 'Rate: US dollar rate today at Dubai → the mid-market rate with its date', setup: DXB3,
+    q: { en: 'What is the rate of US dollar today?', hi: 'dollar rate kitna hai', te: 'dollar rate entha' }, ok: (r) => rateOk(r, '3.67') },
+  { id: 147, about: 'Rate: euro rate at Singapore → euros to Singapore dollars', setup: SIN_PLACE,
+    q: { en: 'euro rate', hi: 'यूरो का रेट क्या है', te: 'యూరో రేటు ఎంత' }, ok: (r) => rateOk(r, '1.42') },
+  { id: 148, about: 'Rate: rupee rate at Bangkok → per 10 rupees in baht', setup: { en: ['Bangkok'], hi: ['बैंकॉक'], te: ['బ్యాంకాక్'] },
+    q: { en: 'what is the rupee rate today', hi: 'rupee ka rate kya hai', te: 'రూపాయి రేటు ఎంత' }, ok: (r) => rateOk(r, '3.69') },
+  { id: 149, about: 'Rate: no airport yet → asks which airport, no number', setup: {},
+    q: { en: 'What is the dollar rate today?', hi: 'डॉलर का रेट क्या है', te: 'డాలర్ రేటు ఎంత' }, ok: (r, s) => r.kind === 'ask' && s.expecting === 'airport' && !/\d/.test(r.text) },
+  { id: 150, about: 'Bug: rate question, then "$100" → the fair amount, not the offer question', setup: { en: ['Dubai terminal 3', 'What is the rate of US dollar today?'], hi: ['दुबई टर्मिनल 3', 'dollar rate kitna hai'], te: ['దుబాయ్ టెర్మినల్ 3', 'డాలర్ రేటు ఎంత'] },
+    q: { en: '$100', hi: '100 dollar', te: '100 డాలర్లు' }, ok: fairOk('367') },
+  { id: 151, about: 'Amount said twice → the fair amount again, never the same question', setup: { en: ['Dubai terminal 3', '$100'], hi: ['दुबई टर्मिनल 3', '100 डॉलर'], te: ['దుబాయ్ టెర్మినల్ 3', '100 డాలర్లు'] },
+    q: { en: '$100', hi: '100 डॉलर', te: '100 డాలర్లు' }, ok: fairOk('367') },
+  { id: 152, about: 'Amount only: 200 euros at Dubai → fair dirhams', setup: DXB3,
+    q: { en: '200 euros', hi: '200 यूरो', te: '200 యూరోలు' }, ok: fairOk('805') },
+  { id: 153, about: 'Amount only: 5000 rupees at Dubai → fair dirhams', setup: DXB3,
+    q: { en: '5000 rupees', hi: '5000 रुपये', te: '5000 రూపాయలు' }, ok: fairOk('199') },
+  { id: 154, about: 'Amount, then what the counter gives → the price verdict', setup: { en: ['Dubai terminal 3', '100 dollars'], hi: ['दुबई टर्मिनल 3', '100 डॉलर'], te: ['దుబాయ్ టెర్మినల్ 3', '100 డాలర్లు'] },
+    q: { en: 'they give 350', hi: 'वो 350 दे रहे हैं', te: 'వాళ్ళు 350 ఇస్తున్నారు' }, ok: (r) => r.kind === 'price' && r.text.includes('367') },
+  { id: 155, about: 'Amount with no airport after the airport question → rupees, not the same question again', setup: { en: ['What is the dollar rate today?'], hi: ['डॉलर का रेट क्या है'], te: ['డాలర్ రేటు ఎంత'] },
+    q: { en: '$100', hi: '100 डॉलर', te: '100 డాలర్లు' }, ok: fairOk('9,235') },
+  // ---- The airport said once is remembered, at all five airports (ids 156–170) ----
+  ...AIRPORT_MEMORY,
+
+  // ---- "Immigration": the arrival order, then what they need (all five airports) ----
+  { id: 171, about: 'Immigration at Dubai T3 → the order, then the need question', setup: DXB3,
+    q: { en: 'I am at immigration', hi: 'मैं इमिग्रेशन पर हूँ', te: 'నేను ఇమ్మిగ్రేషన్ దగ్గర ఉన్నాను' }, ok: immOk('DXB') },
+  { id: 172, about: 'Immigration at Bengaluru T2 (Hinglish / Tenglish)', setup: { en: ['Bangalore terminal 2'], hi: ['बेंगलुरु टर्मिनल 2'], te: ['బెంగళూరు టెర్మినల్ 2'] },
+    q: { en: 'I want to pass immigration', hi: 'immigration kahan hai', te: 'immigration ekkada' }, ok: immOk('BLR') },
+  { id: 173, about: 'Immigration at Delhi T3', setup: { en: ['Delhi terminal 3'], hi: ['दिल्ली टर्मिनल 3'], te: ['ఢిల్లీ టెర్మినల్ 3'] },
+    q: { en: 'where is immigration', hi: 'इमिग्रेशन कहाँ है', te: 'ఇమ్మిగ్రేషన్ ఎక్కడ' }, ok: immOk('DEL') },
+  { id: 174, about: 'Immigration at Singapore T1, with the speech slip "pasta immigration"', setup: { en: ['Singapore terminal 1'], hi: ['सिंगापुर टर्मिनल 1'], te: ['సింగపూర్ టెర్మినల్ 1'] },
+    q: { en: 'I want to pasta immigration', hi: 'immigration se kaise niklu', te: 'ఇమ్మిగ్రేషన్ ఎలా దాటాలి' }, ok: immOk('SIN') },
+  { id: 175, about: 'Immigration at Bangkok (one terminal)', setup: { en: ['Bangkok'], hi: ['बैंकॉक'], te: ['బ్యాంకాక్'] },
+    q: { en: 'how do I get through immigration', hi: 'इमिग्रेशन कैसे पार करूँ', te: 'ఇమ్మిగ్రేషన్ ఎలా' }, ok: immOk('BKK') },
+  { id: 176, about: 'Immigration with no airport yet → still the order', setup: {},
+    q: { en: 'pasta immigration', hi: 'immigration kahan hai', te: 'immigration ekkada' }, ok: (r) => r.topic === 'immigration' && r.kind === 'ask' },
+  { id: 177, about: 'Immigration mid-route → the route step, not the order', setup: DUBAI_ROUTE,
+    q: { en: 'I am at immigration', hi: 'मैं इमिग्रेशन पर हूँ', te: 'నేను ఇమ్మిగ్రేషన్ దగ్గర ఉన్నాను' }, ok: (r, s) => isRoute(s) && r.kind === 'step' },
+  { id: 178, about: 'Emergency at immigration → the emergency reply first', setup: {},
+    q: { en: 'my child is lost at immigration', hi: 'इमिग्रेशन पर मेरा बच्चा खो गया', te: 'ఇమ్మిగ్రేషన్ దగ్గర మా పాప కనిపించట్లేదు' }, ok: (r) => r.topic === 'emergency' && staff(r, 'help') },
 ];
 
 export const LANGS = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' };

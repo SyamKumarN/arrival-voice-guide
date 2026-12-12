@@ -106,7 +106,7 @@ const TOPIC_OF = {
 const OFFTOPIC_OF = { toilet: 'toilet', food: 'food', prayer_room: 'prayer', lounge: 'lounge', shops: 'shop', missing_bag: 'lostbag' };
 const COMMAND_OF = { next: 'next', next_step: 'next', lost: 'lost', repeat: 'repeat', back: 'back', cant_find: 'cantfind', start_over: 'restart', ask_staff: 'staff' };
 // When the rules heard progress or a place, these AI readings are overruled ("I see Thomas Cook near customs" is a place)
-const RULE_FIRST = ['emergency', 'bestvalue', 'taxivalue', 'termtransfer', 'closed', 'overview', 'taxicost', 'translate', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'greet', 'wifi', 'battery', 'nodata', 'carddecline', 'lostitem', 'missedflight', 'shortchanged', 'taxiissue',
+const RULE_FIRST = ['emergency', 'immigration', 'bestvalue', 'taxivalue', 'termtransfer', 'closed', 'overview', 'taxicost', 'translate', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'greet', 'wifi', 'battery', 'nodata', 'carddecline', 'lostitem', 'missedflight', 'shortchanged', 'taxiissue',
   'latenight', 'unsafe', 'wheelchair', 'trolley', 'beforeafter', 'visa', 'nostaff', 'flightinfo', 'rude', 'carask', 'destination'];
 const TIP_INTENTS = ['pickup', 'money_tips', 'atm_tips', 'traps', 'ask_staff', 'list_counters', 'leftover_currency', 'no_staff', 'none'];
 
@@ -149,6 +149,9 @@ export function formToParsed(form, rules, state = null) {
   // The rules read both amounts of a price ("100 dollars, they give 3200 baht"): keep that
   // "How much should they give for 500 dollars?" with one amount is a question about the fair amount
   if (rules && rules.amountQuery && f.intent === 'price_check' && f.amounts.length < 2) return null;
+  // "What is the dollar rate?" → the rules answer from our rates; an amount alone ("$100") is not an offer
+  if (rules && rules.rateAsk) return null;
+  if (rules && rules.amounts && rules.amounts.length === 1 && !rules.offered && !rules.price && f.intent === 'price_check' && f.amounts.length < 2) return null;
   if (rules && rules.price && (f.intent === 'price_check' || f.intent === 'how_much' || f.intent === 'amount_query')) return null;
   // "I want to change leftover dirhams": they want to exchange now, not the leftover tip
   if (rules && rules.intent && f.intent === 'leftover_currency') return null;

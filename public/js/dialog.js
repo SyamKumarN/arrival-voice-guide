@@ -27,6 +27,7 @@ export function initialState(lang = 'hi-IN') {
     asks: null,                 // { key, n }: how often the same question was asked again
     prevAirport: null,          // the airport before a "no", so "terminal 3" alone still works
     startStage: null,           // "…, I'm in the arrival hall": start the route there
+    pendingQ: null,             // a question we asked the airport or terminal for first ("what is the dollar rate?")
   };
 }
 
@@ -143,7 +144,31 @@ function endTips(state, data) {
  * One turn. `opts.parsed` lets the optional AI fill in what was said (same shape as parse());
  * the answer always comes from our data.
  */
+// Questions that are answered once the airport (or terminal) is known; a request (taxi, SIM…) carries on by itself
+const RETURN_TO = (p) => p && !p.intent && (p.rateAsk || p.amountQuery || p.priceCheck || (p.amounts && p.amounts.length === 1) ||
+  (p.topic && !['greet', 'rude', 'destination', 'carask', 'emergency', 'unsafe'].includes(p.topic)));
+
 export function handle(prev, sentence, data, rates, opts = {}) {
+  const r = handleTurn(prev, sentence, data, rates, opts);
+  if (!r.state) return r;
+  const asking = ['airport', 'terminal'].includes(r.state.expecting) && r.reply && r.reply.kind === 'ask';
+  // The airport (or terminal) we asked for is now known: answer the question they asked first
+  const q = prev.pendingQ;
+  if (q && r.state.airport && (r.state.airport !== prev.airport || r.state.terminal !== prev.terminal)) {
+    const again = handleTurn({ ...r.state, pendingQ: null }, q, data, rates, { keepLang: true });
+    if (again.state && again.reply && !again.unknown) {
+      // It may still need the terminal (the best counters): then keep the question for the next answer
+      const still = ['airport', 'terminal'].includes(again.state.expecting) && again.reply.kind === 'ask';
+      again.state.pendingQ = still ? q : null;
+      return again;
+    }
+  }
+  // We asked for the airport or terminal instead of answering: remember the question
+  r.state.pendingQ = asking && RETURN_TO(r.parsed) ? sentence : (asking && q ? q : null);
+  return r;
+}
+
+function handleTurn(prev, sentence, data, rates, opts = {}) {
   const state = { ...initialState(prev.lang), ...prev };
   // Reply in the language of this sentence (Telugu / Hindi script, Hinglish, or English); the place and step stay
   if (!opts.keepLang) state.lang = detectLang(sentence, state.lang);
@@ -255,7 +280,7 @@ export function handle(prev, sentence, data, rates, opts = {}) {
       mode: ['route', 'done', 'tips'].includes(state.mode) ? 'info' : state.mode });
   };
   const sideTopic = p.topic === 'nostaff' || p.topic === 'apphelp' || p.topic === 'atmwhere' || p.topic === 'counters' ||
-    p.topic === 'latenight' || p.topic === 'beforeafter' || !!p.amountQuery ||
+    p.topic === 'latenight' || p.topic === 'beforeafter' || !!p.amountQuery || !!p.rateAsk || p.topic === 'destination' || p.topic === 'immigration' ||
     !!p.offtopic || (p.topic && (INFO_TOPICS.includes(p.topic) || LIST_TOPICS[p.topic]));
   if (sideTopic && (p.airport || p.terminal) && !p.intent) switchContext();
 
@@ -280,6 +305,14 @@ export function handle(prev, sentence, data, rates, opts = {}) {
   if (p.topic === 'helpword') return out(state, reply('help', capabilities(lang), { topic: 'helpword', staff: { intent: 'help', airport: state.airport } }));
 
   // "Where is my next flight?" → no live flight times: screens, airline app, Transfer signs, and a card
+  // "I'm at immigration": the arrival order in one short reply, then what they need (mid-route or "what do you see?": the step)
+  if (p.topic === 'immigration') {
+    if (state.mode === 'route' || state.expecting === 'stage' || state.lost) p.topic = null;
+    else {
+      if (state.airport && state.terminal) Object.assign(state, { mode: 'ask', expecting: 'need' });
+      return out(state, reply('ask', say(lang, 'immigration'), { topic: 'immigration' }));
+    }
+  }
   if (p.topic === 'flightinfo') return out(state, reply('info', say(lang, 'flightinfo'), { topic: 'flightinfo', staff: { intent: 'flight', airport: state.airport } }));
   // "You're useless": never argue; say what we do and ask what's missing
   if (p.topic === 'rude') {
@@ -415,10 +448,29 @@ export function handle(prev, sentence, data, rates, opts = {}) {
     const fair = roundMoney(q.amount * rate);
     state.lastAmount = { amount: q.amount, currency: from };
     return out(state, reply('amount', say(lang, 'amountFair')(q.amount, from, fair, to, lang), { amount: { amount: q.amount, from, to, fair } }));
+  } else if (p.rateAsk) {
+    // "What is the dollar rate today?" → the mid-market rate into the airport's currency, with its date, then the price check
+    const from = p.rateAsk.from;
+    const to = p.rateAsk.to || (local ? (local !== from ? local : (from !== 'INR' ? 'INR' : 'USD')) : null);
+    if (!to) { Object.assign(state, { mode: 'ask', expecting: 'airport' }); return out(state, reply('ask', say(lang, 'askAirport'), { topic: 'rate' })); }
+    const rate = midRate(rates, from, to);
+    if (!rate || from === to) return out(state, reply('ask', say(lang, 'amountNeed')));
+    let unit = 1;
+    while (rate * unit < 1 && unit < 10000) unit *= 10;
+    return out(state, reply('amount', say(lang, 'rateToday')(unit, from, roundMoney(rate * unit), to, rates.date, lang), { topic: 'rate' }));
   } else if ((p.priceCheck && !p.airport && !p.command) ||
     (p.amounts.length === 1 && !p.airport && !p.terminal && !p.command && !p.topic)) {
     // Ask for what's missing, with an example in this airport's currency
     if (p.amounts.length === 1) state.lastAmount = { amount: p.amounts[0].amount, currency: p.amounts[0].currency };
+    // Only an amount, no offer ("$100", "5000 rupees"): the fair amount for it, so the same question is never asked twice
+    const only = p.amounts.length === 1 && !p.priceCheck ? state.lastAmount : null;
+    // (no airport yet: in rupees, so the airport question isn't asked twice)
+    const to = only && (local && local !== only.currency ? local : (only.currency !== 'INR' ? 'INR' : null));
+    if (only && to) {
+      const fair = roundMoney(only.amount * midRate(rates, only.currency, to));
+      return out(state, reply('amount', say(lang, 'amountFair')(only.amount, only.currency, fair, to, lang), { amount: { amount: only.amount, from: only.currency, to, fair } }));
+    }
+    if (only && !local && state.expecting !== 'airport') { Object.assign(state, { mode: 'ask', expecting: 'airport' }); return out(state, reply('ask', say(lang, 'askAirport'))); }
     if (state.lastAmount && local && local !== state.lastAmount.currency) {
       return out(state, reply('ask', say(lang, 'askOffer')(state.lastAmount, local, lang)));
     }

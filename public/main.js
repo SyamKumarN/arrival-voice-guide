@@ -4,7 +4,7 @@
 import { handle, initialState, currentRoute, stepText, snapshot, restore } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
 import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP } from './js/phrases.js';
-import { formatMoney } from './js/price.js';
+import { formatMoney, pickRates } from './js/price.js';
 import { pick, short } from './js/text.js';
 import { createListener } from './js/listen.js';
 import { formToParsed, buildContext } from './js/understand.js';
@@ -43,7 +43,9 @@ async function load() {
   try {
     const live = await getJSON('/api/rates');
     if (!live || !live.rates || !live.rates.AED) throw new Error('bad rates');
-    app.rates = live;
+    let saved = null;
+    try { saved = JSON.parse(store.get('rates') || 'null'); } catch { /* ignore */ }
+    app.rates = pickRates(live, saved);   // the server's sample never replaces newer live rates saved here
     if (live.source === 'live') store.set('rates', JSON.stringify(live));   // newest rates stay on the phone
   } catch {
     // Offline or no server: the last live rates this phone saw, else the bundled sample

@@ -711,6 +711,31 @@ const EXTRA10 = {
   },
 };
 for (const l of Object.keys(EXTRA10)) Object.assign(T[l], EXTRA10[l]);
+
+// Rate question: "What is the dollar rate today?" → the mid-market rate with its date, then the price check
+const ONE_CURRENCY = {
+  en: { USD: 'US dollar', AED: 'dirham', INR: 'rupee', THB: 'baht', SGD: 'Singapore dollar', EUR: 'euro', GBP: 'pound' },
+  te: { USD: 'డాలర్', AED: 'దిర్హామ్', INR: 'రూపాయి', THB: 'బాట్', SGD: 'సింగపూర్ డాలర్', EUR: 'యూరో', GBP: 'పౌండ్' },
+};
+const rateDay = (iso, lang) => {
+  const [y, m, d] = String(iso || '').split('-').map(Number);
+  return y && m && d ? new Date(y, m - 1, d).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+};
+const unitName = (unit, code, lang) => (unit === 1 && ONE_CURRENCY[short(lang)] ? `1 ${ONE_CURRENCY[short(lang)][code] || code}` : `${formatMoney(unit)} ${currencyName(code, lang)}`);
+const EXTRA11 = {
+  en: { rateToday: (unit, from, value, to, iso, lang) => `Mid-market rate${rateDay(iso, lang) ? ' on ' + rateDay(iso, lang) : ''}: ${unitName(unit, from, lang)} is about ${value} ${currencyName(to, lang)}. Counters give a bit less. Tell me what a counter offers for your amount and I'll check if it's fair.` },
+  hi: { rateToday: (unit, from, value, to, iso, lang) => `${rateDay(iso, lang) ? rateDay(iso, lang) + ' का ' : ''}मिड-मार्केट रेट: ${unitName(unit, from, lang)} के करीब ${value} ${currencyName(to, lang)}। काउंटर थोड़ा कम देते हैं। काउंटर आपकी रकम के कितने दे रहा है बताइए, मैं चेक कर दूँगी कि सही है या नहीं।` },
+  te: { rateToday: (unit, from, value, to, iso, lang) => `${rateDay(iso, lang) ? rateDay(iso, lang) + ' నాటి ' : ''}మిడ్-మార్కెట్ రేటు: ${unitName(unit, from, lang)}‌కి సుమారు ${value} ${currencyName(to, lang)}. కౌంటర్లు కొంచెం తక్కువ ఇస్తాయి. మీ మొత్తానికి కౌంటర్ ఎంత ఇస్తోందో చెప్పండి, సరైనదో కాదో నేను చూస్తాను.` },
+};
+for (const l of Object.keys(EXTRA11)) Object.assign(T[l], EXTRA11[l]);
+
+// "I'm at immigration": the arrival order, short (phones may not be allowed there)
+const EXTRA12 = {
+  en: { immigration: "After landing the order is: immigration first (keep your passport ready), then your bags from the belt, then customs, then the arrivals hall, where cash, SIM and taxis are. Phones may not be allowed at immigration, so put yours away there. What do you need after that: cash, a SIM, a taxi, or just the way out?" },
+  hi: { immigration: 'उतरने के बाद क्रम यह है: पहले इमिग्रेशन (पासपोर्ट तैयार रखिए), फिर बेल्ट से सामान, फिर कस्टम्स, फिर अराइवल्स हॉल, जहाँ पैसे, सिम और टैक्सी मिलते हैं। इमिग्रेशन में फ़ोन की इजाज़त शायद न हो, इसलिए वहाँ फ़ोन रख दीजिए। उसके बाद क्या चाहिए: पैसे, सिम, टैक्सी, या बस बाहर का रास्ता?' },
+  te: { immigration: 'దిగిన తర్వాత క్రమం ఇది: ముందు ఇమ్మిగ్రేషన్ (పాస్‌పోర్ట్ సిద్ధంగా ఉంచండి), తర్వాత బెల్ట్ నుంచి లగేజీ, తర్వాత కస్టమ్స్, తర్వాత అరైవల్స్ హాల్, అక్కడ డబ్బు, సిమ్, టాక్సీ ఉంటాయి. ఇమ్మిగ్రేషన్ దగ్గర ఫోన్‌కి అనుమతి ఉండకపోవచ్చు, అక్కడ ఫోన్ పక్కన పెట్టండి. ఆ తర్వాత ఏం కావాలి: డబ్బు, సిమ్, టాక్సీ, లేక బయటకు దారి మాత్రమేనా?' },
+};
+for (const l of Object.keys(EXTRA12)) Object.assign(T[l], EXTRA12[l]);
 export const tipList = (key, lang) => (TIP_LISTS[key] && (TIP_LISTS[key][short(lang)] || TIP_LISTS[key].en)) || [];
 
 // ---------- Ask-staff card ----------

@@ -4,7 +4,7 @@
 import { parse } from '../public/js/parser.js';
 import { findNumbers, splitJoined } from '../public/js/numbers.js';
 import { normalise } from '../public/js/text.js';
-import { comparePrice } from '../public/js/price.js';
+import { comparePrice, pickRates } from '../public/js/price.js';
 import { handle, initialState } from '../public/js/dialog.js';
 
 const num = (s) => {
@@ -874,6 +874,30 @@ export function runSuite(data, rates) {
       }
     });
     check('flow', flow.name, problems.length === 0, problems.join(' | '));
+  }
+
+  // Which rates the phone uses: the server's sample never replaces live rates saved on the phone
+  {
+    const liveToday = { source: 'live', date: '2026-12-12', rates: { USD: 1, AED: 3.6725 } };
+    const savedLive = { source: 'live', date: '2026-12-05', rates: { USD: 1, AED: 3.6725 } };
+    const sample = { source: 'sample', date: '2026-11-26', rates: { USD: 1, AED: 3.6725 } };
+    const offlineCopy = { ...sample, source: 'saved' };   // what the offline service worker sends
+    const cases = [
+      ['live rates from the server → used, with their date', pickRates(liveToday, savedLive), 'live', '2026-12-12'],
+      ['live rates, nothing saved → used', pickRates(liveToday, null), 'live', '2026-12-12'],
+      ['server sends the sample, phone has saved live rates → the saved ones', pickRates(sample, savedLive), 'saved', '2026-12-05'],
+      ['offline copy of a sample, phone has saved live rates → the saved ones', pickRates(offlineCopy, savedLive), 'saved', '2026-12-05'],
+      ['server sends the sample, nothing saved → the sample', pickRates(sample, null), 'sample', '2026-11-26'],
+      ['broken saved copy (no rates) → the sample', pickRates(sample, { date: '2026-12-01' }), 'sample', '2026-11-26'],
+    ];
+    for (const [name, got, source, date] of cases) {
+      check('rates fallback', name, got && got.source === source && got.date === date, `got ${got && got.source} ${got && got.date}`);
+    }
+    // The rate answer shows the date of the rates in use
+    const st = handle(initialState('en-IN'), 'Dubai terminal 3', data, rates).state;
+    const used = pickRates({ ...rates, source: 'sample', date: '2026-11-26' }, { ...rates, source: 'live', date: '2026-12-05' });
+    const text = handle(st, 'What is the dollar rate today?', data, used).reply.text;
+    check('rates fallback', 'rate answer shows the saved live date, not the sample date', text.includes('5 Dec 2026') && !text.includes('26 Nov'), text);
   }
 
   return results;

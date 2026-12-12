@@ -39,6 +39,17 @@ export function comparePrice(offer, rates) {
   };
 }
 
+/**
+ * Which rates the phone uses. The server's live rates win; if the server could only send
+ * its sample (or the phone's offline copy), the live rates saved on this phone come first,
+ * and the sample is used only when nothing live was ever saved.
+ */
+export function pickRates(server, saved) {
+  if (server && server.source === 'live') return server;
+  if (saved && saved.rates) return { ...saved, source: 'saved' };
+  return server;
+}
+
 /** Round money for speaking: whole numbers above 100, two decimals below. */
 export function roundMoney(n) {
   return Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 100) / 100;

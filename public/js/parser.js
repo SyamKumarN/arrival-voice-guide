@@ -264,6 +264,8 @@ const HOTEL_BOOK = ['book', 'booking', 'near the airport', 'near airport', 'room
 // Arrival phrasing: a named airport is where they are
 const HERE_WORDS = ['landed', 'i am at', 'im at', 'i am in', 'im in', 'arrived', 'reached', 'here at', 'pe hoon', 'par hoon', 'mein hoon', 'me hu',
   'utra', 'utri', 'पर हूँ', 'पे हूँ', 'में हूँ', 'पहुँच', 'उतरा', 'उतरी', 'ఉన్నాను', 'ఉన్నా', 'దిగాను', 'చేరుకున్నా', 'వచ్చాను'];
+// "From Bangalore airport" / "एयरपोर्ट से" / "ఎయిర్‌పోర్ట్ నుండి": the airport they are at
+const FROM_HERE = ['from', 'airport se', 'एयरपोर्ट से', 'हवाई अड्डे से', 'నుండి', 'నుంచి'];
 // Questions that only mention a city (weather, hotels, onward travel…): not where they are
 const MENTION_CUES = ['weather', 'temperature', 'forecast', 'rain', 'mausam', 'मौसम', 'వాతావరణం', 'వర్షం', 'restaurant', 'best',
   'tourist', 'places to visit', 'visa'];
@@ -651,7 +653,8 @@ export function parse(raw, ctx = {}) {
   // Weather questions are out of scope (the AI may add a short checked answer)
   if (!topic && !intent && hasAny(p, ['weather', 'temperature', 'forecast', 'mausam', 'मौसम', 'వాతావరణం'])) topic = 'outofscope';
   // A city named inside such a question isn't where they are: keep the current place
-  if (airport && !terminal && !hasAny(p, HERE_WORDS) &&
+  // ("from Bangalore airport" / "एयरपोर्ट से" / "ఎయిర్‌పోర్ట్ నుండి" is where they are)
+  if (airport && !terminal && !hasAny(p, HERE_WORDS) && !hasAny(p, FROM_HERE) &&
       (['onward', 'destination', 'hotelbook', 'outofscope', 'visa'].includes(topic) || hasAny(p, MENTION_CUES)) && !['bestvalue', 'taxivalue', 'termtransfer'].includes(topic)) airport = null;
   const priceFollow = hasAny(p, PRICE_FOLLOW);
 
@@ -665,8 +668,10 @@ export function parse(raw, ctx = {}) {
   } else if (offtopic && (intent || topic)) {
     offtopic = null;                     // "book a cab", "coffee money", "taxi for my bags" → the real request wins
   }
+  // "I'm at immigration" / "pasta immigration" (pass) / "immigration kahan hai" / "immigration ekkada": the arrival order
+  if (!topic && !intent && !command && hasAny(p, ['immigration', 'immigrations', 'imigration', 'emigration', 'इमिग्रेशन', 'इमीग्रेशन', 'ఇమ్మిగ్రేషన్', 'ఇమిగ్రేషన్'])) topic = 'immigration';
   // "I want to go to Burj Khalifa / my hotel" (not a step, a terminal or a request we know): the taxi stand
-  if (!topic && !intent && !command && !stage && !airport && !terminal && !offtopic && hasAny(p, DEST_GO)) topic = 'destination';
+  if (!topic && !intent && !command && !stage && (!airport || hasAny(p, FROM_HERE)) && !terminal && !offtopic && hasAny(p, DEST_GO)) topic = 'destination';
 
   // Yes / no, only when we've just asked "Is that right?" (or "Do you need a taxi?" / "anything before that?")
   let yesno = null;
@@ -702,6 +707,13 @@ export function parse(raw, ctx = {}) {
     amountQuery = { amount, from, to };
   }
   const priceCheck = hasAny(p, PRICE_CHECK);
+  // "What is the dollar rate today?" / "dollar rate kitna hai" / "డాలర్ రేటు ఎంత": a currency and the word rate, no amount
+  let rateAsk = null;
+  if (hasAny(p, ['rate', 'rates', 'bhav', 'रेट', 'भाव', 'రేటు', 'రేట్']) && !priceCheck && !topic && !pairs.length && !numbers.length) {
+    const curs = [];
+    tokens.forEach((t, k) => { let c = currencyOf(t); if (c === 'USD' && SGD_PREFIX.includes(tokens[k - 1])) c = 'SGD'; if (c && !curs.includes(c)) curs.push(c); });
+    if (curs.length) rateAsk = { from: curs[0], to: curs[1] || null };
+  }
   // Telugu "టీ" on its own is tea, unless it's "T 3"
   if (!offtopic && !intent && !topic && tokens.some((t, k) => t === 'టీ' && !tAfter(tokens[k + 1]))) offtopic = 'food';
   // "Hello, this is Syam" / "నా పేరు శ్యామ్": greet them by name; nothing else said → a greeting
@@ -724,6 +736,7 @@ export function parse(raw, ctx = {}) {
     amounts: price ? price.pairs : [],
     numbers,
     amountQuery,
+    rateAsk,
     priceCheck,
     progress,
     atPlace,
