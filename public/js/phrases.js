@@ -816,6 +816,20 @@ const STILL_NOT_SURE = {
   te: 'ఇంకా సందేహమా? కింద ఒక బటన్ నొక్కండి, లేదా ఎయిర్‌పోర్ట్ సిబ్బందిని అడిగి కార్డ్ చూపించండి.',
 };
 for (const l of Object.keys(STILL_NOT_SURE)) T[l].stillNotSure = STILL_NOT_SURE[l];
+// Pharmacy, hospital or medicine (no airport-specific places)
+const MED_HELP = {
+  en: "For a pharmacy, a hospital or medicine, please ask the information desk or any airport staff. I've opened a card you can show them. If it's urgent, tell any staff member now or call the local emergency number.",
+  hi: 'फ़ार्मेसी, अस्पताल या दवा के लिए इन्फ़ॉर्मेशन डेस्क या किसी एयरपोर्ट स्टाफ़ से पूछिए। उन्हें दिखाने के लिए मैंने एक कार्ड खोल दिया है। अगर ज़रूरी हो, तो अभी किसी स्टाफ़ को बताइए या स्थानीय इमरजेंसी नंबर पर कॉल कीजिए।',
+  te: 'ఫార్మసీ, ఆసుపత్రి లేదా మందుల కోసం ఇన్ఫర్మేషన్ డెస్క్‌ని లేదా ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి. వాళ్ళకి చూపించడానికి ఒక కార్డ్ తెరిచాను. అత్యవసరమైతే వెంటనే సిబ్బందికి చెప్పండి లేదా స్థానిక ఎమర్జెన్సీ నంబర్‌కి కాల్ చేయండి.',
+};
+for (const l of Object.keys(MED_HELP)) T[l].medHelp = MED_HELP[l];
+// A bag that's lost, late, broken or taken: the airline's baggage desk first
+const BAG_TROUBLE_TEXT = {
+  en: "Go to your airline's baggage desk in the baggage hall and report it before you leave the hall. Keep your boarding pass and baggage tag with you.",
+  hi: 'बैगेज हॉल में अपनी एयरलाइन के बैगेज डेस्क पर जाइए और हॉल से बाहर निकलने से पहले वहीं रिपोर्ट कीजिए। बोर्डिंग पास और बैगेज टैग अपने पास रखिए।',
+  te: 'బ్యాగేజ్ హాల్‌లో మీ ఎయిర్‌లైన్ బ్యాగేజ్ డెస్క్‌కి వెళ్ళి, హాల్ నుండి బయటకు వెళ్ళే ముందే అక్కడ రిపోర్ట్ చేయండి. బోర్డింగ్ పాస్, బ్యాగేజ్ ట్యాగ్ మీ దగ్గర ఉంచుకోండి.',
+};
+for (const l of Object.keys(BAG_TROUBLE_TEXT)) T[l].bagTrouble = BAG_TROUBLE_TEXT[l];
 export const tipList = (key, lang) => (TIP_LISTS[key] && (TIP_LISTS[key][short(lang)] || TIP_LISTS[key].en)) || [];
 
 // ---------- Ask-staff card ----------

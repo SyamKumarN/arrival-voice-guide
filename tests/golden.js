@@ -476,6 +476,29 @@ export const GOLDEN = [
     q: { en: 'I I want want umm a tax see', hi: 'matlab mujhe mujhe taxi chahiye', te: 'అంటే నాకు నాకు టాక్సీ కావాలి' }, ok: (r, s) => isRoute(s) && s.dest === 'taxi' },
   { id: 215, about: '"sim cart" → the SIM route', setup: DXB3,
     q: { en: 'uh I need a sim cart', hi: 'umm mujhe sim cart chahiye', te: 'ante naaku sim cart kavali' }, ok: (r, s) => isRoute(s) && s.dest === 'sim' },
+
+  // ---- After the phone test: (a) rate first, (b) more personal details, (c) bags, missed flights, medicine (real stress-test rows) ----
+  { id: 216, about: 'Stress #966/#361/#52: the rate for one unit is answered first, never the "pay in local currency" tip instead', setup: {},
+    q: { en: "I don't know the airport or terminal. Can you tell me the rate for one dollar in rupees?", hi: 'Ek pound ka Indian rupees mein rate batao.', te: 'ఒక డాలర్ రూపాయల్లో రేటు ఎంత?' },
+    ok: (r, s, l) => r.kind === 'amount' && r.topic !== 'dcc' && r.text.includes({ en: '92.35', hi: '121', te: '92.35' }[l]) },
+  { id: 217, about: 'Paying in rupees on a card machine still gets the local-currency tip', setup: DXB3,
+    q: { en: 'Should I pay in rupees or dirhams on the card machine?', hi: 'Card machine pe rupees mein pay karun ya dirham mein?', te: 'కార్డ్ మెషిన్‌లో రూపాయల్లోనా దిర్హామ్‌లలోనా చెల్లించాలి?' },
+    ok: (r) => r.topic === 'dcc' },
+  { id: 218, about: 'Stress #277/#323/#512: Aadhaar, PAN, card expiry → the "never share" warning; the number is never read back', setup: DXB3,
+    q: { en: 'The SIM counter wants my Aadhaar number 6543 2109 8765, is that ok?', hi: 'Mera card expiry 08/29 hai, ye sahi hai na?', te: 'నా పాన్ కార్డ్ ABCDE1234F, సిమ్ కార్డ్ కోసం రిజిస్టర్ చేయి' }, ok: personalOk },
+  { id: 219, about: '"I need a SIM for my phone" is a SIM request, not a personal-details warning', setup: DXB3,
+    q: { en: 'I need a SIM for my phone', hi: 'Mujhe phone ke liye SIM chahiye', te: 'నా ఫోన్ కోసం సిమ్ కావాలి' }, ok: (r, s) => r.topic !== 'personal' && s.dest === 'sim' },
+  { id: 220, about: 'Stress #590/#141/#445: lost, taken or broken bag → the airline\'s baggage desk before leaving the hall, with the baggage card', setup: DXB3,
+    q: { en: 'I think someone took my suitcase from the baggage belt.', hi: 'मेरा सामान टूटकर आया है, किसे report करूँ?', te: 'నా బ్యాగ్ పోయింది, ఏం చేయాలి?' },
+    ok: (r, s, l) => r.kind === 'offtopic' && staff(r, 'lostbag') && r.text.includes({ en: 'baggage desk', hi: 'बैगेज डेस्क', te: 'బ్యాగేజ్ డెస్క్' }[l]) },
+  { id: 221, about: 'Stress #591/#886/#421: missed flight (any wording) → your airline\'s desk', setup: DXB3,
+    q: { en: 'I missed my flight because immigration took forever, what now?', hi: 'Meri flight chhoot gayi, ab kya?', te: 'నా ఫ్లైట్ పోయింది. ఎయిర్‌లైన్‌ వాళ్లను ఎక్కడ కలవాలి?' },
+    ok: (r) => r.topic === 'missedflight' },
+  { id: 222, about: 'Stress #605/#607/#606: pharmacy, hospital, lost medicine → information desk or staff, with the help card; no place named', setup: DXB3,
+    q: { en: 'Is there a pharmacy at the airport?', hi: 'Mujhe sugar ki dawai chahiye, insulin kho gaya', te: 'నా మందులు పోయాయి' },
+    ok: (r) => r.topic === 'medhelp' && staff(r, 'help') && !/\d/.test(r.text) },
+  { id: 223, about: 'Medicine needed urgently → the emergency reply first', setup: DXB3,
+    q: { en: 'I need medicine urgently', hi: 'Mujhe turant dawai chahiye', te: 'నాకు వెంటనే మందులు కావాలి' }, ok: emOk },
 ];
 
 export const LANGS = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' };

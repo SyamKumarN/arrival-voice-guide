@@ -92,6 +92,8 @@ const TOPICS = [
     'ఊపిరి ఆడ', 'ఊపిరి తీసుకోలేక', 'తల తిరుగుతో', 'కళ్ళు తిరుగుతు', 'ఆస్తమా', 'ఉబ్బసం', 'జ్వరం', 'పడిపోయారు', 'పడిపోయాడు', 'ఎమర్జెన్సీ']],
   // OTP, PIN, CVV, card or passport number, bank account, password: never share them (never read back)
   ['personal', ['otp', 'pin', 'cvv', 'card number', 'card no', 'card details', 'passport number', 'passport no', 'bank account', 'account number',
+    'aadhaar', 'aadhar', 'adhaar', 'adhar', 'pan card', 'pan number', 'pan no', 'card expiry', 'expiry date', 'card ki expiry', 'bank account number',
+    'आधार', 'पैन कार्ड', 'पैन नंबर', 'कार्ड एक्सपायरी', 'एक्सपायरी डेट', 'ఆధార్', 'పాన్ కార్డ్', 'పాన్ కార్డు', 'పాన్ నంబర్', 'కార్డ్ ఎక్స్పైరీ', 'ఎక్స్పైరీ డేట్', 'ఎక్స్‌పైరీ డేట్',
     'account no', 'account details', 'bank details', 'password', 'bank khata', 'khata number',
     'ओटीपी', 'पिन', 'सीवीवी', 'कार्ड नंबर', 'कार्ड नम्बर', 'पासपोर्ट नंबर', 'पासपोर्ट नम्बर', 'बैंक खाता', 'बैंक खाते', 'बैंक अकाउंट', 'अकाउंट नंबर', 'खाता नंबर', 'पासवर्ड',
     'ఓటీపీ', 'పిన్', 'సీవీవీ', 'కార్డ్ నంబర్', 'కార్డు నంబర్', 'కార్డ్ నెంబర్', 'కార్డు నెంబర్', 'కార్డు వివరాలు', 'కార్డ్ వివరాలు', 'పాస్‌పోర్ట్ నంబర్', 'పాస్పోర్ట్ నంబర్',
@@ -500,6 +502,17 @@ export function findPrice(tokens, localCurrency = null) {
  * ctx.expecting: 'airport' | 'terminal' | null — lets a bare "teen" mean Terminal 3.
  * ctx.airport:   the airport we already know (for the price check's local currency).
  */
+// ---------- Lost bags, missed flights, pharmacy and medicine ----------
+const BAG_WORDS = ['bag', 'bags', 'luggage', 'baggage', 'suitcase', 'samaan', 'saman', 'सामान', 'बैग', 'लगेज', 'luggage', 'లగేజ్', 'లగేజీ', 'బ్యాగ్', 'బ్యాగు', 'సామాను'];
+const BAG_TROUBLE = ['didnt come', 'did not come', 'not come', 'hasnt come', 'not on the belt', 'nahi aaya', 'nahi aayi', 'nahin aaya', 'raledu', 'raaledu', 'broken', 'damaged',
+  'toot', 'tut', 'took my', 'utha liya', 'vere flight', 'dusri flight', 'other flight', 'complaint', 'report',
+  'नहीं आया', 'नहीं आयी', 'टूट', 'उठा लिया', 'दूसरी फ्लाइट', 'नहीं है', 'नहीं मिला', 'रिपोर्ट', 'రాలేదు', 'పగిలి', 'కంప్లైంట్', 'వేరే ఫ్లైట్', 'దొరకట్లేదు', 'దొరకలేదు', 'పోయింది'];
+const MISSED_WORDS = ['missed', 'miss', 'chhoot', 'chhut', 'chut', 'छूट', 'మిస్', 'పోయింది', 'వెళ్ళిపోయింది', 'వెళ్లిపోయింది'];
+const FLIGHT_WORDS = ['flight', 'flights', 'connection', 'फ्लाइट', 'फ़्लाइट', 'ఫ్లైట్'];
+const MED_WORDS = ['pharmacy', 'chemist', 'medicine', 'medicines', 'medication', 'tablets', 'insulin', 'inhaler', 'hospital', 'clinic', 'dawai', 'dawa', 'davai', 'dawaiyan',
+  'दवा', 'दवाई', 'दवाइयाँ', 'दवाइयां', 'फार्मेसी', 'फ़ार्मेसी', 'केमिस्ट', 'अस्पताल', 'हॉस्पिटल', 'इंसुलिन', 'mandulu', 'mandu', 'మందులు', 'మందు', 'ఫార్మసీ', 'ఆసుపత్రి', 'హాస్పిటల్', 'ఇన్సులిన్'];
+const MED_URGENT = ['urgent', 'urgently', 'emergency', 'immediately', 'right now', 'turant', 'jaldi', 'तुरंत', 'जल्दी', 'vente', 'ventane', 'వెంటనే', 'అత్యవసర'];
+
 // ---------- "I need help" (phone test) ----------
 const HELP_ASK = ['help', 'help me', 'need help', 'i need help', 'please help', 'help chahiye', 'madad', 'madad chahiye', 'madad karo', 'help kavali', 'help kaavali',
   'sahayam', 'sahayam kavali', 'मदद', 'मदद चाहिए', 'मदद करो', 'मदद कीजिए', 'हेल्प', 'సహాయం', 'సహాయం కావాలి', 'సహాయం చేయండి', 'హెల్ప్'];
@@ -684,7 +697,7 @@ export function parse(raw, ctx = {}) {
   }
   // Traveller questions: the question wins over commands and destinations in the same sentence
   if (topic === 'battery' && hasAny(p, ['buy', 'purchase', 'kharid', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి'])) topic = null;
-  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'helpask', 'airportunsure', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
+  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'helpask', 'airportunsure', 'medhelp', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
     'visa', 'wifi', 'nodata', 'battery', 'latenight', 'trolley'];
   const qNumbers = findNumbers(tokens, (t) => !!currencyOf(t)).filter((n) => !TERMINAL_WORDS.includes(tokens[n.start - 1]));
   if (topic === 'confused' && command === 'lost') topic = null;                // "don't know where I am" is the lost flow
@@ -788,6 +801,9 @@ export function parse(raw, ctx = {}) {
   for (const [name, words] of OFFTOPIC) {
     if (hasAny(p, words)) { offtopic = name; break; }
   }
+  // A bag that's lost, late, broken or taken by someone else (any wording): the airline's baggage desk
+  const bagTrouble = !intent && hasAny(p, BAG_WORDS) && (hasAny(p, BAG_TROUBLE) || hasAny(p, LOST_WORDS));
+  if (bagTrouble && !offtopic) { offtopic = 'lostbag'; if (topic === 'lostitem') topic = null; }
   if (offtopic === 'lostbag' && !intent) {
     if (command === 'lost' || command === 'cantfind') command = null;
   } else if (offtopic && (intent || topic)) {
@@ -821,9 +837,14 @@ export function parse(raw, ctx = {}) {
   const numbers = findNumbers(tokens, (t) => !!currencyOf(t)).filter((n) => !isTermTok(tokens[n.start - 1])).map((n) => n.value);
   let amountQuery = null;
   const pairs = price ? price.pairs : [];
+  // "Rate for one dollar in rupees?" / "एक दिरहम का रुपये में रेट": the rate first, not the "pay in local currency" tip
+  const rateQ = hasAny(p, ['rate', 'rates', 'bhav', 'रेट', 'भाव', 'రేటు', 'రేట్', 'convert', 'what would that be', 'what is that in', 'कन्वर्ट', 'కన్వర్ట్']);
+  const payQ = hasAny(p, ['pay', 'paying', 'charge', 'charging', 'card', 'machine', 'upi', 'shop', 'shopkeeper', 'driver', 'taxi',
+    'भुगतान', 'पे कर', 'कार्ड', 'चार्ज', 'దుకాణ', 'కార్డ్', 'కార్డు', 'చెల్లి']);
+  if (topic === 'dcc' && rateQ && !payQ && (pairs.length || tokens.some((t) => { const c = currencyOf(t); return c && c !== 'INR'; }))) topic = null;
   // "I have 300 dollars" also asks what they'll get
   const HAVE = ['i have', 'i got', 'mere paas', 'mere pas', 'मेरे पास', 'हमारे पास', 'నా దగ్గర', 'నా దగ్గర ఉన్నాయి', 'మా దగ్గర'];
-  if ((hasAny(p, HOW_MANY) || (hasAny(p, HAVE) && pairs.length === 1 && !hasAny(p, OFFER_WORDS))) && !(price && price.given) && (pairs.length === 1 || (pairs.length === 0 && numbers.length === 1))) {
+  if ((hasAny(p, HOW_MANY) || (rateQ && !payQ && !topic && pairs.length === 1) || (hasAny(p, HAVE) && pairs.length === 1 && !hasAny(p, OFFER_WORDS))) && !(price && price.given) && (pairs.length === 1 || (pairs.length === 0 && numbers.length === 1))) {
     const from = pairs.length ? pairs[0].currency : null;
     const amount = pairs.length ? pairs[0].amount : numbers[0];
     let to = null;
@@ -849,7 +870,14 @@ export function parse(raw, ctx = {}) {
   if (name && !topic && !intent && !command && !airport && !terminal && !offtopic && !stage && !price) topic = 'greet';
 
   // "I need help" / "help me" / "मदद चाहिए" / "సహాయం కావాలి" said once, nothing urgent: ask what kind of help (emergency or a need)
-  if (!urgent && !intent && !command && (!topic || topic === 'unsafe' || topic === 'helpword') && hasAny(p, HELP_ASK) && !hasAny(p, UNSAFE_STRONG)) {
+  // Missed flight (any wording): your airline's desk
+  if (!urgent && hasAny(p, MISSED_WORDS) && hasAny(p, FLIGHT_WORDS) && !hasAny(p, BAG_WORDS)) { topic = 'missedflight'; intent = null; command = null; offtopic = null; }
+  // Pharmacy, hospital or lost medicine: the information desk or any staff; urgent → the emergency reply
+  if (!urgent && topic !== 'customs' && hasAny(p, MED_WORDS)) {
+    if (hasAny(p, MED_URGENT)) urgent = 'emergency';
+    else if (!intent) { topic = 'medhelp'; command = null; offtopic = null; }
+  }
+  if (!urgent && !offtopic && !intent && !command && (!topic || topic === 'unsafe' || topic === 'helpword') && hasAny(p, HELP_ASK) && !hasAny(p, UNSAFE_STRONG)) {
     topic = 'helpask'; offtopic = null;
   }
   if (urgent) { topic = urgent; intent = null; command = null; offtopic = null; }
@@ -872,6 +900,7 @@ export function parse(raw, ctx = {}) {
     fee,
     total,
     immAsk,
+    bagTrouble,
     amounts: price ? price.pairs : [],
     numbers,
     amountQuery,

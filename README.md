@@ -23,7 +23,7 @@ Beyond the route, it handles the moments that cost travellers money:
   - "What should I do first?" gives the order of things.
   - Emergencies get the safety reply and help card straight away, whatever else is going on: a lost child, medical help, a robbery, or feeling unsafe.
   - The reply follows the language you speak in.
-- **Golden test set:** 215 traveller questions (645 checks across English, Hindi and Telugu), including broken grammar and single words, in English, Hindi and Telugu (`tests/golden.js`), run with the rules in `npm test` and against the live AI before each release.
+- **Golden test set:** 223 traveller questions (669 checks across English, Hindi and Telugu), including broken grammar and single words, in English, Hindi and Telugu (`tests/golden.js`), run with the rules in `npm test` and against the live AI before each release.
 - **Talking naturally:**
   - It greets you back.
   - "I don't understand, there are two ways" repeats the current step with the sign to follow, and never moves you on.
@@ -107,7 +107,7 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 
 ## Tests
 
-`npm test` runs 2,245 checks, all without keys or network:
+`npm test` runs 2,269 checks, all without keys or network:
 - **Unit tests:**
   - **Parser (301 sentences in English, Hindi, Hinglish and Telugu):** off-topic requests, advice topics, yes/no, and spoken number variants (మూడ్, త్రీ, वन, टू).
   - **Numbers (18) and the price check (9).**

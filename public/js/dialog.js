@@ -331,6 +331,8 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     if (state.airport && state.terminal && state.mode !== 'route') Object.assign(state, { mode: 'ask', expecting: 'need' });
     return out(state, reply('info', say(lang, 'onward')(say(lang, 'onwardPlace')[where]), { topic: 'onward', staff: { intent: 'bus', airport: state.airport } }));
   }
+  // Pharmacy, hospital or medicine: the information desk or any staff, with the help card (urgent ones get the emergency reply)
+  if (p.topic === 'medhelp') return out(state, reply('info', say(lang, 'medHelp'), { topic: 'medhelp', staff: { intent: 'help', airport: state.airport } }));
   // "I need help" said once: emergency, or money exchange, a SIM or a taxi? (buttons; "help help" is the emergency reply)
   if (p.topic === 'helpask') { state.expecting = 'helpchoice'; return out(state, reply('ask', say(lang, 'helpAsk'), { topic: 'helpask' })); }
   // "Help" on its own: what the guide does, and the help card
@@ -547,10 +549,10 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   }
 
   // 5. Outside our scope: say what we do, and hand the question to staff (never guess a location)
-  if (p.offtopic && !(p.stage && (state.expecting === 'stage' || p.progress || p.atPlace))) {
+  if (p.offtopic && ((p.offtopic === 'lostbag' && p.bagTrouble) || !(p.stage && (state.expecting === 'stage' || p.progress || p.atPlace)))) {   // a lost or broken bag is never route progress
     const where = p.airport || state.airport;
     // "Where is my luggage?": general guidance (no airport facts) and the baggage card; the place is kept
-    if (p.offtopic === 'lostbag') return out(state, reply('offtopic', say(lang, 'luggage'), { staff: { intent: 'lostbag', airport: where } }));
+    if (p.offtopic === 'lostbag') return out(state, reply('offtopic', say(lang, p.bagTrouble ? 'bagTrouble' : 'luggage'), { staff: { intent: 'lostbag', airport: where } }));
     if (!where) {
       // At the very start: apologise, then ask which airport (a card needs the airport's language)
       Object.assign(state, { mode: 'ask', expecting: 'airport' });
