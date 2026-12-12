@@ -225,6 +225,7 @@ h1 { font-size: 19px; font-weight: 750; }
   padding: 10px 16px; font-weight: 700; cursor: pointer; min-height: 44px;
 }
 .choices button.primary { background: var(--brand); color: var(--on-brand); }
+.choices button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
 .quick { display: flex; flex-wrap: wrap; gap: 8px; }
 .quick .save-btn { border-color: var(--brand-2); color: var(--brand); font-weight: 650; }
 .save p { margin: 0 0 8px; font-size: 14px; }

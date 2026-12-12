@@ -514,7 +514,7 @@ function renderChoices() {
   const add = (label, text, primary) => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
-    if (primary) b.className = 'primary';
+    if (primary) b.className = primary === 'danger' ? 'danger' : 'primary';
     b.onclick = () => submit(text, { keepLang: true });
     box.append(b);
   };
@@ -528,6 +528,12 @@ function renderChoices() {
     add(L.dest.sim, 'sim card');
     add(L.dest.taxi, 'taxi');
     add(L.dest.exit, 'guide me out');
+  } else if (state.expecting === 'helpchoice') {
+    // "I need help": Emergency (red) first, then the three needs
+    add(L.emergencyBtn, 'emergency', 'danger');
+    add(L.dest.exchange, 'change money');
+    add(L.dest.sim, 'sim card');
+    add(L.dest.taxi, 'taxi');
   } else if (state.expecting === 'confirm') {
     add(L.yes, 'yes', true);
     add(L.no, 'no');

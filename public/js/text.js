@@ -98,7 +98,58 @@ const ENGLISH = new Set(['the', 'is', 'are', 'am', 'i', 'im', 'my', 'where', 'wh
  * The language a sentence is in, so the reply can follow it: Telugu or Devanagari script decide it;
  * Latin letters stay in Hindi/Telugu when they look like Hinglish / Telugu-in-Latin, else become English.
  */
+// English (or Hindi) spoken while the mic listens in Telugu or Hindi arrives written in that script:
+// "నాట్ ష్యూర్ విచ్ టెర్మినల్", "कस्टम्स रूल्स फॉर मैंगोज़", "పెహలేమే క్యా చాహియే". Common words, back in English (or Hinglish) letters.
+const SCRIPT_EN = {
+  // Telugu letters
+  'నాట్': 'not', 'ష్యూర్': 'sure', 'షూర్': 'sure', 'సోర్': 'sure', 'విచ్': 'which', 'టెర్మినల్': 'terminal', 'టర్మినల్': 'terminal', 'టర్న్': 'turn',
+  'ఐ': 'i', 'వాంట్': 'want', 'టు': 'to', 'పాస్': 'pass', 'ఫర్': 'for', 'ఫార్': 'for', 'రూల్స్': 'rules', 'రూల్': 'rule', 'కస్టమ్స్': 'customs', 'కస్టమ్': 'customs',
+  'మ్యాంగోస్': 'mangoes', 'మ్యాంగో': 'mango', 'మాంగోస్': 'mangoes', 'టాక్సీ': 'taxi', 'టాక్సి': 'taxi', 'ట్యాక్సీ': 'taxi', 'సిమ్': 'sim', 'కార్డ్': 'card',
+  'ఎక్స్ఛేంజ్': 'exchange', 'ఎక్స్చేంజ్': 'exchange', 'ఎక్స్చేంజి': 'exchange', 'మనీ': 'money', 'కరెన్సీ': 'currency', 'రేట్': 'rate', 'డాలర్': 'dollar', 'డాలర్స్': 'dollars',
+  'ఎయిర్పోర్ట్': 'airport', 'ఏర్పోర్ట్': 'airport', 'ఎయిర్పోర్టు': 'airport', 'హెల్ప్': 'help', 'ఎమర్జెన్సీ': 'emergency', 'ఇమిగ్రేషన్': 'immigration', 'ఇమ్మిగ్రేషన్': 'immigration',
+  'లాస్ట్': 'lost', 'పోలీస్': 'police', 'పాస్పోర్ట్': 'passport', 'ఓటీపీ': 'otp', 'ఓటిపి': 'otp', 'స్టాఫ్': 'staff', 'స్టాండ్': 'stand', 'నంబర్': 'number', 'నెంబర్': 'number',
+  'దుబాయ్': 'dubai', 'బెంగళూరు': 'bengaluru', 'బెంగుళూరు': 'bengaluru', 'ఢిల్లీ': 'delhi', 'సింగపూర్': 'singapore', 'బ్యాంకాక్': 'bangkok', 'చాంగి': 'changi',
+  'వేర్': 'where', 'మై': 'my', 'నీడ్': 'need', 'ప్లీజ్': 'please', 'కెన్': 'can', 'హౌ': 'how', 'వాట్': 'what', 'డోంట్': 'dont', 'చేంజ్': 'change', 'ద': 'the',
+  // Devanagari letters
+  'नॉट': 'not', 'श्योर': 'sure', 'शुअर': 'sure', 'विच': 'which', 'टर्मिनल': 'terminal', 'आई': 'i', 'वांट': 'want', 'वॉन्ट': 'want', 'टु': 'to', 'पास': 'pass',
+  'फॉर': 'for', 'फ़ॉर': 'for', 'रूल्स': 'rules', 'रूल': 'rule', 'कस्टम्स': 'customs', 'कस्टम': 'customs', 'मैंगोज़': 'mangoes', 'मैंगोज': 'mangoes', 'मैंगो': 'mango',
+  'टैक्सी': 'taxi', 'सिम': 'sim', 'कार्ड': 'card', 'एक्सचेंज': 'exchange', 'मनी': 'money', 'करेंसी': 'currency', 'रेट': 'rate', 'डॉलर': 'dollar', 'डॉलर्स': 'dollars',
+  'एयरपोर्ट': 'airport', 'हेल्प': 'help', 'इमरजेंसी': 'emergency', 'इमिग्रेशन': 'immigration', 'लॉस्ट': 'lost', 'पुलिस': 'police', 'पासपोर्ट': 'passport',
+  'ओटीपी': 'otp', 'स्टाफ': 'staff', 'स्टाफ़': 'staff', 'स्टैंड': 'stand', 'नंबर': 'number', 'दुबई': 'dubai', 'बेंगलुरु': 'bengaluru', 'दिल्ली': 'delhi',
+  'सिंगापुर': 'singapore', 'बैंकॉक': 'bangkok', 'व्हेयर': 'where', 'इज़': 'is', 'इज': 'is', 'माय': 'my', 'नीड': 'need', 'प्लीज़': 'please', 'प्लीज': 'please',
+  'कैन': 'can', 'हाउ': 'how', 'व्हाट': 'what', 'डोंट': 'dont', 'चेंज': 'change', 'द': 'the',
+};
+// Hindi spoken while the mic listens in Telugu: "పెహలేమే క్యా చాహియే" → Hinglish
+const TE_HINDI = {
+  'క్యా': 'kya', 'చాహియే': 'chahiye', 'చాహియె': 'chahiye', 'ముఝే': 'mujhe', 'ముజే': 'mujhe', 'హై': 'hai', 'హే': 'hai', 'మేరా': 'mera', 'మేరీ': 'meri', 'కహా': 'kahan',
+  'కహాఁ': 'kahan', 'కహాం': 'kahan', 'పెహలే': 'pehle', 'పహలే': 'pehle', 'పెహలేమే': 'pehle mein', 'కైసే': 'kaise', 'కిత్నా': 'kitna', 'కిత్నే': 'kitne', 'నహీ': 'nahi',
+  'నహీం': 'nahi', 'ఔర్': 'aur', 'హూ': 'hoon', 'హూఁ': 'hoon', 'జానా': 'jaana', 'బతావో': 'batao', 'చాహీయే': 'chahiye',
+};
+// Little English words: one of them must be there before a whole sentence counts as English
+const EN_GLUE = new Set(['not', 'sure', 'which', 'i', 'want', 'to', 'for', 'where', 'is', 'my', 'need', 'please', 'the', 'can', 'how', 'what', 'dont']);
+const clean = (w) => w.normalize('NFC').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+const SCRIPT_KEYS = new Map(Object.entries(SCRIPT_EN).map(([k, v]) => [clean(k), v]));
+const TE_HI_KEYS = new Map(Object.entries(TE_HINDI).map(([k, v]) => [clean(k), v]));
+
+/**
+ * A Telugu- or Devanagari-script sentence that is mostly English (or Hindi in Telugu letters):
+ * { lang: 'en-IN' | 'hi-IN', text } in Latin letters, else null. "నాకు టాక్సీ కావాలి" stays Telugu (null).
+ */
+export function spokenInOtherScript(text) {
+  const t = String(text || '');
+  if (!/[\u0c00-\u0c7f\u0900-\u097f]/.test(t)) return null;
+  const words = t.split(/\s+/).map(clean).filter((w) => w && !/^\d+$/.test(w));
+  if (words.length < 2) return null;
+  const en = words.filter((w) => SCRIPT_KEYS.get(w)).length, hi = words.filter((w) => TE_HI_KEYS.has(w)).length;
+  const latin = () => t.split(/\s+/).map((w) => { const c = clean(w); return SCRIPT_KEYS.get(c) || TE_HI_KEYS.get(c) || w; }).join(' ');
+  if (hi >= 2 && (hi + en) / words.length > 0.5) return { lang: 'hi-IN', text: latin() };
+  if (en >= 2 && en / words.length > 0.5 && words.some((w) => EN_GLUE.has(SCRIPT_KEYS.get(w)))) return { lang: 'en-IN', text: latin() };
+  return null;
+}
+
 export function detectLang(text, current) {
+  const other = spokenInOtherScript(text);
+  if (other) return other.lang;
   const t = String(text || '');
   if (/[ఀ-౿]/.test(t)) return 'te-IN';
   if (/[ऀ-ॿ]/.test(t)) return 'hi-IN';

@@ -2,7 +2,7 @@
 // Rule-based: no network, no model. Turns one heard sentence into
 // { airport, terminal, intent, command, stage, numbers, price }.
 
-import { normalise, hasAny, matches } from './text.js';
+import { normalise, hasAny, matches, spokenInOtherScript } from './text.js';
 import { findNumbers, splitJoined, NUMBER_WORDS } from './numbers.js';
 
 // ---------- Airports ----------
@@ -77,7 +77,7 @@ const METRO_WORDS = [
 // ---------- Advice topics (order matters: first match wins) ----------
 const TOPICS = [
   // Emergencies first, always
-  ['emergency', ['child is lost', 'lost my child', 'my child is missing', 'child missing', 'lost my son', 'lost my daughter', 'my son is missing',
+  ['emergency', ['emergency', 'child is lost', 'lost my child', 'my child is missing', 'child missing', 'lost my son', 'lost my daughter', 'my son is missing',
     'my daughter is missing', 'kid is missing', 'medical', 'doctor', 'ambulance', 'chest pain', 'heart attack', 'fainted', 'injured', 'bleeding',
     'robbed', 'stolen', 'pickpocket', 'theft', 'bachcha kho', 'baccha kho', 'beta kho', 'beti kho', 'chori ho', 'doctor chahiye',
     'बच्चा खो', 'बेटा खो', 'बेटी खो', 'डॉक्टर', 'एम्बुलेंस', 'चोरी', 'लूट', 'बेहोश', 'सीने में दर्द',
@@ -125,7 +125,7 @@ const TOPICS = [
   ['taxiissue', ['too much', 'overcharg', 'asking too much', 'unofficial', 'cant find my driver', 'cant find my pickup', 'driver not found',
     'driver nahi mil', 'driver nahi aaya', 'pickup nahi', 'zyada maang', 'ड्राइवर नहीं मिल', 'ड्राइवर नहीं आया', 'ज़्यादा माँग', 'ज्यादा मांग',
     'ఎక్కువ అడుగుతున్నాడు', 'ఎక్కువ అడుగుతున్నారు', 'డ్రైవర్ కనిపించట్లేదు', 'డ్రైవర్ రాలేదు', 'పికప్ రాలేదు']],
-  ['unsafe', ['unsafe', 'not safe', 'scared', 'afraid', 'danger', 'emergency', 'police', 'help me', 'urgent help', 'help chahiye', 'bachao',
+  ['unsafe', ['unsafe', 'not safe', 'scared', 'afraid', 'danger', 'police', 'dar lag', 'darr lag', 'help me', 'urgent help', 'help chahiye', 'bachao',
     'डर लग', 'मदद चाहिए', 'खतरा', 'ख़तरा', 'पुलिस', 'बचाओ', 'భయంగా', 'భయం', 'సహాయం కావాలి', 'ప్రమాదం', 'పోలీస్', 'కాపాడండి']],
   ['wheelchair', ['wheelchair', 'wheel chair', 'special assistance', 'elderly', 'old parents', 'disabled', 'व्हीलचेयर', 'व्हील चेयर', 'बुजुर्ग',
     'వీల్‌చైర్', 'వీల్ చైర్', 'వీల్చైర్', 'వృద్ధులు', 'పెద్దవాళ్ళు']],
@@ -383,6 +383,7 @@ const SPEECH_FIXES = [
   // Common mishearings (stress test): "pasta immigration", "tax see", "cat stand", "sim cart", "currensy", "custard"
   [/(^| )pasta(?= (immigration|इमिग्रेशन|ఇమిగ్రేషన్)( |$))/g, '$1pass'],
   [/(^| )tax see(?= |$)/g, '$1taxi'], [/(^| )cat stand(?= |$)/g, '$1taxi stand'], [/(^| )sim cart(?= |$)/g, '$1sim card'],
+  [/(^| )which turn(?= |$)/g, '$1which terminal'],   // "నాట్ సోర్ విచ్ టర్న్"
   [/(^| )currensy(?= |$)/g, '$1currency'], [/(^| )custard(?= |$)/g, '$1customs'],
   [/(^| )launch(?= |$)/g, '$1lunch'], [/(^| )लॉन्च(?= |$)/g, '$1लंच'], [/(^| )లాంచ్(?= |$)/g, '$1లంచ్'],   // "launch" heard for "lunch"
 ];
@@ -499,6 +500,12 @@ export function findPrice(tokens, localCurrency = null) {
  * ctx.expecting: 'airport' | 'terminal' | null — lets a bare "teen" mean Terminal 3.
  * ctx.airport:   the airport we already know (for the price check's local currency).
  */
+// ---------- "I need help" (phone test) ----------
+const HELP_ASK = ['help', 'help me', 'need help', 'i need help', 'please help', 'help chahiye', 'madad', 'madad chahiye', 'madad karo', 'help kavali', 'help kaavali',
+  'sahayam', 'sahayam kavali', 'मदद', 'मदद चाहिए', 'मदद करो', 'मदद कीजिए', 'हेल्प', 'సహాయం', 'సహాయం కావాలి', 'సహాయం చేయండి', 'హెల్ప్'];
+const UNSAFE_STRONG = ['unsafe', 'not safe', 'scared', 'afraid', 'danger', 'police', 'dar lag', 'darr lag', 'urgent', 'bachao', 'डर लग', 'खतरा', 'ख़तरा', 'पुलिस', 'बचाओ',
+  'భయంగా', 'భయం', 'ప్రమాదం', 'పోలీస్', 'కాపాడండి'];
+
 // ---------- Unsure of the terminal (stress test) ----------
 const TERM_DOUBT = ['dont know', 'do not know', 'don\'t know', 'not sure', 'unsure', 'confused', 'confuse', 'forgot', 'no idea', 'which one',
   'pata nahi', 'pata nahin', 'nahi pata', 'yaad nahi', 'yaad nahin', 'bhool', 'bhul', 'malum nahi', 'teliyadu', 'teliyatledu', 'telidu', 'gurtu ledu', 'marchipoya', 'marchipoyanu',
@@ -541,7 +548,8 @@ const URGENT_UNSAFE = ['following me', 'follow kar raha', 'follow kar rahi', 'pe
   'vembadistunnaru', 'vembadistunnadu', 'पीछा कर', 'मदद मदद', 'वेंबडि', 'వెంబడిస్తున్న', 'వెంటాడుతున్న', 'సహాయం సహాయం'];
 
 export function parse(raw, ctx = {}) {
-  const base = normalise(raw);
+  const other = spokenInOtherScript(raw);          // English or Hindi heard in Telugu / Devanagari letters
+  const base = normalise(other ? other.text : raw);
   base.tokens = fixSpeech(base.tokens.join(' ')).split(' ').filter(Boolean);
   const tokens = joinOrdinals(splitJoined(base.tokens));
   const p = { norm: tokens.join(' '), tokens };
@@ -676,7 +684,7 @@ export function parse(raw, ctx = {}) {
   }
   // Traveller questions: the question wins over commands and destinations in the same sentence
   if (topic === 'battery' && hasAny(p, ['buy', 'purchase', 'kharid', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి'])) topic = null;
-  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
+  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'helpask', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
     'visa', 'wifi', 'nodata', 'battery', 'latenight', 'trolley'];
   const qNumbers = findNumbers(tokens, (t) => !!currencyOf(t)).filter((n) => !TERMINAL_WORDS.includes(tokens[n.start - 1]));
   if (topic === 'confused' && command === 'lost') topic = null;                // "don't know where I am" is the lost flow
@@ -783,6 +791,9 @@ export function parse(raw, ctx = {}) {
   }
   // "I'm at immigration" / "pasta immigration" (pass) / "immigration kahan hai" / "immigration ekkada": the arrival order
   if (!topic && !intent && !command && hasAny(p, ['immigration', 'immigrations', 'imigration', 'emigration', 'इमिग्रेशन', 'इमीग्रेशन', 'ఇమ్మిగ్రేషన్', 'ఇమిగ్రేషన్'])) topic = 'immigration';
+  // "I want to pass" (immigration): a question, answered even in the middle of a route
+  const immAsk = !intent && !command && (!topic || topic === 'immigration') && hasAny(p, ['want to pass', 'need to pass', 'how to pass', 'how do i pass', 'pass immigration']);
+  if (immAsk) topic = 'immigration';
   // "I want to go to Burj Khalifa / my hotel" (not a step, a terminal or a request we know): the taxi stand
   if (!topic && !intent && !command && !stage && (!airport || hasAny(p, FROM_HERE)) && !terminal && !offtopic && hasAny(p, DEST_GO)) topic = 'destination';
 
@@ -833,6 +844,10 @@ export function parse(raw, ctx = {}) {
   const name = findName(raw);
   if (name && !topic && !intent && !command && !airport && !terminal && !offtopic && !stage && !price) topic = 'greet';
 
+  // "I need help" / "help me" / "मदद चाहिए" / "సహాయం కావాలి" said once, nothing urgent: ask what kind of help (emergency or a need)
+  if (!urgent && !intent && !command && (!topic || topic === 'unsafe' || topic === 'helpword') && hasAny(p, HELP_ASK) && !hasAny(p, UNSAFE_STRONG)) {
+    topic = 'helpask'; offtopic = null;
+  }
   if (urgent) { topic = urgent; intent = null; command = null; offtopic = null; }
   if (topic === 'customs') offtopic = null;           // "medicines in my bag, customs?" is a rules question, not a lost bag
 
@@ -852,6 +867,7 @@ export function parse(raw, ctx = {}) {
     price: price && price.given ? { given: price.given, received: price.received } : null,
     fee,
     total,
+    immAsk,
     amounts: price ? price.pairs : [],
     numbers,
     amountQuery,

@@ -298,7 +298,7 @@ export const PARSE_CASES = [
   ["en", "they're giving only 1500", { topic: null, offered: true }],
   ['te', 'taxi వాడు ఎక్కువ అడుగుతున్నాడు', { topic: 'taxiissue', intent: null }], ['hinglish', 'driver nahi mil raha', { topic: 'taxiissue', command: null }],
   ['te', 'రాత్రి 2 అయింది, counter open ఉందా?', { topic: 'latenight' }],
-  ['te', 'నాకు భయంగా ఉంది', { topic: 'unsafe' }], ['hinglish', 'help chahiye', { topic: 'unsafe' }],
+  ['te', 'నాకు భయంగా ఉంది', { topic: 'unsafe' }], ['hinglish', 'help chahiye', { topic: 'helpask' }], ['hinglish', 'mujhe dar lag raha hai', { topic: 'unsafe' }],
   ['en', 'help me change money', { topic: null, intent: 'exchange' }],
   ['te', 'wheelchair కావాలి', { topic: 'wheelchair' }],
   ['te', 'trolley ఎక్కడ?', { topic: 'trolley' }], ['en', 'I can see trolleys and belts', { topic: null, stage: 'baggage' }],
@@ -349,6 +349,71 @@ export const PRICE_CASES = [
 
 // ---------- 4. Full conversations ----------
 export const FLOW_CASES = [
+  // ---- Phone test of 6d6011a: English (or Hindi) heard in Telugu / Devanagari letters; "I need help" ----
+  {
+    name: 'Phone test (Telugu chosen, Dubai T3): English in Telugu letters → understood and answered in English',
+    lang: 'te-IN',
+    turns: [
+      ['దుబాయ్ టెర్మినల్ 3', { airport: 'DXB', terminal: 'T3', lang: 'te-IN' }],
+      ['నాట్ ష్యూర్ విచ్ టెర్మినల్', { topic: 'termunsure', lang: 'en-IN', airport: 'DXB', terminal: null, expecting: 'terminal', hasNot: 'Which airport' }],
+      ['టెర్మినల్ 3', { airport: 'DXB', terminal: 'T3' }],
+      ['నాట్ సోర్ విచ్ టర్న్', { topic: 'termunsure', lang: 'en-IN', airport: 'DXB', hasNot: 'Which airport' }],
+      ['కస్టమ్స్ రూల్స్ ఫర్ మ్యాంగోస్', { topic: 'customs', lang: 'en-IN', has: 'customs officers' }],
+      ['నాకు టెర్మినల్ తెలియదు', { topic: 'termunsure', lang: 'te-IN', airport: 'DXB' }],
+      ['నాకు టాక్సీ కావాలి', { lang: 'te-IN' }],
+    ],
+  },
+  {
+    name: 'Phone test (Telugu chosen): "I want to pass" in Telugu letters during the taxi route → the arrival order, route kept',
+    lang: 'te-IN',
+    turns: [
+      ['దుబాయ్ టెర్మినల్ 3 టాక్సీ', {}], ['అవును', { mode: 'route' }],
+      ['అలాగే ఐ వాంట్ టు పాస్', { topic: 'immigration', lang: 'en-IN', mode: 'route', has: 'immigration first' }],
+    ],
+  },
+  {
+    name: 'Phone test (Telugu chosen): Hindi heard in Telugu letters → Hindi, never "I can\'t help"',
+    lang: 'te-IN',
+    turns: [
+      ['దుబాయ్ టెర్మినల్ 3', {}],
+      ['పెహలేమే క్యా చాహియే', { lang: 'hi-IN', hasNot: 'मदद नहीं कर सकती' }],
+    ],
+  },
+  {
+    name: 'Phone test (Hindi chosen, Dubai T3): English in Devanagari letters → English',
+    lang: 'hi-IN',
+    turns: [
+      ['दुबई टर्मिनल 3', { airport: 'DXB', terminal: 'T3' }],
+      ['नॉट श्योर विच टर्मिनल', { topic: 'termunsure', lang: 'en-IN', airport: 'DXB', hasNot: 'Which airport' }],
+      ['कस्टम्स रूल्स फॉर मैंगोज़', { topic: 'customs', lang: 'en-IN' }],
+      ['मुझे टैक्सी चाहिए', { lang: 'hi-IN' }],
+    ],
+  },
+  {
+    name: 'Phone test (English chosen, Dubai T3): the same sentences in English',
+    lang: 'en-IN',
+    turns: [
+      ['Dubai terminal 3', {}],
+      ['not sure which terminal', { topic: 'termunsure', airport: 'DXB', hasNot: 'Which airport' }],
+      ['customs rules for mangoes', { topic: 'customs' }],
+    ],
+  },
+  ...[['en-IN', 'I need help', 'Is it an emergency'], ['en-IN', 'help me', 'Is it an emergency'], ['hi-IN', 'मदद चाहिए', 'क्या यह इमरजेंसी'], ['te-IN', 'సహాయం కావాలి', 'ఇది ఎమర్జెన్సీనా']].map(([lang, q, has]) => ({
+    name: `Phone test: "${q}" said once → emergency or exchange/SIM/taxi, with buttons; the Emergency button → the emergency reply`,
+    lang,
+    turns: [
+      [q, { kind: 'ask', topic: 'helpask', expecting: 'helpchoice', has }],
+      ['emergency', { topic: 'emergency', lang }],
+    ],
+  })),
+  ...[['en-IN', 'help help'], ['hi-IN', 'madad madad'], ['te-IN', 'సహాయం సహాయం']].map(([lang, q]) => ({
+    name: `Phone test: "${q}" stays the emergency (unsafe) reply`, lang, turns: [[q, { topic: 'unsafe' }]],
+  })),
+  {
+    name: 'Phone test: after the help question, "taxi" goes on normally',
+    lang: 'en-IN',
+    turns: [['Dubai terminal 3', {}], ['I need help', { expecting: 'helpchoice' }], ['taxi', { kind: 'step', mode: 'route' }]],
+  },
   {
     name: 'English: Dubai T3 → confirm → next / can\'t find / repeat / back / finish → money tips once',
     lang: 'en-IN',
@@ -880,7 +945,7 @@ export function runSuite(data, rates) {
     flow.turns.forEach(([text, want], i) => {
       const out = handle(state, text, data, rates);
       state = out.state;
-      const got = { kind: out.reply.kind, mode: state.mode, step: state.step, expecting: state.expecting, airport: state.airport, terminal: state.terminal };
+      const got = { kind: out.reply.kind, mode: state.mode, step: state.step, expecting: state.expecting, airport: state.airport, terminal: state.terminal, lang: state.lang, topic: out.reply.topic };
       for (const [k, v] of Object.entries(want)) {
         if (k === 'has') { if (!out.reply.text.includes(v)) problems.push(`turn ${i + 1} "${text}": reply missing "${v}" → ${out.reply.text}`); }
         else if (k === 'hasNot') { if (out.reply.text.includes(v)) problems.push(`turn ${i + 1} "${text}": reply should not contain "${v}" → ${out.reply.text}`); }

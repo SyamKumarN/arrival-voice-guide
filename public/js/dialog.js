@@ -173,6 +173,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   // Reply in the language of this sentence (Telugu / Hindi script, Hinglish, or English); the place and step stay
   if (!opts.keepLang) state.lang = detectLang(sentence, state.lang);
   const lang = state.lang;
+  if (state.expecting === 'helpchoice') state.expecting = null;   // the help buttons are for one turn
   // Every reply remembers its kind, so "is that okay?" right after a price verdict can be answered
   const out = (st, r, extra = {}) => {
     st.lastKind = r.kind;
@@ -304,12 +305,16 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     if (state.airport && state.terminal && state.mode !== 'route') Object.assign(state, { mode: 'ask', expecting: 'need' });
     return out(state, reply('info', say(lang, 'onward')(say(lang, 'onwardPlace')[where]), { topic: 'onward', staff: { intent: 'bus', airport: state.airport } }));
   }
+  // "I need help" said once: emergency, or money exchange, a SIM or a taxi? (buttons; "help help" is the emergency reply)
+  if (p.topic === 'helpask') { state.expecting = 'helpchoice'; return out(state, reply('ask', say(lang, 'helpAsk'), { topic: 'helpask' })); }
   // "Help" on its own: what the guide does, and the help card
   if (p.topic === 'helpword') return out(state, reply('help', capabilities(lang), { topic: 'helpword', staff: { intent: 'help', airport: state.airport } }));
 
   // "Where is my next flight?" → no live flight times: screens, airline app, Transfer signs, and a card
   // "I'm at immigration": the arrival order in one short reply, then what they need (mid-route or "what do you see?": the step)
   if (p.topic === 'immigration') {
+    // In a route: "I want to pass" gets the arrival order and the route stays; other immigration words are route progress
+    if ((state.mode === 'route' || state.expecting === 'stage' || state.lost) && p.immAsk) return out(state, reply('info', say(lang, 'immigration'), { topic: 'immigration' }));
     if (state.mode === 'route' || state.expecting === 'stage' || state.lost) p.topic = null;
     else {
       if (state.airport && state.terminal) Object.assign(state, { mode: 'ask', expecting: 'need' });
