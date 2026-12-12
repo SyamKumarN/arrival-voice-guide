@@ -684,7 +684,7 @@ export function parse(raw, ctx = {}) {
   }
   // Traveller questions: the question wins over commands and destinations in the same sentence
   if (topic === 'battery' && hasAny(p, ['buy', 'purchase', 'kharid', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి'])) topic = null;
-  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'helpask', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
+  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'helpask', 'airportunsure', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
     'visa', 'wifi', 'nodata', 'battery', 'latenight', 'trolley'];
   const qNumbers = findNumbers(tokens, (t) => !!currencyOf(t)).filter((n) => !TERMINAL_WORDS.includes(tokens[n.start - 1]));
   if (topic === 'confused' && command === 'lost') topic = null;                // "don't know where I am" is the lost flow
@@ -746,8 +746,12 @@ export function parse(raw, ctx = {}) {
   // "Wi-Fi password" is not a personal secret: the Wi-Fi tip
   if (topic === 'personal' && hasAny(p, ['wifi', 'wi fi', 'वाईफाई', 'वाई फाई', 'వైఫై', 'వై ఫై']) &&
       !hasAny(p, ['otp', 'pin', 'cvv', 'card', 'bank', 'account', 'ओटीपी', 'पिन', 'कार्ड', 'बैंक', 'ఓటీపీ', 'పిన్', 'కార్డ్', 'కార్డు', 'బ్యాంక్'])) topic = 'wifi';
+  // Doesn't know the airport ("I don't know which airport", "airport nahi pata"): boarding pass, signs or staff, then the airport buttons
+  if (!urgent && !airport && !intent && !tokens.some((t) => currencyOf(t)) && hasAny(p, ['airport', 'airports', 'एयरपोर्ट', 'ఎయిర్‌పోర్ట్', 'ఎయిర్పోర్ట్']) && hasAny(p, TERM_DOUBT)) {
+    topic = 'airportunsure'; terminal = null; command = null;
+  }
   // Unsure of the terminal ("Terminal 1 ya 2, confused", "terminal number teliyadu"): never pick one for them
-  if (!urgent && topic !== 'termtransfer' && !tokens.some((t) => currencyOf(t)) && tokens.some((t) => TERMINAL_WORDS.includes(t) && t !== 't') &&   // a money question is answered first
+  if (!urgent && topic !== 'termtransfer' && topic !== 'airportunsure' && !tokens.some((t) => currencyOf(t)) && tokens.some((t) => TERMINAL_WORDS.includes(t) && t !== 't') &&   // a money question is answered first
       (hasAny(p, TERM_DOUBT) || /\b[1-4]\s+(or|ya|leda)\s+[1-4]\b|[1-4]\s+(या|లేదా)\s+[1-4]/.test(p))) {
     topic = 'termunsure'; terminal = null; intent = null; command = null;
   }

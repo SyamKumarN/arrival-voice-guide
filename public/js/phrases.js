@@ -793,6 +793,29 @@ const HELP_ASK_TEXT = {
   te: 'ఇది ఎమర్జెన్సీనా, లేక మీకు డబ్బు మార్పిడి, సిమ్ లేదా టాక్సీ కావాలా?',
 };
 for (const l of Object.keys(HELP_ASK_TEXT)) T[l].helpAsk = HELP_ASK_TEXT[l];
+// Doesn't know the airport
+const AIRPORT_UNSURE = {
+  en: 'No problem. Check your boarding pass or the signs around you, or ask any airport staff, then tap your airport below.',
+  hi: 'कोई बात नहीं। अपना बोर्डिंग पास या आसपास के साइन देखिए, या किसी एयरपोर्ट स्टाफ़ से पूछिए, फिर नीचे अपना एयरपोर्ट चुनिए।',
+  te: 'పర్వాలేదు. మీ బోర్డింగ్ పాస్ లేదా చుట్టూ ఉన్న బోర్డులు చూడండి, లేదా ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి, తర్వాత కింద మీ ఎయిర్‌పోర్ట్ నొక్కండి.',
+};
+for (const l of Object.keys(AIRPORT_UNSURE)) T[l].airportUnsure = AIRPORT_UNSURE[l];
+// The same reply would come twice: say it another way
+const SAME_AGAIN = {
+  en: ["Let me try another way: tap one of the buttons below, or ask any airport staff. I've opened a card you can show them.",
+    "If this isn't working, please ask any airport staff and show them the card on the screen. You can also tap a button below."],
+  hi: ['चलिए दूसरे तरीके से करते हैं: नीचे कोई बटन दबाइए, या किसी एयरपोर्ट स्टाफ़ से पूछिए। उन्हें दिखाने के लिए मैंने एक कार्ड खोल दिया है।',
+    'अगर बात नहीं बन रही, तो किसी एयरपोर्ट स्टाफ़ से पूछिए और उन्हें स्क्रीन पर कार्ड दिखाइए। आप नीचे कोई बटन भी दबा सकती हैं।'],
+  te: ['ఇంకో విధంగా ప్రయత్నిద్దాం: కింద ఒక బటన్ నొక్కండి, లేదా ఎయిర్‌పోర్ట్ సిబ్బందిని అడగండి. వాళ్ళకి చూపించడానికి ఒక కార్డ్ తెరిచాను.',
+    'ఇది పని చేయకపోతే, ఎయిర్‌పోర్ట్ సిబ్బందిని అడిగి స్క్రీన్ మీద కార్డ్ చూపించండి. కింద ఒక బటన్ కూడా నొక్కవచ్చు.'],
+};
+for (const l of Object.keys(SAME_AGAIN)) { T[l].sameAgain = SAME_AGAIN[l][0]; T[l].sameAgain2 = SAME_AGAIN[l][1]; }
+const STILL_NOT_SURE = {
+  en: 'Still not sure? Tap a button below, or ask any airport staff and show them the card.',
+  hi: 'अब भी पक्का नहीं? नीचे कोई बटन दबाइए, या किसी एयरपोर्ट स्टाफ़ से पूछिए और उन्हें कार्ड दिखाइए।',
+  te: 'ఇంకా సందేహమా? కింద ఒక బటన్ నొక్కండి, లేదా ఎయిర్‌పోర్ట్ సిబ్బందిని అడిగి కార్డ్ చూపించండి.',
+};
+for (const l of Object.keys(STILL_NOT_SURE)) T[l].stillNotSure = STILL_NOT_SURE[l];
 export const tipList = (key, lang) => (TIP_LISTS[key] && (TIP_LISTS[key][short(lang)] || TIP_LISTS[key].en)) || [];
 
 // ---------- Ask-staff card ----------

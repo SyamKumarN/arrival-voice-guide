@@ -28,6 +28,7 @@ export function initialState(lang = 'hi-IN') {
     prevAirport: null,          // the airport before a "no", so "terminal 3" alone still works
     startStage: null,           // "…, I'm in the arrival hall": start the route there
     pendingQ: null,             // a question we asked the airport or terminal for first ("what is the dollar rate?")
+    lastText: null,             // the last reply's words: never the same reply twice in a row
   };
 }
 
@@ -149,6 +150,31 @@ const RETURN_TO = (p) => p && !p.intent && (p.rateAsk || p.amountQuery || p.pric
   (p.topic && !['greet', 'rude', 'destination', 'carask', 'emergency', 'unsafe'].includes(p.topic)));
 
 export function handle(prev, sentence, data, rates, opts = {}) {
+  return noRepeat(prev, handleOnce(prev, sentence, data, rates, opts));
+}
+
+// Never the exact same reply twice in a row: say it another way, with the buttons and "ask staff" (and the staff card).
+// Not for "repeat" (they asked for it) or the emergency replies (safety first, word for word).
+function noRepeat(prev, r) {
+  if (!r.state || !r.reply) return r;
+  const st = r.state, lang = st.lang;
+  const exempt = (r.parsed && r.parsed.command === 'repeat') || ['emergency', 'unsafe', 'lostitem'].includes(r.reply.topic);
+  if (prev.lastText && r.reply.text === prev.lastText && !exempt) {
+    if (!['airport', 'terminal', 'confirm', 'need', 'helpchoice'].includes(st.expecting) && st.mode !== 'route' && st.mode !== 'tips') {
+      Object.assign(st, { mode: 'ask', expecting: !st.airport ? 'airport' : (st.terminal ? 'need' : 'terminal') });
+    }
+    const staff = { intent: 'help', airport: st.airport };
+    const first = say(lang, 'sameAgain'), second = say(lang, 'sameAgain2');
+    // An answer (a step, an amount, a tip, information) keeps the answer and adds the buttons and "ask staff"
+    const withHelp = ['step', 'amount', 'price', 'tips', 'info', 'fallback', 'done', 'staff'].includes(r.reply.kind) ? r.reply.text + ' ' + say(lang, 'stillNotSure') : null;
+    if (withHelp && withHelp !== prev.lastText) r.reply = { ...r.reply, text: withHelp, staff: r.reply.staff || staff };
+    else { r.reply = { kind: 'ask', text: prev.lastText === first ? second : first, topic: 'sameagain', staff }; st.lastKind = 'ask'; }
+  }
+  st.lastText = r.reply.text;
+  return r;
+}
+
+function handleOnce(prev, sentence, data, rates, opts = {}) {
   const r = handleTurn(prev, sentence, data, rates, opts);
   if (!r.state) return r;
   const asking = ['airport', 'terminal'].includes(r.state.expecting) && r.reply && r.reply.kind === 'ask';
@@ -412,6 +438,11 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     return out(state, reply('info', say(lang, 'closedNone')(nameHere()), { topic: 'closed', staff: { intent: 'exchange', airport: state.airport } }));
   }
   // Bug 5: "from Terminal 1 to Terminal 3" → a transfer: never set the location to the other terminal
+  // Doesn't know the airport: never repeat the question; boarding pass, signs or staff, then the 5 airport buttons
+  if (p.topic === 'airportunsure') {
+    Object.assign(state, { mode: 'ask', expecting: 'airport' });
+    return out(state, reply('ask', say(lang, 'airportUnsure'), { topic: 'airportunsure' }));
+  }
   // Unsure of the terminal: never pick one; look at the signs or ask staff, then say the number
   if (p.topic === 'termunsure') {
     if (p.airport && p.airport !== state.airport) state.airport = p.airport;

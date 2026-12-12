@@ -107,11 +107,11 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 
 ## Tests
 
-`npm test` runs 2,232 checks, all without keys or network:
+`npm test` runs 2,245 checks, all without keys or network:
 - **Unit tests:**
   - **Parser (301 sentences in English, Hindi, Hinglish and Telugu):** off-topic requests, advice topics, yes/no, and spoken number variants (మూడ్, త్రీ, वन, टू).
   - **Numbers (18) and the price check (9).**
-  - **Conversation flows (113):** includes the phone-test cases, such as switching from Dubai tips to "Bengaluru T1, where is the ATM?", "how many dirhams for 500 dollars?", "nobody is here" and flight-mode help.
+  - **Conversation flows (126):** includes the phone-test cases, such as switching from Dubai tips to "Bengaluru T1, where is the ATM?", "how many dirhams for 500 dollars?", "nobody is here" and flight-mode help.
 - **Scenario matrix:** 980 conversations, one for every airport (5) × language style (4) × scenario (49). The scenarios cover:
   - **Routes:** exchange with confirm, missing airport, missing terminal, confirm "no", SIM, taxi, metro, the full route to the receipt step and the money tips.
   - **Commands:** next/repeat/back/can't find, the price check, I'm lost, ask staff.

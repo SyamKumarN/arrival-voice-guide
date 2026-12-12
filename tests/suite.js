@@ -409,6 +409,24 @@ export const FLOW_CASES = [
   ...[['en-IN', 'help help'], ['hi-IN', 'madad madad'], ['te-IN', 'సహాయం సహాయం']].map(([lang, q]) => ({
     name: `Phone test: "${q}" stays the emergency (unsafe) reply`, lang, turns: [[q, { topic: 'unsafe' }]],
   })),
+  // ---- Phone test fixes 5 and 6 ----
+  ...[['en-IN', "I don't know which airport", 'boarding pass'], ['hi-IN', 'मुझे एयरपोर्ट नहीं पता', 'बोर्डिंग पास'], ['te-IN', 'నాకు ఏ ఎయిర్‌పోర్ట్ తెలియదు', 'బోర్డింగ్ పాస్'],
+    ['hi-IN', 'mujhe airport nahi pata', 'बोर्डिंग पास'], ['te-IN', 'airport teliyadu', 'బోర్డింగ్ పాస్']].map(([lang, q, has]) => ({
+    name: `Phone test: "${q}" → boarding pass, signs or staff, then the 5 airport buttons (the question is not repeated)`,
+    lang,
+    turns: [[q, { kind: 'ask', topic: 'airportunsure', expecting: 'airport', has }], ['Dubai terminal 3', { airport: 'DXB', terminal: 'T3' }]],
+  })),
+  {
+    name: 'Phone test: a route step that would be read twice keeps the step and adds "ask staff"; "repeat" still repeats word for word',
+    lang: 'en-IN',
+    turns: [['Dubai terminal 3 change money', {}], ['yes', { mode: 'route', step: 0 }], ['repeat', { kind: 'step', hasNot: 'Still not sure' }],
+      ['repeat', { kind: 'step', hasNot: 'Still not sure' }]],
+  },
+  {
+    name: 'Phone test: "help help" twice stays the emergency reply word for word',
+    lang: 'en-IN',
+    turns: [['help help', { topic: 'unsafe' }], ['help help', { topic: 'unsafe', hasNot: 'tap one of the buttons' }]],
+  },
   {
     name: 'Phone test: after the help question, "taxi" goes on normally',
     lang: 'en-IN',
@@ -752,7 +770,7 @@ export const FLOW_CASES = [
   { name: 'Confirm, no loop: two unclear answers → "tap Yes or No"', lang: 'en-IN',
     turns: [
       ['Dubai terminal 3 change money', { kind: 'confirm' }],
-      ['hmm', { kind: 'confirm', has: 'Is that right' }],
+      ['hmm', { kind: 'ask', expecting: 'confirm', has: 'tap one of the buttons' }],   // never the same question twice in a row: the Yes/No buttons and "ask staff"
       ['what', { kind: 'confirm', has: 'tap Yes or No' }],
     ] },
   { name: 'Price check example uses the airport currency (SGD at Singapore)', lang: 'en-IN',
@@ -953,6 +971,16 @@ export function runSuite(data, rates) {
       }
     });
     check('flow', flow.name, problems.length === 0, problems.join(' | '));
+  }
+
+  // Never the same reply twice in a row (phone test fix 6): the same unclear sentence 5 times, in each language and situation
+  for (const [lang, setup, q] of [['en-IN', [], 'blah blah'], ['en-IN', ['Dubai terminal 3'], 'blah blah'], ['hi-IN', ['दुबई टर्मिनल 3'], 'कुछ भी'],
+    ['te-IN', ['దుబాయ్ టెర్మినల్ 3'], 'ఏదో ఒకటి'], ['te-IN', [], 'ఏదో ఒకటి'], ['en-IN', ['Dubai terminal 3 change money', 'yes'], 'blah blah']]) {
+    let st = initialState(lang), last = null;
+    const repeats = [];
+    for (const t of setup) { const o = handle(st, t, data, rates); st = o.state; last = o.reply.text; }
+    for (let i = 0; i < 5; i++) { const o = handle(st, q, data, rates); st = o.state; if (o.reply.text === last) repeats.push(`turn ${i + 1}: ${last}`); last = o.reply.text; }
+    check('flow', `Never the same reply twice: [${lang}] ${setup.join(' / ') || 'no airport'} → "${q}" ×5`, repeats.length === 0, repeats.join(' | '));
   }
 
   // Which rates the phone uses: the server's sample never replaces live rates saved on the phone
