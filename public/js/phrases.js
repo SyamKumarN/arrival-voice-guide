@@ -738,9 +738,9 @@ const EXTRA12 = {
 for (const l of Object.keys(EXTRA12)) Object.assign(T[l], EXTRA12[l]);
 // OTP, PIN, CVV, card number, passport number, bank account: never share them
 const EXTRA13 = {
-  en: { personal: 'Never share your OTP, PIN, CVV or card number with anyone, not even counter staff or callers. I never need them. If someone asks, say no and go to the information desk or airport police.' },
-  hi: { personal: 'अपना ओटीपी, पिन, सीवीवी या कार्ड नंबर किसी को भी मत बताइए, काउंटर स्टाफ़ या फ़ोन करने वालों को भी नहीं। मुझे इनकी कभी ज़रूरत नहीं होती। कोई माँगे तो मना कीजिए और इन्फ़ॉर्मेशन डेस्क या एयरपोर्ट पुलिस के पास जाइए।' },
-  te: { personal: 'మీ ఓటీపీ, పిన్, సీవీవీ లేదా కార్డ్ నంబర్ ఎవరికీ చెప్పకండి, కౌంటర్ సిబ్బందికి గానీ ఫోన్ చేసేవాళ్ళకి గానీ కూడా. నాకు అవి ఎప్పుడూ అవసరం లేదు. ఎవరైనా అడిగితే కుదరదని చెప్పి ఇన్ఫర్మేషన్ డెస్క్ లేదా ఎయిర్‌పోర్ట్ పోలీస్ దగ్గరికి వెళ్ళండి.' },
+  en: { personal: 'Never share your OTP, PIN, CVV, card number, Aadhaar or PAN with anyone, not even counter staff or callers. I never need them. If someone asks, say no and go to the information desk or airport police.' },
+  hi: { personal: 'अपना ओटीपी, पिन, सीवीवी, कार्ड नंबर, आधार या पैन किसी को भी मत बताइए, काउंटर स्टाफ़ या फ़ोन करने वालों को भी नहीं। मुझे इनकी कभी ज़रूरत नहीं होती। कोई माँगे तो मना कीजिए और इन्फ़ॉर्मेशन डेस्क या एयरपोर्ट पुलिस के पास जाइए।' },
+  te: { personal: 'మీ ఓటీపీ, పిన్, సీవీవీ, కార్డ్ నంబర్, ఆధార్ లేదా పాన్ ఎవరికీ చెప్పకండి, కౌంటర్ సిబ్బందికి గానీ ఫోన్ చేసేవాళ్ళకి గానీ కూడా. నాకు అవి ఎప్పుడూ అవసరం లేదు. ఎవరైనా అడిగితే కుదరదని చెప్పి ఇన్ఫర్మేషన్ డెస్క్ లేదా ఎయిర్‌పోర్ట్ పోలీస్ దగ్గరికి వెళ్ళండి.' },
 };
 for (const l of Object.keys(EXTRA13)) Object.assign(T[l], EXTRA13[l]);
 // Money (stress test): several currencies added up, a fee with the offer, numbers that can't be right
