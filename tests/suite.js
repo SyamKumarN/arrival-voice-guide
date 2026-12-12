@@ -308,6 +308,20 @@ export const PARSE_CASES = [
   ['en', 'hello there', { airport: null, terminal: null, command: null, intent: null }],
   ['en', 'what do I do now', { numbers: [] }],
   ['en', 'I booked a hotel', { command: null }],
+  // Speech cleanup: repeats and fillers dropped, common mishearings fixed; the original words are kept in raw (shown as "You said")
+  ['en', 'I I want want umm a tax see', { intent: 'taxi', norm: 'i want a taxi', raw: 'I I want want umm a tax see' }],
+  ['en', 'uh where is the cat stand', { intent: 'taxi', norm: 'where is the taxi stand' }],
+  ['en', 'I need a sim cart', { intent: 'sim', norm: 'i need a sim card' }],
+  ['en', 'like where can I change currensy', { intent: 'exchange', norm: 'where can i change currency' }],
+  ['en', 'how do I pasta immigration', { topic: 'immigration', norm: 'how do i pass immigration' }],
+  ['en', 'can I bring gold through custard', { topic: 'customs' }],
+  ['hinglish', 'matlab mujhe mujhe taxi chahiye', { intent: 'taxi', norm: 'mujhe taxi chahiye', raw: 'matlab mujhe mujhe taxi chahiye' }],
+  ['hi', 'मतलब मुझे मुझे सिम चाहिए', { intent: 'sim', norm: 'मुझे सिम चाहिए' }],
+  ['tenglish', 'ante naaku naaku taxi kavali', { intent: 'taxi', norm: 'naaku taxi kavali' }],
+  ['te', 'అంటే నాకు నాకు సిమ్ కావాలి', { intent: 'sim', norm: 'నాకు సిమ్ కావాలి' }],
+  // …but never merged or changed where it matters
+  ['en', 'help help', { topic: 'unsafe' }], ['hinglish', 'madad madad', { topic: 'unsafe' }],
+  ['en', 'I want pasta', { norm: 'i want pasta' }], ['en', '100 100 dollars', { norm: '100 100 dollars' }],
 ];
 
 // ---------- 2. Numbers ----------

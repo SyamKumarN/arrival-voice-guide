@@ -82,7 +82,15 @@ const HINGLISH = new Set(['hai', 'hain', 'kya', 'kahan', 'kaha', 'nahi', 'nahin'
   'theek', 'sahi', 'aage', 'peeche', 'phir', 'dobara', 'kuch', 'chalega', 'milega', 'milenge', 'milegi', 'liye', 'wala', 'wale', 'band', 'koi',
   'yahan', 'wahan', 'abhi', 'pehle', 'baad', 'gaya', 'gayi', 'ho', 'karun', 'badlu', 'poochna', 'diye', 'baje', 'khula', 'saath', 'bahar']);
 const TELUGU_LATIN = new Set(['undi', 'kavali', 'ekkada', 'ledu', 'cheppandi', 'enti', 'nenu', 'naaku', 'naku', 'emi', 'emiti', 'avunu', 'kaadu',
-  'ikkada', 'akkada', 'vachanu', 'vellali', 'cheyali', 'dabbu', 'unnanu', 'ela', 'entha']);
+  'ikkada', 'akkada', 'vachanu', 'vellali', 'cheyali', 'dabbu', 'unnanu', 'ela', 'entha',
+  // Stress test: more Telugu typed in English letters
+  'cheppu', 'cheppandi', 'cheppana', 'cheppala', 'cheptha', 'chepthunnanu', 'isthunnaru', 'istunnaru', 'isthunnadu', 'istunnadu', 'istaru', 'isthanu', 'istam',
+  'vasthundi', 'vastundi', 'vasthayi', 'vastayi', 'enta', 'unnayi', 'unna', 'unnaru', 'unnadi', 'oka', 'okka', 'naa', 'meeru', 'nuvvu', 'cheyyali', 'cheyandi',
+  'cheyyandi', 'chesthe', 'cheste', 'chestunna', 'emi', 'em', 'evaru', 'evarini', 'kalavali', 'adugutunnaru', 'adigaru', 'marchali', 'marchite', 'marchukovali',
+  'tiskovacha', 'teesukovacha', 'konochha', 'ivvala', 'ivvali', 'antunnaru', 'antunnadu', 'ayyindi', 'ayyadu', 'poyindi', 'vellindi', 'vachindi', 'raledu',
+  'dorakatledu', 'kanipinchatledu', 'gurthupettuko', 'emaina', 'sarena', 'nijamena', 'baagundi', 'mundu', 'taruvata', 'tarvata', 'daggara', 'nunchi', 'nundi',
+  'kosam', 'ante', 'kani', 'inka', 'ippudu', 'rupayalu', 'rupayalanu', 'dabbulu', 'sariga', 'sarigga', 'ekkado', 'cheyocha', 'cheyyocha', 'velthe', 'teesukunte',
+  'ayyaka', 'leka', 'vellala', 'tisukovala', 'teesukovala', 'ekkuva', 'takkuva', 'paduthundi', 'paduthunda', 'velladaniki']);
 const ENGLISH = new Set(['the', 'is', 'are', 'am', 'i', 'im', 'my', 'where', 'what', 'how', 'can', 'does', 'please', 'want', 'need', 'have', 'there',
   'it', 'its', 'this', 'an', 'of', 'for', 'and', 'with', 'at', 'in', 'on', 'you', 'any', 'should', 'will', 'which', 'help', 'just']);
 
@@ -96,8 +104,10 @@ export function detectLang(text, current) {
   if (/[ऀ-ॿ]/.test(t)) return 'hi-IN';
   const words = t.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean).map((w) => w.replace(/'/g, ''));
   if (!words.length) return current;
-  if (words.some((w) => HINGLISH.has(w))) return current === 'te-IN' ? 'hi-IN' : (current === 'en-IN' ? 'hi-IN' : current);
-  if (words.some((w) => TELUGU_LATIN.has(w))) return 'te-IN';
+  // Telugu in English letters shares little words with Hinglish ("ki", "ke"): the side with more of its own words wins, a tie goes to Telugu
+  const hi = words.filter((w) => HINGLISH.has(w)).length, te = words.filter((w) => TELUGU_LATIN.has(w)).length;
+  if (te && te >= hi) return 'te-IN';
+  if (hi) return current === 'te-IN' ? 'hi-IN' : (current === 'en-IN' ? 'hi-IN' : current);
   if (words.some((w) => ENGLISH.has(w))) return 'en-IN';
   return current;                          // a bare name ("Dubai", "T3"): keep the language
 }

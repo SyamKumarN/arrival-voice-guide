@@ -30,13 +30,14 @@ export const NUMBER_WORDS = {
 
 // Hinglish words that are also ordinary words ("do", "nau" = now, "das").
 // They only count as numbers right before a multiplier or a currency word.
-export const AMBIGUOUS_WORDS = { do: 2, saat: 7, nau: 9, das: 10, char: 4, che: 6, saath: 60 };
+export const AMBIGUOUS_WORDS = { do: 2, saat: 7, nau: 9, das: 10, char: 4, che: 6, saath: 60, oka: 1, okka: 1, 'ఒక': 1 };   // Telugu "one" = also "a"
 
 export const MULTIPLIERS = {
   hundred: 100, sau: 100, so: 100, 'सौ': 100, 'వంద': 100, 'వందలు': 100, 'వందల': 100,
   thousand: 1000, hazaar: 1000, hazar: 1000, hajar: 1000, hajaar: 1000, k: 1000,
   'हज़ार': 1000, 'हजार': 1000, 'వెయ్యి': 1000, 'వేలు': 1000, 'వేల': 1000,
   lakh: 100000, lac: 100000, 'लाख': 100000, 'లక్ష': 100000, 'లక్షల': 100000,
+  crore: 10000000, crores: 10000000, karod: 10000000, karor: 10000000, 'करोड़': 10000000, 'करोड': 10000000, 'కోటి': 10000000, 'కోట్లు': 10000000, 'కోట్ల': 10000000,
 };
 
 // Telugu often joins number and multiplier: "ఐదువందలు" = "ఐదు వందలు".

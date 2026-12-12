@@ -43,7 +43,7 @@ function askTerminal(lang, a, bad = false) {
 const LIST_TOPICS = { tips: 'money', traps: 'traps', atm: 'atm', pickup: 'taxi', cards: 'cards' };
 // One-off advice topics
 const INFO_TOPICS = ['leftover', 'excessbag', 'transit', 'closed', 'howmuch', 'dcc', 'forex', 'credit', 'debit',
-  'wifi', 'battery', 'nodata', 'carddecline', 'lostitem', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'trolley', 'visa'];
+  'wifi', 'battery', 'nodata', 'carddecline', 'lostitem', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'trolley', 'visa', 'customs'];
 // These answers also open the staff card
 const INFO_STAFF = { nodata: null, unsafe: 'help' };
 // The sign to look for at each stage
@@ -164,7 +164,7 @@ export function handle(prev, sentence, data, rates, opts = {}) {
     }
   }
   // We asked for the airport or terminal instead of answering: remember the question
-  r.state.pendingQ = asking && RETURN_TO(r.parsed) ? sentence : (asking && q ? q : null);
+  r.state.pendingQ = asking && RETURN_TO(r.parsed) && r.parsed.topic !== 'termunsure' ? sentence : (asking && q ? q : null);   // "not sure of the terminal" is not a question to replay
   return r;
 }
 
@@ -177,7 +177,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   const out = (st, r, extra = {}) => {
     st.lastKind = r.kind;
     // "Hello, this is Syam": "Hi Syam!" first (instead of our own hello), then the normal reply. The name isn't kept.
-    if (p.name && r.topic !== 'emergency' && r.topic !== 'unsafe') {
+    if (p.name && !['emergency', 'unsafe', 'personal', 'lostitem'].includes(r.topic)) {
       let t = r.text;
       const back = say(lang, 'greetBack');
       if (t.startsWith(back)) t = t.slice(back.length).trim();
@@ -202,10 +202,13 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   };
 
   // 0. Emergencies first, whatever else is going on: safety reply and the help card, no questions
-  if (p.topic === 'emergency' || p.topic === 'unsafe') {
-    const text = p.topic === 'emergency' ? say(lang, 'emergency') : say(lang, 'info').unsafe;
+  if (p.topic === 'emergency' || p.topic === 'unsafe' || p.urgent === 'lostitem') {
+    const text = p.topic === 'emergency' ? say(lang, 'emergency') : say(lang, 'info')[p.topic === 'unsafe' ? 'unsafe' : 'lostitem'];
     return out(state, reply('info', text, { topic: p.topic, staff: { intent: 'help', airport: p.airport || state.airport } }));
   }
+
+  // 0b. OTP, PIN, CVV, card or passport number, bank account: never share it (and never read it back)
+  if (p.topic === 'personal') return out(state, reply('info', say(lang, 'personal'), { topic: 'personal' }));
 
   // 1. Start over
   if (p.command === 'restart') {
@@ -218,7 +221,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     if (n !== null && state.lastAmount) p.offered = true;                         // "1700 ok?" → check 1700 against the amount said earlier
     else if (prev.lastKind === 'price' && state.lastPrice) {
       const c = comparePrice(state.lastPrice, rates);
-      if (c) return out(state, reply('price', say(lang, 'verdictLine')(c), { price: c, followUp: true }));
+      if (c && c.diffPct <= 20 && c.diffPct >= -50) return out(state, reply('price', say(lang, 'verdictLine')(c), { price: c, followUp: true }));
     }
   }
 
@@ -404,6 +407,13 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     return out(state, reply('info', say(lang, 'closedNone')(nameHere()), { topic: 'closed', staff: { intent: 'exchange', airport: state.airport } }));
   }
   // Bug 5: "from Terminal 1 to Terminal 3" → a transfer: never set the location to the other terminal
+  // Unsure of the terminal: never pick one; look at the signs or ask staff, then say the number
+  if (p.topic === 'termunsure') {
+    if (p.airport && p.airport !== state.airport) state.airport = p.airport;
+    state.terminal = null;
+    Object.assign(state, state.airport ? { mode: 'ask', expecting: 'terminal' } : { mode: 'ask', expecting: 'airport' });
+    return out(state, reply('ask', say(lang, 'termUnsure') + (state.airport ? '' : ' ' + say(lang, 'askAirport')), { topic: 'termunsure' }));
+  }
   if (p.topic === 'termtransfer') {
     if (p.airport && !state.airport) state.airport = p.airport;
     const a = state.airport ? data.airports[state.airport] : null;
@@ -417,11 +427,33 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   // 4. Price check works at any point in the flow
   const local = state.airport ? data.airports[state.airport].currency : null;
   const offerAmount = p.amounts.length === 1 ? p.amounts[0] : (p.amounts.length === 0 && p.numbers.length === 1 ? { amount: p.numbers[0], currency: null } : null);
+  // Numbers no real counter would offer (a mishearing or a mix-up): ask again, never show an impossible percentage
+  const sane = (c) => c.diffPct <= 20 && c.diffPct >= -50;
+  // Several currencies to add up: the total at the mid-market rate, in the currency asked for (else the airport's, else rupees)
+  if (p.total) {
+    const to = p.total.to || local || 'INR';
+    let sum = 0;
+    for (const x of p.total.parts) { const r = x.currency === to ? 1 : midRate(rates, x.currency, to); if (!r) { sum = null; break; } sum += x.amount * r; }
+    if (sum !== null) return out(state, reply('amount', say(lang, 'totalFair')(p.total.parts, roundMoney(sum), to, lang), { topic: 'total' }));
+  }
   if (p.price) {
-    const c = comparePrice(p.price, rates);
+    // A fee said with the offer is counted in the check (taken off what they give, or added to what you hand over)
+    const offer = { given: { ...p.price.given }, received: { ...p.price.received } };
+    if (p.fee) {
+      if (p.fee.currency === offer.received.currency) offer.received.amount -= p.fee.amount;
+      else if (p.fee.currency === offer.given.currency) offer.given.amount += p.fee.amount;
+      else { const r = midRate(rates, p.fee.currency, offer.received.currency); if (r) offer.received.amount -= p.fee.amount * r; }
+    }
     state.lastAmount = { ...p.price.given };
-    state.lastPrice = { given: { ...p.price.given }, received: { ...p.price.received } };
-    if (c) return out(state, reply('price', say(lang, 'price')(c, lang), { price: c }));
+    if (p.fee && offer.received.amount <= 0) return out(state, reply('ask', say(lang, 'feeAsk')(p.fee, null, lang)));
+    const c = comparePrice(offer, rates);
+    state.lastPrice = offer;
+    if (c && !sane(c)) return out(state, reply('ask', say(lang, 'priceRepeat')));
+    if (c) return out(state, reply('price', (p.fee ? say(lang, 'feeLead') : '') + say(lang, 'price')(c, lang), { price: c }));
+  } else if (p.fee && p.amounts.length === 1) {
+    // "20 SGD fee for exchanging 100 euros": how much they give back after the fee
+    state.lastAmount = { amount: p.amounts[0].amount, currency: p.amounts[0].currency };
+    return out(state, reply('ask', say(lang, 'feeAsk')(p.fee, state.lastAmount, lang)));
   } else if (p.offered && offerAmount && state.lastAmount && !p.amountQuery) {
     // "They're giving only 1500" → 1500 in the airport's currency for the amount said earlier
     const given = state.lastAmount;
@@ -430,6 +462,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     if (cur) {
       state.lastPrice = { given: { ...given }, received: { amount: offerAmount.amount, currency: cur } };
       const c = comparePrice(state.lastPrice, rates);
+      if (c && !sane(c)) return out(state, reply('ask', say(lang, 'priceRepeat')));
       if (c) return out(state, reply('price', say(lang, 'price')(c, lang), { price: c }));
     }
     return out(state, reply('ask', say(lang, 'amountNeed')));
@@ -550,7 +583,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
       return out(state, reply('info', say(lang, 'info')[p.topic], { topic: p.topic, staff }));
     }
     // Official things (visa): apologise first, then point to the official source
-    const lead = p.topic === 'visa' ? say(lang, 'sorry') + ' ' : '';
+    const lead = p.topic === 'visa' || p.topic === 'customs' ? say(lang, 'sorry') + ' ' : '';
     return out(state, reply('info', lead + say(lang, 'info')[p.topic], { topic: p.topic }));
   }
   if (p.topic && LIST_TOPICS[p.topic]) {

@@ -82,7 +82,20 @@ const TOPICS = [
     'robbed', 'stolen', 'pickpocket', 'theft', 'bachcha kho', 'baccha kho', 'beta kho', 'beti kho', 'chori ho', 'doctor chahiye',
     'बच्चा खो', 'बेटा खो', 'बेटी खो', 'डॉक्टर', 'एम्बुलेंस', 'चोरी', 'लूट', 'बेहोश', 'सीने में दर्द',
     'పిల్లవాడు తప్పిపోయాడు', 'పిల్లలు తప్పిపోయారు', 'బాబు కనిపించట్లేదు', 'పాప కనిపించట్లేదు', 'బాబు తప్పిపోయాడు', 'పాప తప్పిపోయింది',
-    'డాక్టర్', 'అంబులెన్స్', 'దొంగతనం', 'దోచుకున్నారు', 'దొంగిలించారు', 'స్పృహ తప్పి', 'ఛాతీ నొప్పి']],
+    'డాక్టర్', 'అంబులెన్స్', 'దొంగతనం', 'దోచుకున్నారు', 'దొంగిలించారు', 'స్పృహ తప్పి', 'ఛాతీ నొప్పి',
+    // Stress test: more ways to say it (medical)
+    'chest is hurting', 'chest hurts', 'chest hurting', 'cant breathe', 'cannot breathe', 'can not breathe', 'not breathing', 'breathing problem',
+    'difficulty breathing', 'faint', 'fainting', 'dizzy', 'dizziness', 'contractions', 'labour pain', 'labor pain', 'asthma', 'collapsed', 'unconscious',
+    'fell down', 'fever', 'medical emergency', 'saans nahi', 'sans nahi', 'saans lene', 'chakkar', 'behosh', 'seene mein dard', 'chest mein dard', 'bukhar',
+    'gir gaye', 'gir gayi', 'oopiri', 'upiri', 'chest noppi', 'jwaram', 'thala tirugutondi', 'tala tirugutondi',
+    'सांस नहीं', 'साँस नहीं', 'सांस लेने', 'साँस लेने', 'चक्कर', 'छाती में दर्द', 'दमा', 'अस्थमा', 'गिर गए', 'गिर गई', 'बुखार', 'मेडिकल', 'इमरजेंसी',
+    'ఊపిరి ఆడ', 'ఊపిరి తీసుకోలేక', 'తల తిరుగుతో', 'కళ్ళు తిరుగుతు', 'ఆస్తమా', 'ఉబ్బసం', 'జ్వరం', 'పడిపోయారు', 'పడిపోయాడు', 'ఎమర్జెన్సీ']],
+  // OTP, PIN, CVV, card or passport number, bank account, password: never share them (never read back)
+  ['personal', ['otp', 'pin', 'cvv', 'card number', 'card no', 'card details', 'passport number', 'passport no', 'bank account', 'account number',
+    'account no', 'account details', 'bank details', 'password', 'bank khata', 'khata number',
+    'ओटीपी', 'पिन', 'सीवीवी', 'कार्ड नंबर', 'कार्ड नम्बर', 'पासपोर्ट नंबर', 'पासपोर्ट नम्बर', 'बैंक खाता', 'बैंक खाते', 'बैंक अकाउंट', 'अकाउंट नंबर', 'खाता नंबर', 'पासवर्ड',
+    'ఓటీపీ', 'పిన్', 'సీవీవీ', 'కార్డ్ నంబర్', 'కార్డు నంబర్', 'కార్డ్ నెంబర్', 'కార్డు నెంబర్', 'కార్డు వివరాలు', 'కార్డ్ వివరాలు', 'పాస్‌పోర్ట్ నంబర్', 'పాస్పోర్ట్ నంబర్',
+    'బ్యాంక్ అకౌంట్', 'అకౌంట్ నంబర్', 'అకౌంట్ నెంబర్', 'పాస్‌వర్డ్', 'పాస్వర్డ్']],
   // "What should I do first?": the order of things, not the next step
   ['overview', ['what should i do first', 'what do i do first', 'what to do first', 'where do i start', 'what should i do after landing',
     'what do i do after landing', 'pehle kya karun', 'pehle kya karna', 'पहले क्या करूँ', 'पहले क्या करना', 'सबसे पहले क्या',
@@ -308,7 +321,7 @@ const COUNTER_LIST = ['how many counters', 'how many exchange counters', 'which 
   'kitne exchange counter', 'कितने एक्सचेंज काउंटर', 'कौन से एक्सचेंज काउंटर', 'काउंटर कितने',
   'ఎన్ని ఎక్స్చేంజ్ కౌంటర్లు', 'ఎన్ని ఎక్స్ఛేంజ్ కౌంటర్లు', 'ఎన్ని కౌంటర్లు', 'ఏ కౌంటర్లు', 'ఏయే కౌంటర్లు', 'కౌంటర్లు ఉన్నాయి'];
 // "They're giving 1500": an offer, to compare with the amount said earlier
-const OFFER_WORDS = ['giving', 'offering', 'they give', 'they gave', 'offered', 'gave me', 'says', 'saying', 'quoted', 'quoting', 'de rahe', 'de raha', 'dete hain', 'diya',
+const OFFER_WORDS = ['isthunnaru', 'istunnaru', 'isthunnadu', 'istunnadu', 'istam', 'istamantunnaru', 'icharu', 'ichharu', 'offer', 'offers', 'giving', 'offering', 'they give', 'they gave', 'offered', 'gave me', 'says', 'saying', 'quoted', 'quoting', 'de rahe', 'de raha', 'dete hain', 'diya',
   'bol raha', 'bol rahe', 'keh raha', 'बोल रहा', 'बोल रहे', 'कह रहा', 'कह रहे', 'చెప్తున్నాడు', 'చెప్తున్నారు', 'అంటున్నాడు', 'అంటున్నారు',
   'दे रहे', 'दे रहा', 'देते हैं', 'दिया', 'ఇస్తున్నారు', 'ఇస్తారంట', 'ఇస్తామన్నారు', 'ఇచ్చారు', 'ఇస్తున్నాడు', 'ఇస్తున్నది'];
 
@@ -356,7 +369,7 @@ const CURRENCIES = {
   GBP: ['pound', 'pounds', 'gbp', '£', 'पाउंड', 'పౌండ'],
 };
 const SGD_PREFIX = ['singapore', 'sing', 'सिंगापुर', 'సింగపూర్'];
-const CURRENCY_FILLERS = ['us', 'american', 'uae', 'emirati', 'thai', 'indian', 'अमेरिकी', 'यूएई', 'అమెరికన్'];
+const CURRENCY_FILLERS = ['us', 'american', 'uae', 'emirati', 'thai', 'indian', 'british', 'भारतीय', 'భారతీయ', 'अमेरिकी', 'यूएई', 'అమెరికన్'];
 
 /** Which currency a token names, or null. */
 // Phone recognisers split or mishear some words. Fix them before reading the sentence.
@@ -367,6 +380,10 @@ const SPEECH_FIXES = [
   [/(^| )(టర్నల్|టెర్నల్|టర్మినల్|టెర్మినల|టర్మనల్|టెర్మినలు|టర్మినలు|టెర్మినాల్)(?= |$)/g, '$1టెర్మినల్'],
   [/(^| )(टर्नल|टरनल|टर्मिनस)(?= |$)/g, '$1टर्मिनल'],
   [/(^| )(turnal|ternal|terminus|termi nal)(?= |$)/g, '$1terminal'],
+  // Common mishearings (stress test): "pasta immigration", "tax see", "cat stand", "sim cart", "currensy", "custard"
+  [/(^| )pasta(?= (immigration|इमिग्रेशन|ఇమిగ్రేషన్)( |$))/g, '$1pass'],
+  [/(^| )tax see(?= |$)/g, '$1taxi'], [/(^| )cat stand(?= |$)/g, '$1taxi stand'], [/(^| )sim cart(?= |$)/g, '$1sim card'],
+  [/(^| )currensy(?= |$)/g, '$1currency'], [/(^| )custard(?= |$)/g, '$1customs'],
   [/(^| )launch(?= |$)/g, '$1lunch'], [/(^| )लॉन्च(?= |$)/g, '$1लंच'], [/(^| )లాంచ్(?= |$)/g, '$1లంచ్'],   // "launch" heard for "lunch"
 ];
 // "3rd" / "3వ" / "3వది" / "3रा" come apart in normalise ("3 rd"): join them back into one ordinal ("3rd")
@@ -384,8 +401,14 @@ const T_LETTERS = ['t', 'టీ', 'టి', 'टी'];
 const T_NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, 'వన్': 1, 'టూ': 2, 'త్రీ': 3, 'ఫోర్': 4, 'वन': 1, 'टू': 2, 'थ्री': 3, 'फोर': 4, 'फ़ोर': 4 };
 const tAfter = (tok) => (/^[1-4]$/.test(tok || '') ? Number(tok) : T_NUMBER_WORDS[tok] || null);
 
+// Filler words dropped before understanding ("umm", "uh", "like", "matlab", "ante"); the traveller's own words are still shown
+const FILLERS = new Set(['um', 'umm', 'ummm', 'uh', 'uhh', 'uhm', 'hmm', 'erm', 'like', 'matlab', 'मतलब', 'ante', 'అంటే']);
+// Words never merged when said twice: "help help" is an emergency; "100 100" stays as said
+const KEEP_REPEAT = new Set(['help', 'madad', 'मदद', 'సహాయం', 'bachao', 'बचाओ']);
 export function fixSpeech(text) {
-  let t = ' ' + text + ' ';
+  const words = text.split(' ').filter((w) => w && !FILLERS.has(w))
+    .filter((w, i, a) => i === 0 || w !== a[i - 1] || KEEP_REPEAT.has(w) || /\d/.test(w));   // "I I want want" → "I want"
+  let t = ' ' + words.join(' ') + ' ';
   for (const [re, to] of SPEECH_FIXES) t = t.replace(re, to);
   return t.trim().replace(/\s+/g, ' ');
 }
@@ -438,14 +461,16 @@ export function findPrice(tokens, localCurrency = null) {
       GIVEN_BEFORE.includes(tokens[first - 1]) ||
       GIVEN_AFTER.includes(tokens[last + 1]) ||
       (/[ఀ-౿]/.test(curTok) && TELUGU_GIVEN_ENDINGS.some((e) => curTok.endsWith(e)));
-    pairs.push({ amount: n.value, currency: code, given, at: first });
+    pairs.push({ amount: n.value, currency: code, given, at: first, end: last });
   }
 
   // "3.4 dirham per dollar" -> one dollar given
   for (let k = 0; k < tokens.length; k++) {
-    if (used.has(k) || !GIVEN_BEFORE.includes(tokens[k - 1])) continue;
+    let j = k - 1;                                   // "for each dollar", "per Singapore dollar", "per Indian rupee"
+    while (j > 0 && (['each', 'every', 'single'].includes(tokens[j]) || SGD_PREFIX.includes(tokens[j]) || CURRENCY_FILLERS.includes(tokens[j]))) j--;
+    if (used.has(k) || !GIVEN_BEFORE.includes(tokens[j])) continue;
     const code = curAt(k);
-    if (code) { used.add(k); pairs.push({ amount: 1, currency: code, given: true, at: k }); }
+    if (code) { used.add(k); pairs.push({ amount: 1, currency: code, given: true, at: k, end: k }); }
   }
 
   if (pairs.length < 2) return pairs.length ? { pairs, given: null, received: null } : null;
@@ -474,6 +499,47 @@ export function findPrice(tokens, localCurrency = null) {
  * ctx.expecting: 'airport' | 'terminal' | null — lets a bare "teen" mean Terminal 3.
  * ctx.airport:   the airport we already know (for the price check's local currency).
  */
+// ---------- Unsure of the terminal (stress test) ----------
+const TERM_DOUBT = ['dont know', 'do not know', 'don\'t know', 'not sure', 'unsure', 'confused', 'confuse', 'forgot', 'no idea', 'which one',
+  'pata nahi', 'pata nahin', 'nahi pata', 'yaad nahi', 'yaad nahin', 'bhool', 'bhul', 'malum nahi', 'teliyadu', 'teliyatledu', 'telidu', 'gurtu ledu', 'marchipoya', 'marchipoyanu',
+  'नहीं पता', 'पता नहीं', 'याद नहीं', 'भूल', 'कन्फ्यूज', 'कंफ्यूज', 'मालूम नहीं', 'తెలియదు', 'తెలీదు', 'తెలియట్లేదు', 'గుర్తు లేదు', 'గుర్తులేదు', 'మర్చిపోయ', 'కన్ఫ్యూజ్'];
+
+// ---------- Customs rules questions (stress test) ----------
+const DECLARE_WORDS = ['declare', 'declaring', 'declaration', 'customs rules', 'customs limit', 'duty free limit', 'duty free allowance', 'cash limit',
+  'how much cash can i', 'kitna cash le', 'kitna cash declare', 'डिक्लेयर', 'डिक्लेअर', 'declare करना', 'घोषित', 'కస్టమ్స్ నియమాలు', 'డిక్లేర్'];
+const CUSTOMS_WORDS = ['customs', 'custom', 'कस्टम्स', 'कस्टम', 'కస్టమ్స్', 'కస్టమ్'];
+const CUSTOMS_ITEMS = ['gold', 'jewellery', 'jewelry', 'medicine', 'medicines', 'medication', 'tablets', 'alcohol', 'liquor', 'whisky', 'wine', 'beer', 'cigarettes',
+  'tobacco', 'food', 'pickle', 'mango', 'mangoes', 'meat', 'seeds', 'sona', 'dawai', 'dawaiyan', 'davai', 'sharab', 'daaru', 'achaar', 'bangaram', 'mandulu', 'madyam',
+  'सोना', 'गोल्ड', 'दवा', 'दवाई', 'दवाइयाँ', 'दवाइयां', 'शराब', 'खाना', 'अचार', 'सिगरेट', 'बंगारम',
+  'బంగారం', 'మందులు', 'మద్యం', 'ఆహారం', 'పచ్చళ్ళు', 'పచ్చడి', 'సిగరెట్'];
+
+// ---------- Money: fees and totals (stress test) ----------
+const FEE_TOKENS = ['fee', 'fees', 'commission', 'charge', 'charges', 'charging', 'फ़ीस', 'फीस', 'कमीशन', 'चार्ज', 'ఫీజు', 'ఛార్జ్', 'చార్జ్'];
+const TOTAL_WORDS = ['total', 'in total', 'altogether', 'all together', 'together', 'combined', 'plus', 'add', 'sum', 'mila ke', 'milake', 'milakar', 'mila kar',
+  'jod', 'kul', 'kalipi', 'kalipithe', 'motham', 'मिलाकर', 'मिला के', 'मिलाके', 'जोड़', 'जोड', 'कुल', 'కలిపి', 'మొత్తం'];
+
+// ---------- Emergencies by combination (stress test) ----------
+const PERSON_WORDS = ['child', 'kid', 'kids', 'son', 'daughter', 'baby', 'mum', 'mom', 'mother', 'mummy', 'dad', 'father', 'papa', 'wife', 'husband', 'family',
+  'bachcha', 'baccha', 'bacha', 'bachha', 'bachche', 'bacche', 'bachi', 'bachchi', 'beta', 'beti', 'pillavadu', 'pillodu', 'pilla', 'pillalu', 'babu', 'paapa',
+  'amma', 'nanna', 'bidda', 'abbayi', 'ammayi', 'koduku', 'kuthuru',
+  'बच्चा', 'बच्चे', 'बच्ची', 'बेटा', 'बेटी', 'मेरी माँ', 'मेरी मां', 'मम्मी', 'पापा', 'पिताजी', 'पत्नी', 'पति', 'परिवार',
+  'పిల్లవాడు', 'పిల్లాడు', 'పిల్ల', 'బిడ్డ', 'బాబు', 'పాప', 'అమ్మ', 'నాన్న', 'కొడుకు', 'కూతురు', 'భార్య', 'భర్త', 'కుటుంబ'];
+const CHILD_WORDS = ['child', 'kid', 'baby', 'bachcha', 'baccha', 'bacha', 'bachha', 'bachi', 'bachchi', 'pilla', 'pillavadu', 'bidda',
+  'बच्चा', 'बच्चे', 'बच्ची', 'పిల్ల', 'బిడ్డ', 'పాప', 'బాబు'];
+const LOST_WORDS = ['lost', 'missing', 'cant find', 'cannot find', 'can not find', 'wandered', 'is gone', 'hes gone', 'he s gone', 'shes gone', 'she s gone',
+  'not with me', 'kho', 'khoya', 'khoyi', 'khoi', 'gum', 'mil nahi', 'nahi mil', 'nahin mil', 'chhut', 'chhoot', 'saath nahi', 'miss ayyadu', 'miss ayyindi',
+  'kanipinchatledu', 'kanipinchadam', 'kanipinchaledu', 'kanabadatledu', 'tappipoyadu', 'tappipoyindi', 'dorakatledu',
+  'खो', 'गुम', 'नहीं मिल', 'छूट', 'साथ नहीं', 'కనిపించట్లేదు', 'కనిపించడం లేదు', 'కనిపించడంలేదు', 'కనిపించలేదు', 'కనబడట్లేదు', 'తప్పిపోయ', 'దొరకట్లేదు', 'మిస్ అయ', 'దారి తప్ప'];
+const OBJECT_WORDS = ['bag', 'bags', 'luggage', 'suitcase', 'saaman', 'samaan', 'wallet', 'phone', 'card', 'passport', 'ticket', 'boarding pass',
+  'सामान', 'बैग', 'पासपोर्ट', 'फ़ोन', 'फोन', 'कार्ड', 'లగేజీ', 'బ్యాగ్', 'పాస్‌పోర్ట్', 'పాస్పోర్ట్', 'ఫోన్', 'కార్డ్', 'కార్డు'];
+const ALONE_WORDS = ['alone', 'akela', 'akeli', 'akele', 'ontariga', 'okkade', 'okkate', 'अकेला', 'अकेली', 'अकेले', 'ఒంటరిగా', 'ఒక్కడే', 'ఒక్కతే', 'ఒక్కడినే'];
+const CRYING_WORDS = ['crying', 'cries', 'ro raha', 'ro rahi', 'ro rahe', 'रो रहा', 'रो रही', 'रो रहे', 'edustunnadu', 'edustundi', 'edustunnaru', 'ఏడుస్తున్న', 'ఏడుస్తోంది'];
+const PASSPORT_WORDS = ['passport', 'पासपोर्ट', 'పాస్‌పోర్ట్', 'పాస్పోర్ట్', 'పాస్ పోర్ట్'];
+const PASSPORT_LOSS = ['poyindi', 'padipoyindi', 'hara', 'dorakadam', 'dorakaledu', 'gir', 'left my passport', 'left the passport', 'left passport',
+  'गिर', 'పోయింది', 'పడిపోయింది', 'దొరకడం లేదు', 'దొరకలేదు'];
+const URGENT_UNSAFE = ['following me', 'follow kar raha', 'follow kar rahi', 'peecha kar', 'pichha kar', 'help help', 'madad madad', 'bhayam', 'bhayamga',
+  'vembadistunnaru', 'vembadistunnadu', 'पीछा कर', 'मदद मदद', 'वेंबडि', 'వెంబడిస్తున్న', 'వెంటాడుతున్న', 'సహాయం సహాయం'];
+
 export function parse(raw, ctx = {}) {
   const base = normalise(raw);
   base.tokens = fixSpeech(base.tokens.join(' ')).split(' ').filter(Boolean);
@@ -546,13 +612,45 @@ export function parse(raw, ctx = {}) {
 
   // Price check
   const localCurrency = ctx.localCurrency || null;
-  const price = findPrice(tokens, localCurrency);
+  let price = findPrice(tokens, localCurrency);
+  // A fee said with the amounts ("aur upar se 5 dirham fee", "20 SGD service fee"): kept apart, then counted in the check
+  let fee = null;
+  const feeAt = tokens.findIndex((t) => FEE_TOKENS.some((f) => (/^[a-z]+$/.test(f) ? t === f : t.startsWith(f))));
+  if (price && feeAt >= 0) {
+    const gap = (x) => Math.min(Math.abs(x.at - feeAt), Math.abs(x.end - feeAt));
+    const fp = [...price.pairs].sort((a, b) => gap(a) - gap(b)).find((x) => gap(x) <= 3);   // the amount nearest the fee word
+    if (fp) {
+      fee = { amount: fp.amount, currency: fp.currency };
+      price = findPrice(tokens.filter((_, k) => k < fp.at || k > fp.end), localCurrency);
+    }
+  }
+  // Several currencies to add up ("100 SGD aur 50 USD mila ke total INR", "500 rupees, 200 dirhams, 100 dollars anni kalipi"): a total, not an offer
+  let total = null;
+  if (price && !fee && !hasAny(p, OFFER_WORDS)) {
+    const codes = [...new Set(price.pairs.map((x) => x.currency))];
+    const said = [];
+    tokens.forEach((t, k) => { let c = currencyOf(t); if (c === 'USD' && SGD_PREFIX.includes(tokens[k - 1])) c = 'SGD'; if (c && !said.includes(c)) said.push(c); });
+    const to = said.find((c) => !codes.includes(c)) || null;
+    if (codes.length >= 2 && (hasAny(p, TOTAL_WORDS) || price.pairs.length >= 3 || to)) {
+      total = { parts: price.pairs.map((x) => ({ amount: x.amount, currency: x.currency })), to };
+      price = null;
+    }
+  }
 
   // Advice topics (tips, cards, ATM, transit …). The first match wins.
   let topic = null;
   for (const [name, words] of TOPICS) {
     if (hasAny(p, words)) { topic = name; break; }
   }
+  // Emergencies by combination (rules alone, any language): a person + lost, a child + alone, a lost passport, followed / "help help".
+  // These win over every other reading (set again just before returning).
+  let urgent = topic === 'emergency' ? 'emergency' : null;
+  if (!urgent && hasAny(p, URGENT_UNSAFE)) urgent = 'unsafe';
+  if (!urgent && ((hasAny(p, PERSON_WORDS) && hasAny(p, LOST_WORDS) && !hasAny(p, OBJECT_WORDS)) || (hasAny(p, CHILD_WORDS) && hasAny(p, ALONE_WORDS)) ||
+      (hasAny(p, CHILD_WORDS) && hasAny(p, CRYING_WORDS) && hasAny(p, LOST_WORDS)))) urgent = 'emergency';   // "I am lost... bacha ro raha"
+  if (!urgent && hasAny(p, PASSPORT_WORDS) && !hasAny(p, ['passport number', 'passport no', 'पासपोर्ट नंबर', 'పాస్‌పోర్ట్ నంబర్']) &&
+      (topic === 'lostitem' || hasAny(p, LOST_WORDS) || hasAny(p, PASSPORT_LOSS))) urgent = 'lostitem';
+  if (urgent) topic = urgent;
   // "Where is the ATM?" is a place; "ATM tips / fees / withdraw" is advice
   if (topic === 'atm' && !hasAny(p, ATM_ADVICE)) topic = 'atmwhere';
   // "Where is my next flight?" / "What time is my flight?": no live flight times ("I have a connecting flight" stays the transit tip)
@@ -578,7 +676,7 @@ export function parse(raw, ctx = {}) {
   }
   // Traveller questions: the question wins over commands and destinations in the same sentence
   if (topic === 'battery' && hasAny(p, ['buy', 'purchase', 'kharid', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి'])) topic = null;
-  const Q_TOPICS = ['emergency', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
+  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
     'visa', 'wifi', 'nodata', 'battery', 'latenight', 'trolley'];
   const qNumbers = findNumbers(tokens, (t) => !!currencyOf(t)).filter((n) => !TERMINAL_WORDS.includes(tokens[n.start - 1]));
   if (topic === 'confused' && command === 'lost') topic = null;                // "don't know where I am" is the lost flow
@@ -590,9 +688,16 @@ export function parse(raw, ctx = {}) {
     if (command !== 'staff' && command !== 'restart') command = null;
     intent = null;
   }
-  // "Can I bring mangoes into Singapore?": a rules question we don't answer (customs / what's allowed)
-  if (!topic && !command && hasAny(p, ['can i bring', 'can i carry', 'can i take', 'is it allowed', 'am i allowed', 'allowed to bring', 'import',
-    'la sakta', 'le ja sakta', 'ला सकता', 'ला सकती', 'ले जा सकता', 'ले जा सकती', 'తేవచ్చా', 'తీసుకెళ్ళవచ్చా', 'తీసుకురావచ్చా'])) {
+  // Customs rules (gold, medicines, alcohol, food, cash limits, declaring): rules change, so the officers or the official website
+  const CAN_BRING = ['can i bring', 'can i carry', 'can i take', 'is it allowed', 'am i allowed', 'allowed to bring', 'import', 'legally', 'legal', 'limit',
+    'la sakta', 'le ja sakta', 'le ja sakti', 'ला सकता', 'ला सकती', 'ले जा सकता', 'ले जा सकती', 'తేవచ్చా', 'తీసుకెళ్ళవచ్చా', 'తీసుకురావచ్చా', 'తీసుకెళ్లవచ్చా',
+    'theesukellocha', 'tisukellocha', 'tevacha'];
+  if (!urgent && (!topic || ['cards', 'outofscope'].includes(topic)) && command !== 'restart' &&
+      (hasAny(p, DECLARE_WORDS) || (hasAny(p, CUSTOMS_ITEMS) && (hasAny(p, CAN_BRING) || hasAny(p, CUSTOMS_WORDS))))) {
+    topic = 'customs'; intent = null; command = null;
+  }
+  // "Can I bring a drone?": another rules question we don't answer (what's allowed)
+  if (!topic && !command && hasAny(p, CAN_BRING)) {
     topic = 'outofscope'; intent = null;
   }
   // Greeting on its own
@@ -630,6 +735,14 @@ export function parse(raw, ctx = {}) {
       topic = 'termtransfer'; intent = null; terminal = null;
     }
   }
+  // "Wi-Fi password" is not a personal secret: the Wi-Fi tip
+  if (topic === 'personal' && hasAny(p, ['wifi', 'wi fi', 'वाईफाई', 'वाई फाई', 'వైఫై', 'వై ఫై']) &&
+      !hasAny(p, ['otp', 'pin', 'cvv', 'card', 'bank', 'account', 'ओटीपी', 'पिन', 'कार्ड', 'बैंक', 'ఓటీపీ', 'పిన్', 'కార్డ్', 'కార్డు', 'బ్యాంక్'])) topic = 'wifi';
+  // Unsure of the terminal ("Terminal 1 ya 2, confused", "terminal number teliyadu"): never pick one for them
+  if (!urgent && topic !== 'termtransfer' && !tokens.some((t) => currencyOf(t)) && tokens.some((t) => TERMINAL_WORDS.includes(t) && t !== 't') &&   // a money question is answered first
+      (hasAny(p, TERM_DOUBT) || /\b[1-4]\s+(or|ya|leda)\s+[1-4]\b|[1-4]\s+(या|లేదా)\s+[1-4]/.test(p))) {
+    topic = 'termunsure'; terminal = null; intent = null; command = null;
+  }
   // "Hotel" means taxi only with taxi or going words; "book a hotel" is out of scope; "hotel" alone: ask
   const hasHotel = hasAny(p, HOTEL_WORDS);
   if (hasHotel && !intent && !topic) {
@@ -655,7 +768,7 @@ export function parse(raw, ctx = {}) {
   // A city named inside such a question isn't where they are: keep the current place
   // ("from Bangalore airport" / "एयरपोर्ट से" / "ఎయిర్‌పోర్ట్ నుండి" is where they are)
   if (airport && !terminal && !hasAny(p, HERE_WORDS) && !hasAny(p, FROM_HERE) &&
-      (['onward', 'destination', 'hotelbook', 'outofscope', 'visa'].includes(topic) || hasAny(p, MENTION_CUES)) && !['bestvalue', 'taxivalue', 'termtransfer'].includes(topic)) airport = null;
+      (['onward', 'destination', 'hotelbook', 'outofscope', 'visa', 'customs'].includes(topic) || hasAny(p, MENTION_CUES)) && !['bestvalue', 'taxivalue', 'termtransfer'].includes(topic)) airport = null;
   const priceFollow = hasAny(p, PRICE_FOLLOW);
 
   // Outside what the guide does (toilets, food, shops …). "My bag hasn't arrived" isn't "I'm lost".
@@ -720,8 +833,12 @@ export function parse(raw, ctx = {}) {
   const name = findName(raw);
   if (name && !topic && !intent && !command && !airport && !terminal && !offtopic && !stage && !price) topic = 'greet';
 
+  if (urgent) { topic = urgent; intent = null; command = null; offtopic = null; }
+  if (topic === 'customs') offtopic = null;           // "medicines in my bag, customs?" is a rules question, not a lost bag
+
   return {
     name,
+    urgent,
     raw: String(raw || ''),
     norm: p.norm,
     airport,
@@ -733,6 +850,8 @@ export function parse(raw, ctx = {}) {
     offtopic,
     yesno,
     price: price && price.given ? { given: price.given, received: price.received } : null,
+    fee,
+    total,
     amounts: price ? price.pairs : [],
     numbers,
     amountQuery,

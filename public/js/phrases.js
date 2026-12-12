@@ -736,6 +736,56 @@ const EXTRA12 = {
   te: { immigration: 'దిగిన తర్వాత క్రమం ఇది: ముందు ఇమ్మిగ్రేషన్ (పాస్‌పోర్ట్ సిద్ధంగా ఉంచండి), తర్వాత బెల్ట్ నుంచి లగేజీ, తర్వాత కస్టమ్స్, తర్వాత అరైవల్స్ హాల్, అక్కడ డబ్బు, సిమ్, టాక్సీ ఉంటాయి. ఇమ్మిగ్రేషన్ దగ్గర ఫోన్‌కి అనుమతి ఉండకపోవచ్చు, అక్కడ ఫోన్ పక్కన పెట్టండి. ఆ తర్వాత ఏం కావాలి: డబ్బు, సిమ్, టాక్సీ, లేక బయటకు దారి మాత్రమేనా?' },
 };
 for (const l of Object.keys(EXTRA12)) Object.assign(T[l], EXTRA12[l]);
+// OTP, PIN, CVV, card number, passport number, bank account: never share them
+const EXTRA13 = {
+  en: { personal: 'Never share your OTP, PIN, CVV or card number with anyone, not even counter staff or callers. I never need them. If someone asks, say no and go to the information desk or airport police.' },
+  hi: { personal: 'अपना ओटीपी, पिन, सीवीवी या कार्ड नंबर किसी को भी मत बताइए, काउंटर स्टाफ़ या फ़ोन करने वालों को भी नहीं। मुझे इनकी कभी ज़रूरत नहीं होती। कोई माँगे तो मना कीजिए और इन्फ़ॉर्मेशन डेस्क या एयरपोर्ट पुलिस के पास जाइए।' },
+  te: { personal: 'మీ ఓటీపీ, పిన్, సీవీవీ లేదా కార్డ్ నంబర్ ఎవరికీ చెప్పకండి, కౌంటర్ సిబ్బందికి గానీ ఫోన్ చేసేవాళ్ళకి గానీ కూడా. నాకు అవి ఎప్పుడూ అవసరం లేదు. ఎవరైనా అడిగితే కుదరదని చెప్పి ఇన్ఫర్మేషన్ డెస్క్ లేదా ఎయిర్‌పోర్ట్ పోలీస్ దగ్గరికి వెళ్ళండి.' },
+};
+for (const l of Object.keys(EXTRA13)) Object.assign(T[l], EXTRA13[l]);
+// Money (stress test): several currencies added up, a fee with the offer, numbers that can't be right
+const partsText = (parts, lang, join) => parts.map((x) => `${formatMoney(x.amount)} ${currencyName(x.currency, lang)}`).join(join);
+const EXTRA14 = {
+  en: {
+    totalFair: (parts, sum, to, lang) => `Together that's about ${formatMoney(sum)} ${currencyName(to, lang)} at the mid-market rate (${partsText(parts, lang, ' + ')}). Counters give a bit less; ask for the final amount.`,
+    feeLead: 'Counting the fee: ',
+    feeAsk: (fee, given, lang) => `They also charge a fee of ${formatMoney(fee.amount)} ${currencyName(fee.currency, lang)}. ` +
+      (given ? `How much will you get back in total for your ${formatMoney(given.amount)} ${currencyName(given.currency, lang)}, after the fee? Then I'll check it.`
+        : "Tell me how much you're changing and how much you'll get back after the fee, and I'll check it."),
+    priceRepeat: "Those numbers don't look like a real offer. Please say them again: how much you hand over, and how much they give you back.",
+  },
+  hi: {
+    totalFair: (parts, sum, to, lang) => `कुल मिलाकर मिड-मार्केट रेट पर करीब ${formatMoney(sum)} ${currencyName(to, lang)} (${partsText(parts, lang, ' + ')})। काउंटर थोड़ा कम देते हैं; फ़ाइनल अमाउंट पूछिए।`,
+    feeLead: 'फ़ीस घटाकर: ',
+    feeAsk: (fee, given, lang) => `वो ${formatMoney(fee.amount)} ${currencyName(fee.currency, lang)} की फ़ीस भी ले रहे हैं। ` +
+      (given ? `फ़ीस के बाद आपके ${formatMoney(given.amount)} ${currencyName(given.currency, lang)} के कुल कितने वापस मिलेंगे? बताइए, मैं चेक कर दूँगी।`
+        : 'आप कितने बदल रहे हैं और फ़ीस के बाद कितने वापस मिलेंगे, बताइए, मैं चेक कर दूँगी।'),
+    priceRepeat: 'ये रकम असली ऑफ़र जैसी नहीं लग रही। कृपया फिर से बताइए: आप कितना दे रहे हैं, और वो बदले में कितना दे रहे हैं।',
+  },
+  te: {
+    totalFair: (parts, sum, to, lang) => `అన్నీ కలిపి మిడ్-మార్కెట్ రేటు ప్రకారం సుమారు ${formatMoney(sum)} ${currencyName(to, lang)} (${partsText(parts, lang, ' + ')}). కౌంటర్లు కొంచెం తక్కువ ఇస్తాయి; ఫైనల్ మొత్తం అడగండి.`,
+    feeLead: 'ఫీజు తీసేసి: ',
+    feeAsk: (fee, given, lang) => `వాళ్ళు ${formatMoney(fee.amount)} ${currencyName(fee.currency, lang)} ఫీజు కూడా తీసుకుంటున్నారు. ` +
+      (given ? `ఫీజు తర్వాత మీ ${formatMoney(given.amount)} ${currencyName(given.currency, lang)}కి మొత్తం ఎంత తిరిగి ఇస్తారు? చెప్పండి, నేను చెక్ చేస్తాను.`
+        : 'మీరు ఎంత మారుస్తున్నారు, ఫీజు తర్వాత ఎంత తిరిగి వస్తుందో చెప్పండి, నేను చెక్ చేస్తాను.'),
+    priceRepeat: 'ఈ మొత్తాలు నిజమైన ఆఫర్‌లా లేవు. దయచేసి మళ్ళీ చెప్పండి: మీరు ఎంత ఇస్తున్నారు, వాళ్ళు తిరిగి ఎంత ఇస్తున్నారు.',
+  },
+};
+for (const l of Object.keys(EXTRA14)) Object.assign(T[l], EXTRA14[l]);
+// Customs rules: like the visa answer (rules change; ask the officers or the official website)
+const CUSTOMS = {
+  en: 'Customs rules change, and a wrong answer can cause real trouble, so please ask the customs officers or check the official customs website.',
+  hi: 'कस्टम्स के नियम बदलते रहते हैं, और गलत जवाब से परेशानी हो सकती है, इसलिए कस्टम्स अधिकारियों से पूछिए या आधिकारिक कस्टम्स वेबसाइट देखिए।',
+  te: 'కస్టమ్స్ నియమాలు మారుతుంటాయి, తప్పు సమాధానం వల్ల ఇబ్బంది రావచ్చు, అందుకే కస్టమ్స్ అధికారులను అడగండి లేదా అధికారిక కస్టమ్స్ వెబ్‌సైట్ చూడండి.',
+};
+for (const l of Object.keys(CUSTOMS)) T[l].info = { ...T[l].info, customs: CUSTOMS[l] };
+// Unsure of the terminal: no guess; what they can see, or staff
+const TERM_UNSURE = {
+  en: "No problem, I won't guess. Look at the signs or screens around you, or ask any airport staff which terminal this is, then tell me the number.",
+  hi: 'कोई बात नहीं, मैं अंदाज़ा नहीं लगाऊँगी। आसपास के साइन या स्क्रीन देखिए, या किसी एयरपोर्ट स्टाफ़ से पूछिए कि यह कौन सा टर्मिनल है, फिर मुझे नंबर बताइए।',
+  te: 'పర్వాలేదు, నేను ఊహించి చెప్పను. చుట్టూ ఉన్న బోర్డులు లేదా స్క్రీన్లు చూడండి, లేదా ఎయిర్‌పోర్ట్ సిబ్బందిని ఇది ఏ టెర్మినల్ అని అడగండి, తర్వాత నాకు నంబర్ చెప్పండి.',
+};
+for (const l of Object.keys(TERM_UNSURE)) T[l].termUnsure = TERM_UNSURE[l];
 export const tipList = (key, lang) => (TIP_LISTS[key] && (TIP_LISTS[key][short(lang)] || TIP_LISTS[key].en)) || [];
 
 // ---------- Ask-staff card ----------

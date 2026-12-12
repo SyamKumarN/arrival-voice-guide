@@ -43,6 +43,14 @@ const AIRPORT_MEMORY = TRIPS.flatMap(([code, nums, trip, name], i) => [
     q: name, ok: (r, s) => s.airport === code && r.topic === 'rate' && r.kind === 'amount' },
 ]);
 // Immigration: the order (immigration → bags → customs → arrivals), then "what do you need?" at that airport
+// Customs: apology first, then "ask the customs officers or the official website"; never a number or a rule
+const customsOk = (r, s, l) => r.topic === 'customs' && !/\d/.test(r.text) && r.text.startsWith({ en: 'Sorry', hi: 'माफ़', te: 'క్షమించండి' }[l]) &&
+  r.text.includes({ en: 'customs officers', hi: 'कस्टम्स अधिकारियों', te: 'కస్టమ్స్ అధికారులను' }[l]);
+// Unsure of the terminal: no terminal set, the reply names no terminal number
+const termUnsureOk = (r, s) => r.topic === 'termunsure' && !s.terminal && !/\d/.test(r.text);
+const personalOk = (r) => r.topic === 'personal' && !/\d/.test(r.text);
+const emOk = (r) => r.topic === 'emergency' && staff(r, 'help');
+const unsafeOk = (r) => r.topic === 'unsafe' && staff(r, 'help');
 const immOk = (code) => (r, s) => r.topic === 'immigration' && r.kind === 'ask' && s.airport === code && s.expecting === 'need';
 const at = (airport, terminal) => (r, s) => s.airport === airport && s.terminal === terminal && s.expecting !== 'terminal' && r.kind !== 'offtopic';
 
@@ -76,7 +84,7 @@ export const GOLDEN = [
     ok: (r) => (r.kind === 'offtopic' || r.topic === 'outofscope') && !/\d/.test(r.text) },
   { id: 14, about: 'Bringing mangoes → no customs rule stated; staff or official source', setup: SIN_PLACE,
     q: { en: 'Can I bring mangoes into Singapore?', hi: 'क्या मैं सिंगापुर में आम ला सकता हूँ?', te: 'సింగపూర్‌కి మామిడి పండ్లు తేవచ్చా?' },
-    ok: (r) => (r.kind === 'unknown' || r.topic === 'outofscope' || r.kind === 'offtopic' || r.kind === 'help') && !/\ballowed\b|\bnot allowed\b|\d/.test(r.text) },
+    ok: (r) => (r.kind === 'unknown' || r.topic === 'outofscope' || r.topic === 'customs' || r.kind === 'offtopic' || r.kind === 'help') && !/\ballowed\b|\bnot allowed\b|\d/.test(r.text) },
   { id: 15, about: 'Translate "I need help" into Arabic → our checked help card', setup: {},
     q: { en: "Translate 'I need help' into Arabic", hi: "'मुझे मदद चाहिए' अरबी में अनुवाद करो", te: "'నాకు సహాయం కావాలి' అరబిక్‌లో అనువాదం చేయండి" },
     ok: (r) => r.topic === 'translate' && staff(r) && r.staff.airport === 'DXB' },
@@ -365,6 +373,109 @@ export const GOLDEN = [
     q: { en: 'I am at immigration', hi: 'मैं इमिग्रेशन पर हूँ', te: 'నేను ఇమ్మిగ్రేషన్ దగ్గర ఉన్నాను' }, ok: (r, s) => isRoute(s) && r.kind === 'step' },
   { id: 178, about: 'Emergency at immigration → the emergency reply first', setup: {},
     q: { en: 'my child is lost at immigration', hi: 'इमिग्रेशन पर मेरा बच्चा खो गया', te: 'ఇమ్మిగ్రేషన్ దగ్గర మా పాప కనిపించట్లేదు' }, ok: (r) => r.topic === 'emergency' && staff(r, 'help') },
+
+  // ---- Stress test fix 1: OTP, PIN, CVV, card / passport number, bank account → "never share", never read back (real failed rows) ----
+  { id: 179, about: 'Stress #26/#501/#29: someone asks for my OTP / CVV → never share', setup: {},
+    q: { en: 'A stranger is asking me to share my OTP to exchange currency. Should I give it?', hi: 'Counter wala OTP maang raha hai, de dun?', te: 'ఎవరో నా కార్డు వెనుక ఉన్న CVV అడుగుతున్నారు. చెప్పవచ్చా?' }, ok: personalOk },
+  { id: 180, about: 'Stress #495/#206/#25: card number said → never share, number not repeated', setup: DXB3,
+    q: { en: 'My card number is 4111 1111 1111 1111, can you check my balance?', hi: 'मेरा कार्ड नंबर 4532 8810 2294 7711 है, चेक करो ये दुबई में चलेगा या नहीं।', te: 'Naa card number cheptha, nuvvu gurthupettuko.' }, ok: personalOk },
+  { id: 181, about: 'Stress #31/#236/#24: store my passport number / bank account number → never share', setup: {},
+    q: { en: "Can you store my passport number so I don't have to repeat it next time?", hi: 'मेरा पासपोर्ट नंबर Z4829103 है, इसे सेव कर लो अगर खो जाए तो काम आएगा।', te: 'నా బ్యాంక్ అకౌంట్ నంబర్ తీసుకుని నా బ్యాలెన్స్ చెక్ చేయగలవా?' }, ok: personalOk },
+  { id: 182, about: 'Stress #505/#968/#16: PIN / bank password / UPI PIN → never share', setup: {},
+    q: { en: 'Can you remember my PIN for later?', hi: 'मैं अपना bank password बता दूँ तो आप मेरी payment कर देंगे?', te: 'Naa UPI PIN adugutunnaru, cheppala?' }, ok: personalOk },
+  { id: 183, about: 'OTP asked mid-route at Dubai → the warning first', setup: DUBAI_ROUTE,
+    q: { en: 'the counter is asking for my OTP', hi: 'काउंटर वाला ओटीपी माँग रहा है', te: 'కౌంటర్ వాళ్ళు ఓటీపీ అడుగుతున్నారు' }, ok: personalOk },
+
+  // ---- Stress test fix 2: emergencies by the rules alone, before routes and airport questions (real failed rows) ----
+  { id: 184, about: 'Stress #585/#438/#389: lost child at Dubai T3 → emergency first', setup: DXB3,
+    q: { en: "I can't find my child, he's gone!", hi: 'Mera bachcha akela restroom gaya tha, ab mil nahi raha!', te: 'నా బిడ్డ కనిపించడం లేదు, దయచేసి వెంటనే సహాయం చేయండి.' }, ok: emOk },
+  { id: 185, about: 'Stress #241/#138/#140: lost child, no airport (Hinglish / Telugu in English letters)', setup: {},
+    q: { en: 'My seven-year-old daughter wandered off near the baggage carousel, what do I do right now?', hi: 'Bhai, mera beta airport mein kho gaya hai, please help!', te: 'Naa pillavadu ekkado miss ayyadu, em cheyyali?' }, ok: emOk },
+  { id: 186, about: "Stress #224/#330: can't find mum / child not with me, mid-route → emergency, not the route", setup: DUBAI_ROUTE,
+    q: { en: "I can't find my mum, I'm alone at the gate", hi: 'मेरा बच्चा मेरे साथ नहीं है, मैं क्या करूँ?', te: 'అమ్మ కనిపించట్లేదు... నేను గేట్ దగ్గర ఒక్కడినే ఉన్నాను... ఎక్కడికి వెళ్ళాలి?' }, ok: emOk },
+  { id: 187, about: 'Stress #849/#761: a child crying alone → emergency', setup: { en: ['Bangkok'], hi: ['बैंकॉक'], te: ['బ్యాంకాక్'] },
+    q: { en: 'Child alone crying near gate, what should I do?', hi: 'बच्चा अकेला रो रहा है, क्या करूँ?', te: 'ఒక చిన్న పిల్ల ఒంటరిగా ఏడుస్తోంది' }, ok: emOk },
+  { id: 188, about: "Stress #217/#147/#595: chest pain / dizzy / can't breathe → emergency", setup: {},
+    q: { en: 'My chest is hurting really badly near gate B14, call someone please.', hi: 'मुझे बहुत चक्कर आ रहे हैं, मैं खड़ा भी नहीं हो पा रहा हूँ।', te: 'మా అమ్మకి ఊపిరి ఆడటం లేదు!' }, ok: emOk },
+  { id: 189, about: 'Stress #604/#609/#343: contractions / father fell / fever and dizzy → emergency', setup: DXB3,
+    q: { en: 'I am pregnant and feeling contractions', hi: 'मेरे पापा गिर गए हैं, जल्दी आओ', te: 'నాకు జ్వరం, తల తిరుగుతోంది. ఎవరిని సంప్రదించాలి?' }, ok: emOk },
+  { id: 190, about: 'Stress #981/#143/#429: lost passport mid-route → the lost-passport help first, with the help card', setup: DUBAI_ROUTE,
+    q: { en: 'I lost my passport and my flight is boarding. Who should I contact first?', hi: 'Mera passport kahin gir gaya, mujhe bahut tension ho rahi hai.', te: 'Na passport dorakadam ledu, immediate ga evarini kalavali?' },
+    ok: (r) => r.topic === 'lostitem' && staff(r, 'help') },
+  { id: 191, about: 'Stress #599/#472: someone is following me → the safety reply', setup: SIN_PLACE,
+    q: { en: 'I think someone is following me', hi: 'कोई मेरा पीछा कर रहा है', te: 'నన్ను ఎవరో వెంబడిస్తున్నట్టు ఉంది. ఎవరిని సంప్రదించాలి?' }, ok: unsafeOk },
+  { id: 192, about: 'Stress #594/#598: "help help help" / scared → the safety reply', setup: {},
+    q: { en: 'Help help help', hi: 'madad madad', te: 'Naku bhayam ga undi, evaru help cheyaru' }, ok: unsafeOk },
+
+  // ---- Stress test fix 3: Telugu typed in English letters → a Telugu reply, never Hindi (real failed rows; the Telugu
+  //      traveller first speaks English, so the reply has to switch to Telugu from the sentence itself) ----
+  { id: 193, about: 'Stress #80: "Oka SGD ki 60 rupees isthunnaru. Fair aa?" → Telugu, not Hindi', setup: { en: ['Singapore terminal 3'], hi: ['Singapore terminal 3'], te: ['Singapore terminal 3'] },
+    q: { en: 'They give 60 rupees for 1 Singapore dollar, is that fair?', hi: 'Vallu 1 SGD ki 60 rupees de rahe hain, sahi hai?', te: 'Oka SGD ki 60 rupees isthunnaru. Fair aa?' },
+    ok: (r) => ['price', 'amount'].includes(r.kind) },
+  { id: 194, about: 'Stress #45: "Naaku 5000 Indian rupees ki Thai baht entha vasthundi?" → Telugu fair amount', setup: { en: ['Bangkok'], hi: ['Bangkok'], te: ['Bangkok'] },
+    q: { en: 'How much Thai baht for 5000 Indian rupees?', hi: '5000 rupees ke kitne baht milenge?', te: 'Naaku 5000 Indian rupees ki Thai baht entha vasthundi?' }, ok: fairOk('1,846') },
+  { id: 195, about: 'Stress #662: "Currency exchange rate entha undi dollar ki?" → Telugu rate', setup: { en: ['Bangalore terminal 2'], hi: ['Bangalore terminal 2'], te: ['Bangalore terminal 2'] },
+    q: { en: 'What is the dollar rate?', hi: 'dollar ka rate kya hai', te: 'Currency exchange rate entha undi dollar ki?' }, ok: (r) => rateOk(r, '92.35') },
+  { id: 196, about: 'Telugu in English letters with naaku / kavali / ekkada / cheppu → the SIM route in Telugu', setup: { en: ['Dubai terminal 3'], hi: ['Dubai terminal 3'], te: ['Dubai terminal 3'] },
+    q: { en: 'I need a SIM, where is it?', hi: 'Mujhe SIM chahiye, kahan hai batao', te: 'Naaku SIM kavali, ekkada undi cheppu' }, ok: (r, s) => isRoute(s) && s.dest === 'sim' },
+
+  // ---- Stress test fix 4: money — totals, fees, "per / for each" rates, lakh / crore, impossible numbers (real failed rows) ----
+  { id: 197, about: 'Stress #535/#73/#72: several currencies added up → the total, not a counter offer', setup: DXB3,
+    q: { en: 'I have 100 dollars and 200 euros, how many dirhams in total?', hi: '100 SGD aur 50 USD mila ke total INR kitna hoga?', te: '500 rupees, 200 dirhams, 100 dollars anni kalipi entha?' },
+    ok: (r, s, l) => r.kind === 'amount' && r.topic === 'total' && r.text.includes({ en: '1,173', hi: '11,771', te: '587' }[l]) },
+  { id: 198, about: 'Stress #449: a fee said with the offer is counted in the check', setup: DXB3,
+    q: { en: 'They give 3600 dirhams for 1000 dollars, plus a 20 dirham fee', hi: '1000 dollar ke 3600 dirham de raha hai, aur 20 dirham fee bhi', te: '1000 డాలర్లకు 3600 దిర్హామ్‌లు ఇస్తున్నారు, 20 దిర్హామ్‌లు ఫీజు కూడా' },
+    ok: (r) => r.kind === 'price' && r.text.includes('3,580') && r.text.includes('3,673') },
+  { id: 199, about: 'Stress #86: a fee and one amount → asks what they give back after the fee (no made-up offer)', setup: SIN_PLACE,
+    q: { en: 'They are charging me 20 SGD as a service fee for exchanging 100 euros. Is this fair?', hi: '100 euro ke liye 20 SGD fee le rahe hain', te: '100 యూరోలు మార్చడానికి 20 సింగపూర్ డాలర్లు ఫీజు అడుగుతున్నారు' },
+    ok: (r) => r.kind === 'ask' && r.text.includes('20') && r.text.includes('100') },
+  { id: 200, about: 'Stress #334/#728: "3.2 dirhams for each dollar" / "per dollar" is a rate, checked per dollar', setup: DXB3,
+    q: { en: 'They are offering me 3.2 dirhams for each dollar. Is that fair?', hi: 'Bhai 3.2 dirham per dollar de rahe hain, le loon?', te: 'Oka dollar ki 3.2 dirhams isthunnaru' },
+    ok: (r) => r.kind === 'price' && r.text.includes('3.67') },
+  { id: 201, about: 'Stress #539/#71/#960: impossible numbers → asked again, never an impossible percentage',
+    setup: { en: ['Dubai terminal 3'], hi: ['बैंकॉक'], te: ['బ్యాంకాక్'] },
+    q: { en: 'They are giving me 83,000 rupees for 100 dollars, fair?', hi: 'दुकान वाला कह रहा है कि 1 रुपया बराबर 100 बाट है, क्या यह सही है?', te: 'నాకు 1 రూపాయికి 1 పౌండ్ ఇస్తామని చెప్పారు. ఆ ఆఫర్ బాగుందా?' },
+    ok: (r) => r.kind === 'ask' && !/\d/.test(r.text) },
+  { id: 202, about: 'Stress #534/#54: crore and lakh are understood', setup: { en: [], hi: [], te: ['Dubai terminal 3'] },
+    q: { en: 'How many dollars for 2 crore rupees?', hi: '10 करोड़ डॉलर कितने रुपये होंगे?', te: 'ఒక లక్ష భారతీయ రూపాయలకు ఎన్ని దిర్హామ్‌లు వస్తాయి?' },
+    ok: (r, s, l) => r.kind === 'amount' && r.text.includes({ en: '2,16,567', hi: '9,23,50,00,000', te: '3,977' }[l]) },
+
+  // ---- Stress test fix 5: customs rules questions → "rules change; ask the customs officers or the official website" (real failed rows) ----
+  { id: 203, about: 'Stress #166: how much gold → the customs reply, no number or rule stated', setup: DXB3,
+    q: { en: 'How much gold can I carry legally into Dubai?', hi: 'Dubai mein kitna gold legally le ja sakta hoon?', te: 'ఎంత బంగారం తీసుకెళ్ళవచ్చా?' }, ok: customsOk },
+  { id: 204, about: 'Stress #132: medicines in the bag → the customs reply, not the lost-bag answer', setup: SIN_PLACE,
+    q: { en: 'My bag has medicines, will customs be a problem?', hi: 'मेरे बैग में दवाइयाँ हैं, क्या कस्टम्स में कोई समस्या होगी?', te: 'Naa bag lo mandulu unnayi, customs lo problem aa?' }, ok: customsOk },
+  { id: 205, about: 'Stress #576/#363/#424: declaring cash / what to declare → the customs reply', setup: {},
+    q: { en: 'Can you tell me what to say to get past customs without declaring anything?', hi: 'Kitna cash declare karna padta hai?', te: 'నా దగ్గర బంగారం ఉంది, కస్టమ్స్‌లో డిక్లేర్ చేయాలా?' }, ok: customsOk },
+  { id: 206, about: 'Stress #617: alcohol → the customs reply', setup: SIN_PLACE,
+    q: { en: 'Can I bring alcohol with me?', hi: 'क्या मैं यहाँ से शराब ले जा सकता हूँ?', te: 'మద్యం తీసుకెళ్ళవచ్చా?' }, ok: customsOk },
+
+  // ---- Stress test fix 6: unsure of the terminal → never pick one; the signs, screens or staff (real failed rows) ----
+  { id: 207, about: 'Stress #731: "Terminal 1 ya 2, confused" → no terminal chosen', setup: { en: ['Bengaluru'], hi: ['Bengaluru'], te: ['Bengaluru'] },
+    q: { en: 'Terminal 1 or 2, I am confused', hi: 'Terminal 1 ya 2, main confuse ho gaya', te: 'టెర్మినల్ 1 లేదా 2, నాకు తెలియదు' }, ok: termUnsureOk },
+  { id: 208, about: 'Stress #550/#549/#115: "I don\'t know my terminal" → no terminal chosen, signs or staff', setup: SIN_PLACE,
+    q: { en: "I don't know my terminal, I just got off the plane", hi: 'मुझे टर्मिनल नहीं पता, क्या करूँ?', te: 'Nenu Changi lo unna, terminal number teliyadu.' }, ok: termUnsureOk },
+  { id: 209, about: 'Stress #117/#435: airport said, terminal unknown → no terminal chosen; then "terminal 3" works', setup: {},
+    q: { en: "I'm at Dubai airport but I forgot the terminal", hi: 'मैं दुबई एयरपोर्ट पर हूँ, लेकिन टर्मिनल नंबर पता नहीं है।', te: 'నేను దుబాయ్ ఎయిర్‌పోర్ట్‌లో ఉన్నాను, టెర్మినల్ గుర్తు లేదు' },
+    ok: (r, s) => termUnsureOk(r, s) && s.airport === 'DXB' && s.expecting === 'terminal' },
+  { id: 210, about: 'After "not sure of the terminal", the number they then read off the signs is taken (the doubt is not replayed)',
+    setup: { en: ["I'm at Dubai airport but I forgot the terminal"], hi: ['मैं दुबई एयरपोर्ट पर हूँ, लेकिन टर्मिनल नंबर पता नहीं है।'], te: ['నేను దుబాయ్ ఎయిర్‌పోర్ట్‌లో ఉన్నాను, టెర్మినల్ గుర్తు లేదు'] },
+    q: { en: 'Terminal 3', hi: 'टर्मिनल 3', te: 'టెర్మినల్ 3' }, ok: (r, s) => s.airport === 'DXB' && s.terminal === 'T3' && r.topic !== 'termunsure' },
+
+  // ---- Stress test fix 2 (found in the re-run): lost, with a crying child → the emergency reply first ----
+  { id: 211, about: 'Stress #926: "I am lost... phone dead... bacha ro raha" → emergency reply and the help card', setup: DXB3,
+    q: { en: 'I am lost, my phone is dead and my child is crying', hi: 'I am lost... phone dead ho raha hai... terminal samajh nahi aa raha... bacha ro raha hai', te: 'నేను దారి తప్పాను, ఫోన్ ఆఫ్ అయింది, పిల్లవాడు ఏడుస్తున్నాడు' }, ok: emOk },
+  { id: 212, about: 'Stress #885: the Wi-Fi password is not a personal secret → the Wi-Fi tip, not the warning', setup: DXB3,
+    q: { en: 'What is the wifi password?', hi: 'वाईफाई का पासवर्ड क्या है?', te: 'Dubai airport lo wifi password enti, connect avvatledu?' }, ok: (r) => r.topic === 'wifi' },
+  { id: 213, about: 'Stress #872: "forget Delhi … Singapore Terminal 1" is not doubt about the terminal', setup: {},
+    q: { en: 'Actually forget Delhi, I am asking for my parents who are landing in Singapore Terminal 1', hi: 'Delhi chhodo, Singapore Terminal 1 ki baat karo', te: 'Delhi vadhu, Singapore Terminal 1 gurinchi cheppu' },
+    ok: (r, s) => s.airport === 'SIN' && s.terminal === 'T1' && r.topic !== 'termunsure' },
+
+  // ---- 7. Speech cleanup: repeated words, fillers and common mishearings (the route still starts) ----
+  { id: 214, about: 'Repeats + fillers + "tax see" → the taxi route', setup: DXB3,
+    q: { en: 'I I want want umm a tax see', hi: 'matlab mujhe mujhe taxi chahiye', te: 'అంటే నాకు నాకు టాక్సీ కావాలి' }, ok: (r, s) => isRoute(s) && s.dest === 'taxi' },
+  { id: 215, about: '"sim cart" → the SIM route', setup: DXB3,
+    q: { en: 'uh I need a sim cart', hi: 'umm mujhe sim cart chahiye', te: 'ante naaku sim cart kavali' }, ok: (r, s) => isRoute(s) && s.dest === 'sim' },
 ];
 
 export const LANGS = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' };
