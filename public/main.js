@@ -1,7 +1,7 @@
 // main.js — the screen, the microphone ("Hear") and the voice ("Speak back").
 // The thinking lives in js/dialog.js; this file only wires it to the page.
 
-import { handle, initialState, currentRoute, stepText, snapshot, restore } from './js/dialog.js';
+import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
 import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
@@ -112,7 +112,10 @@ async function speak(text, lang, { keepNotice = false } = {}) {
   }
 
   // Chrome loads its voice list a moment after the page opens.
-  if (synth && !voices.length) { await new Promise((r) => setTimeout(r, 800)); loadVoices(); }
+  if (synth && !voices.length) {   // wait for the voice list, at most 0.8 s (usually much less)
+    await new Promise((r) => { const t = setTimeout(r, 800); synth.addEventListener('voiceschanged', () => { clearTimeout(t); r(); }, { once: true }); });
+    loadVoices();
+  }
   if (token !== speakToken) return;
   const voice = voiceFor(lang);
   if (!synth || !voice) {
@@ -161,13 +164,15 @@ function startListening() {
   stopSpeaking();                 // a tap on the mic interrupts the guide
   muteMic();
   showNotice('');
+  if (app.config.aiUnderstanding) fetch('/api/health').catch(() => {});   // wake the server while they talk
   // One tap = one session: waits up to 8 s for the first word, stops 2 s after the
-  // last one, restarts the engine when Android cuts it short. Second tap = done.
+  // last one (1 s when it's already a complete request), restarts the engine when Android cuts it short. Second tap = done.
   const l = createListener({
     Recognition,
     lang: app.state.lang,
     onState: (st) => { if (st === 'listening') setStatus('listening'); else if (app.status === 'listening') setStatus('idle'); },
     onInterim: (text) => { if (app.status === 'listening') showHeard(text, true); },
+    isComplete: (text) => rulesUnderstood(handle(app.state, text, app.data, app.rates, {}), text),   // a complete request: 1 s of quiet is enough
     onDone: (alts, info) => {
       if (rec === l) rec = null;
       if (info && info.error === 'denied') showNotice(ui(app.state.lang).noVoiceIn);
@@ -207,6 +212,15 @@ function bestAlternative(alts) {
 /** Hands-free: after the guide finishes talking, listen for "next / repeat / can't find". */
 function afterSpeaking() {
   if (!$('staffCard').hidden) return;      // the card is open: someone is reading it, don't listen
+  if (app.listenAfter) {                   // "What's happening?" after the emergency card: the mic is ready
+    app.listenAfter = false;
+    if (navigator.onLine !== false && Recognition && app.micUsed) {
+      clearTimeout(relistenTimer);
+      relistenTimer = setTimeout(() => { if (app.status === 'idle' && !rec) startListening(); }, 400);
+    }
+    else $('micBtn').focus();
+    return;
+  }
   if (navigator.onLine === false) return;  // offline: no hands-free mic (it would only hit the offline warning)
   const waiting = ['route', 'ask', 'lost', 'confirm', 'tips'].includes(app.state.mode);
   if (!($('handsFree').checked && waiting && Recognition && app.micUsed)) return;
@@ -224,23 +238,35 @@ function rememberTrip() {
 }
 
 // ---------- One turn: text in → reply out ----------
+/**
+ * The rules understood the sentence: a real answer, not the generic menu or "say it another way".
+ * A long sentence (over 5 words) that the rules can only answer with a question back still goes
+ * to the AI ("I only want to change half a dollar", "terminal 3 to terminal 1").
+ */
+function rulesUnderstood(out, text = '') {
+  if (!out || !out.reply || out.unknown || ['unknown', 'fallback'].includes(out.reply.kind) || out.reply.topic === 'sameagain') return false;
+  return !(out.reply.kind === 'ask' && String(text).trim().split(/\s+/).length > 5);
+}
+
 async function submit(text, opts = {}) {
   text = String(text || '').trim();
   if (!text) return;
+  app.listenAfter = false;
   app.heard = text;
   showHeard(text, false);
   const before = app.state;
   const keepLang = !!opts.keepLang;                           // a button press keeps the language; speech or typing sets it
   let out = handle(before, text, app.data, app.rates, { keepLang });   // the rules: always ready, also offline
 
-  // With an AI key: every sentence goes to the AI first, with the conversation so far.
-  // It only fills in our fixed form; the answer comes from our own data via the same dialog.
-  // No key, offline, or no answer within 4 seconds: the rules' reply stands.
-  if (app.config.aiUnderstanding && navigator.onLine !== false) {
+  // The rules understood it: answer straight away (no AI call, no wait).
+  // Otherwise, with an AI key, the AI fills in our fixed form with the conversation so far;
+  // the answer still comes from our own data via the same dialog.
+  // No key, offline, or no answer within 2.5 seconds: the rules' reply stands.
+  if (app.config.aiUnderstanding && navigator.onLine !== false && !rulesUnderstood(out, text)) {
     setStatus('thinking');
     try {
       const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 4000);
+      const timer = setTimeout(() => ctl.abort(), 2500);
       const r = await fetch('/api/understand', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
         body: JSON.stringify({ text, lang: out.state.lang, context: buildContext(before, app.data, app.lastReply, buildRoute) }),
@@ -309,6 +335,7 @@ function renderStaffCard() {
   $('staffEn').lang = 'en';
   $('staffSpeak').textContent = L.readAloud;
   $('staffClose').textContent = L.close;
+  $('staffSaved').textContent = L.staffSaved;
   $('staffTip').textContent = L.langTipTitle + ' ' + (LANG_TIP[short(app.state.lang)] || LANG_TIP.en);
   const tabs = $('staffTabs');
   tabs.innerHTML = '';
@@ -333,11 +360,22 @@ function speakStaff() {
 }
 
 function closeStaffCard() {
+  const fromEmergency = !$('staffCard').hidden && app.lastReply && app.lastReply.topic === 'emergency';
   $('staffCard').hidden = true;
   staffShown = null;
   stopSpeaking();
   setStatus('idle');
   $('staffBtn').focus();
+  if (fromEmergency) {
+    // Back to the guide: "What's happening?" with four buttons, and the mic ready
+    const r = afterEmergencyCard(app.state);
+    app.state = r.state; app.lastReply = r.reply;
+    app.history = (app.history || []).concat({ you: '', guide: r.reply.text }).slice(-20);
+    rememberTrip();
+    render();
+    app.listenAfter = true;
+    speak(r.reply.text, app.state.lang);
+  }
 }
 
 // ---------- Screen ----------
@@ -534,6 +572,13 @@ function renderChoices() {
     add(L.dest.exchange, 'change money');
     add(L.dest.sim, 'sim card');
     add(L.dest.taxi, 'taxi');
+  } else if (state.expecting === 'emergchoice') {
+    // After the emergency card: what's happening? (each label is understood in its own language)
+    const E = L.emergChoice;
+    add(E.passport, E.passport, 'danger');
+    add(E.medical, E.medical, 'danger');
+    add(E.child, E.child, 'danger');
+    add(E.unsafe, E.unsafe, 'danger');
   } else if (state.expecting === 'confirm') {
     add(L.yes, 'yes', true);
     add(L.no, 'no');

@@ -1,7 +1,7 @@
 // listen.js tests — a fake recogniser that behaves like Chrome on Android:
 // it stops after short silences, throws "no-speech" / "aborted", and repeats earlier words.
 
-import { createListener, mergeSpeech, FIRST_WORD_MS, SILENCE_MS } from '../public/js/listen.js';
+import { createListener, mergeSpeech, FIRST_WORD_MS, SILENCE_MS, QUICK_SILENCE_MS } from '../public/js/listen.js';
 
 /** A tiny clock: setTimeout / clearTimeout that we advance by hand. */
 function fakeClock() {
@@ -56,7 +56,7 @@ function fakeRecognition(clock, runs) {
   return FakeRec;
 }
 
-function run(runs, actions = [], until = 30000) {
+function run(runs, actions = [], until = 30000, isComplete) {
   const clock = fakeClock();
   const Rec = fakeRecognition(clock, runs);
   const log = { states: [], done: undefined, doneAt: null, info: null };
@@ -64,6 +64,7 @@ function run(runs, actions = [], until = 30000) {
     Recognition: Rec, lang: 'te-IN', timers: clock,
     onState: (s) => log.states.push([clock.now, s]),
     onDone: (alts, info) => { log.done = alts; log.doneAt = clock.now; log.info = info; },
+    ...(isComplete ? { isComplete } : {}),
   });
   l.start();
   for (const a of actions) clock.setTimeout(() => l[a.do](), a.at);
@@ -102,6 +103,16 @@ export const LISTEN_CASES = [
     check: (l) => l.done && l.done[0] === 'dubai terminal 3' && l.doneAt >= 1000 + SILENCE_MS,
   },
   {
+    name: 'A complete request ("i need a taxi") stops after 1 s of quiet, not 2 s',
+    runs: [[{ at: 1000, say: 'i need a taxi', final: true }]], isComplete: (t) => /taxi/.test(t),
+    check: (l) => l.done && l.done[0] === 'i need a taxi' && l.doneAt >= 1000 + QUICK_SILENCE_MS && l.doneAt < 1000 + SILENCE_MS,
+  },
+  {
+    name: 'Half a sentence ("i need a") still waits the full 2 s',
+    runs: [[{ at: 1000, say: 'i need a', final: true }]], isComplete: (t) => /taxi/.test(t),
+    check: (l) => l.done && l.done[0] === 'i need a' && l.doneAt >= 1000 + SILENCE_MS,
+  },
+  {
     name: 'A second tap finishes straight away and keeps the words',
     runs: [[{ at: 800, say: 'bangkok' }]],
     actions: [{ at: 1200, do: 'finish' }],
@@ -134,7 +145,7 @@ export function runListen() {
   const out = [];
   for (const c of LISTEN_CASES) {
     let ok = false, detail = '';
-    try { const l = run(c.runs, c.actions); ok = !!c.check(l); detail = JSON.stringify({ done: l.done, at: l.doneAt, engines: l.engines, info: l.info }); }
+    try { const l = run(c.runs, c.actions, undefined, c.isComplete); ok = !!c.check(l); detail = JSON.stringify({ done: l.done, at: l.doneAt, engines: l.engines, info: l.info }); }
     catch (e) { detail = e.message; }
     out.push({ group: 'mic', name: c.name, ok, detail });
   }

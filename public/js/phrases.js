@@ -830,6 +830,13 @@ const BAG_TROUBLE_TEXT = {
   te: 'బ్యాగేజ్ హాల్‌లో మీ ఎయిర్‌లైన్ బ్యాగేజ్ డెస్క్‌కి వెళ్ళి, హాల్ నుండి బయటకు వెళ్ళే ముందే అక్కడ రిపోర్ట్ చేయండి. బోర్డింగ్ పాస్, బ్యాగేజ్ ట్యాగ్ మీ దగ్గర ఉంచుకోండి.',
 };
 for (const l of Object.keys(BAG_TROUBLE_TEXT)) T[l].bagTrouble = BAG_TROUBLE_TEXT[l];
+// After the emergency card is closed
+const WHAT_HAPPENING = {
+  en: "What's happening? Tell me in a few words, or tap one:",
+  hi: 'क्या हो रहा है? कुछ शब्दों में बताइए, या एक बटन दबाइए:',
+  te: 'ఏం జరుగుతోంది? కొన్ని మాటల్లో చెప్పండి, లేదా ఒకటి నొక్కండి:',
+};
+for (const l of Object.keys(WHAT_HAPPENING)) T[l].whatHappening = WHAT_HAPPENING[l];
 export const tipList = (key, lang) => (TIP_LISTS[key] && (TIP_LISTS[key][short(lang)] || TIP_LISTS[key].en)) || [];
 
 // ---------- Ask-staff card ----------
@@ -978,19 +985,19 @@ export const UI = {
 const UI_EXTRA = {
   en: {
     askStaff: 'Ask staff', staffTitle: 'Please show this to airport staff', close: 'Close', readAloud: 'Read aloud',
-    emergencyBtn: 'Emergency', dest: { exchange: 'Money exchange', sim: 'SIM card', taxi: 'Taxi', exit: 'Just the way out' }, historyTitle: 'Earlier in this conversation',
+    emergencyBtn: 'Emergency', emergChoice: { passport: 'Lost passport', medical: 'Medical', child: 'Lost child', unsafe: 'Feel unsafe' }, staffSaved: 'Saved. Find it again under Ask staff.', dest: { exchange: 'Money exchange', sim: 'SIM card', taxi: 'Taxi', exit: 'Just the way out' }, historyTitle: 'Earlier in this conversation',
     lastChecked: 'Last checked', counter: 'Exchange counter', notMeasured: "Rates here haven't been compared yet. Check the board and ask for the final amount.", pending: 'Details still being checked: ask at the info desk',
     tries: ['Dubai terminal 3, I need currency', 'I want a SIM', 'taxi stand', "I'm lost", 'ask staff', 'They give 1700 dirhams for 500 dollars'],
   },
   hi: {
     askStaff: 'स्टाफ से पूछें', staffTitle: 'यह एयरपोर्ट स्टाफ को दिखाइए', close: 'बंद करें', readAloud: 'सुनाइए',
-    emergencyBtn: 'इमरजेंसी', dest: { exchange: 'पैसे बदलना', sim: 'सिम कार्ड', taxi: 'टैक्सी', exit: 'बस बाहर का रास्ता' }, historyTitle: 'इस बातचीत में पहले',
+    emergencyBtn: 'इमरजेंसी', emergChoice: { passport: 'पासपोर्ट खो गया', medical: 'मेडिकल इमरजेंसी', child: 'बच्चा खो गया', unsafe: 'असुरक्षित लग रहा है' }, staffSaved: 'सेव हो गया। इसे फिर से "स्टाफ से पूछें" में देखिए।', dest: { exchange: 'पैसे बदलना', sim: 'सिम कार्ड', taxi: 'टैक्सी', exit: 'बस बाहर का रास्ता' }, historyTitle: 'इस बातचीत में पहले',
     lastChecked: 'आख़िरी जाँच', counter: 'एक्सचेंज काउंटर', notMeasured: 'यहाँ के रेट की तुलना अभी नहीं हुई है। बोर्ड देखिए और फ़ाइनल अमाउंट पूछिए।', pending: 'जानकारी अभी जाँची जा रही है: इन्फ़ॉर्मेशन डेस्क पर पूछिए',
     tries: ['dubai terminal teen, paise badalne hain', 'मुझे सिम चाहिए', 'होटल जाने के लिए टैक्सी', 'पता नहीं कहाँ हूँ', 'स्टाफ से पूछना है', '500 dollar ke satrah sau dirham de rahe hain'],
   },
   te: {
     askStaff: 'స్టాఫ్‌ని అడగండి', staffTitle: 'దయచేసి ఇది ఎయిర్‌పోర్ట్ సిబ్బందికి చూపించండి', close: 'మూసివేయి', readAloud: 'వినిపించు',
-    emergencyBtn: 'ఎమర్జెన్సీ', dest: { exchange: 'డబ్బు మార్పిడి', sim: 'సిమ్ కార్డ్', taxi: 'టాక్సీ' , exit: 'బయటకు దారి మాత్రమే' }, historyTitle: 'ఈ సంభాషణలో ఇంతకుముందు',
+    emergencyBtn: 'ఎమర్జెన్సీ', emergChoice: { passport: 'పాస్‌పోర్ట్ పోయింది', medical: 'మెడికల్ ఎమర్జెన్సీ', child: 'పిల్లలు తప్పిపోయారు', unsafe: 'భయంగా ఉంది' }, staffSaved: 'సేవ్ అయింది. మళ్ళీ "స్టాఫ్‌ని అడగండి"లో చూడండి.', dest: { exchange: 'డబ్బు మార్పిడి', sim: 'సిమ్ కార్డ్', taxi: 'టాక్సీ' , exit: 'బయటకు దారి మాత్రమే' }, historyTitle: 'ఈ సంభాషణలో ఇంతకుముందు',
     lastChecked: 'చివరిగా చెక్ చేసింది', counter: 'ఎక్స్ఛేంజ్ కౌంటర్', notMeasured: 'ఇక్కడి రేట్లు ఇంకా పోల్చి చూడలేదు. బోర్డు చూసి, ఫైనల్ మొత్తం అడగండి.', pending: 'వివరాలు ఇంకా చెక్ చేస్తున్నాం: ఇన్ఫర్మేషన్ డెస్క్‌లో అడగండి',
     tries: ['దుబాయ్ టెర్మినల్ 3, డబ్బు మార్చాలి', 'సిమ్ కావాలి', 'హోటల్‌కి టాక్సీ', 'నేను ఎక్కడున్నానో తెలియదు', 'స్టాఫ్‌ని అడగాలి', '500 డాలర్లకు 1700 దిర్హామ్‌లు ఇస్తున్నారు'],
   },

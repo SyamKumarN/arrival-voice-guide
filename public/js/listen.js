@@ -4,7 +4,8 @@
 // fires "no-speech" or "aborted", and in continuous mode can repeat earlier
 // words in later results. This module hides all of that:
 //   • waits up to FIRST_WORD_MS (8 s) for the first word,
-//   • after speech, stops only after SILENCE_MS (2 s) of quiet,
+//   • after speech, stops only after SILENCE_MS (2 s) of quiet, or 1 s when what was
+//     heard is already a complete request (isComplete), so short questions answer sooner,
 //   • if the engine stops early (or says no-speech / aborted), starts it again,
 //   • a second tap finishes now and keeps what was heard,
 //   • merges repeated text so "dubai dubai terminal 3" becomes "dubai terminal 3".
@@ -12,6 +13,7 @@
 
 export const FIRST_WORD_MS = 8000;
 export const SILENCE_MS = 2000;
+export const QUICK_SILENCE_MS = 1000;   // the words so far already make a complete request: stop sooner
 export const MAX_RESTARTS = 6;          // engine restarts after the first word
 const MAX_RESTARTS_TOTAL = 30;          // safety cap (the timers end a session anyway)
 const MIN_RUN_MS = 300;                 // an engine that ends faster than this is restarted after a short pause
@@ -29,14 +31,14 @@ export function mergeSpeech(a, b) {
 }
 
 /**
- * createListener({ Recognition, lang, onState, onInterim, onDone, timers })
+ * createListener({ Recognition, lang, onState, onInterim, onDone, timers, isComplete })
  *   onState('listening' | 'idle')
  *   onInterim(text)                  — what's been heard so far
  *   onDone(alternatives | null, info) — final guesses (best first), or null if nothing was heard;
  *                                      info.error is 'denied' | 'network' when that's why it ended
  * Returns { start(), finish(), cancel(), get active() }.
  */
-export function createListener({ Recognition, lang, onState = () => {}, onInterim = () => {}, onDone = () => {}, timers = globalThis }) {
+export function createListener({ Recognition, lang, onState = () => {}, onInterim = () => {}, onDone = () => {}, timers = globalThis, isComplete = () => false }) {
   let rec = null;
   let active = false, ending = false, settled = false;
   let committed = '';          // text from earlier engine runs in this session
@@ -85,7 +87,11 @@ export function createListener({ Recognition, lang, onState = () => {}, onInteri
         heard = true;
         timers.clearTimeout(firstWordTimer);
         onInterim(text());
-        if (!ending) { timers.clearTimeout(silenceTimer); silenceTimer = timers.setTimeout(finish, SILENCE_MS); }
+        if (!ending) {
+          let quick = false;
+          try { quick = !!isComplete(text()); } catch { /* keep the normal wait */ }
+          timers.clearTimeout(silenceTimer); silenceTimer = timers.setTimeout(finish, quick ? QUICK_SILENCE_MS : SILENCE_MS);
+        }
       }
     };
     r.onerror = (e) => {

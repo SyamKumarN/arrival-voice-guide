@@ -5,7 +5,8 @@ import { parse } from '../public/js/parser.js';
 import { findNumbers, splitJoined } from '../public/js/numbers.js';
 import { normalise } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
-import { handle, initialState } from '../public/js/dialog.js';
+import { handle, initialState, afterEmergencyCard, snapshot, restore } from '../public/js/dialog.js';
+import { say, ui } from '../public/js/phrases.js';
 
 const num = (s) => {
   const n = findNumbers(splitJoined(normalise(s).tokens));
@@ -349,6 +350,37 @@ export const PRICE_CASES = [
 
 // ---------- 4. Full conversations ----------
 export const FLOW_CASES = [
+  // ---- Phone test of 06a0c0b: sound-alike words ----
+  {
+    name: 'Sound-alike (Telugu chosen, Dubai T3): "ఐ యామ్ నాట్ షో విచ్ టర్నల్" → English terminal doubt, no airport question',
+    lang: 'te-IN',
+    turns: [
+      ['దుబాయ్ టెర్మినల్ 3', { airport: 'DXB', terminal: 'T3', lang: 'te-IN' }],
+      ['ఐ యామ్ నాట్ షో విచ్ టర్నల్', { topic: 'termunsure', lang: 'en-IN', airport: 'DXB', expecting: 'terminal', hasNot: 'Which airport' }],
+      ['టెర్మినల్ 3', { airport: 'DXB', terminal: 'T3' }],
+      ['ఐ యామ్ నాట్ షోర్ విచ్ టర్న్', { topic: 'termunsure', lang: 'en-IN', airport: 'DXB', hasNot: 'Which airport' }],
+      ['టెర్మినల్ 3', { airport: 'DXB', terminal: 'T3' }],
+      ['నాట్ సోర్ విచ్ టర్మినల్', { topic: 'termunsure', lang: 'en-IN', airport: 'DXB', hasNot: 'Which airport' }],
+    ],
+  },
+  {
+    name: 'Sound-alike (English chosen): "narku taxi qawwali" → Telugu reply, taxi',
+    lang: 'en-IN',
+    turns: [
+      ['narku taxi qawwali', { lang: 'te-IN', expecting: 'airport' }],
+      ['dubai terminal 3', { airport: 'DXB', terminal: 'T3', mode: 'confirm', lang: 'te-IN' }],
+    ],
+  },
+  {
+    name: 'Sound-alike (English chosen): "naku sim kawali" / "naaku taxi kaavali" → Telugu reply',
+    lang: 'en-IN',
+    turns: [
+      ['dubai terminal 3', { airport: 'DXB', terminal: 'T3' }],
+      ['naku sim kawali', { lang: 'te-IN', mode: 'route' }],
+      ['restart', {}],
+      ['naaku taxi kaavali', { lang: 'te-IN', expecting: 'airport' }],
+    ],
+  },
   // ---- Phone test of 6d6011a: English (or Hindi) heard in Telugu / Devanagari letters; "I need help" ----
   {
     name: 'Phone test (Telugu chosen, Dubai T3): English in Telugu letters → understood and answered in English',
@@ -981,6 +1013,38 @@ export function runSuite(data, rates) {
     for (const t of setup) { const o = handle(st, t, data, rates); st = o.state; last = o.reply.text; }
     for (let i = 0; i < 5; i++) { const o = handle(st, q, data, rates); st = o.state; if (o.reply.text === last) repeats.push(`turn ${i + 1}: ${last}`); last = o.reply.text; }
     check('flow', `Never the same reply twice: [${lang}] ${setup.join(' / ') || 'no airport'} → "${q}" ×5`, repeats.length === 0, repeats.join(' | '));
+  }
+
+  // Emergency flow (phone test of 06a0c0b): Emergency button → card → closed → "What's happening?" + 4 buttons;
+  // "Ask staff" opens that emergency card again, also after a refresh (saved with the trip) and offline (rules only)
+  for (const [lang, start, staffWord] of [['en-IN', 'Dubai terminal 3', 'ask staff'], ['hi-IN', 'दुबई टर्मिनल 3', 'ask staff'], ['te-IN', 'దుబాయ్ టెర్మినల్ 3', 'ask staff']]) {
+    const L = ui(lang);
+    let st = handle(initialState(lang), start, data, rates).state;
+    st = handle(st, 'I need help', data, rates, { keepLang: true }).state;
+    const em = handle(st, 'emergency', data, rates, { keepLang: true });          // the red Emergency button
+    check('emergency flow', `[${lang}] Emergency button → emergency reply + help card`, em.reply.topic === 'emergency' && em.reply.staff && em.reply.staff.intent === 'help', em.reply.text);
+    const back = afterEmergencyCard(em.state);
+    check('emergency flow', `[${lang}] card closed → "What's happening?" with the 4 buttons`, back.state.expecting === 'emergchoice' && back.reply.text === say(lang, 'whatHappening') && back.state.lang === lang, back.reply.text);
+    const want = { passport: (r) => r.topic === 'lostitem', medical: (r) => r.topic === 'emergency' || r.topic === 'medhelp', child: (r) => r.topic === 'emergency', unsafe: (r) => r.topic === 'unsafe' };
+    for (const k of Object.keys(want)) {
+      const r = handle(back.state, L.emergChoice[k], data, rates, { keepLang: true });
+      check('emergency flow', `[${lang}] button "${L.emergChoice[k]}" → ${k} reply with the help card, in ${lang}`, want[k](r.reply) && r.reply.staff && r.state.lang === lang, `${r.reply.topic} ${r.state.lang} ${r.reply.text}`);
+    }
+    const again = handle(back.state, staffWord, data, rates, { keepLang: true });
+    check('emergency flow', `[${lang}] Ask staff → the same emergency (help) card again`, again.reply.kind === 'staff' && again.reply.staff.intent === 'help' && again.reply.staff.airport === 'DXB', JSON.stringify(again.reply.staff));
+    const saved = JSON.parse(JSON.stringify(snapshot(back.state)));
+    const after = restore(saved, data);
+    const again2 = after && handle(after.state || after, staffWord, data, rates, { keepLang: true });
+    check('emergency flow', `[${lang}] after a refresh: Ask staff still opens the emergency card`, !!again2 && again2.reply.staff && again2.reply.staff.intent === 'help', again2 && JSON.stringify(again2.reply.staff));
+    check('emergency flow', `[${lang}] the card says "Saved. Find it again under Ask staff."`, typeof L.staffSaved === 'string' && L.staffSaved.length > 10, L.staffSaved);
+  }
+  {
+    // A new route forgets the old card: Ask staff then opens the new route's card
+    let st = handle(initialState('en-IN'), 'Dubai terminal 3', data, rates).state;
+    st = handle(st, 'emergency', data, rates).state;
+    st = handle(st, 'I need a taxi', data, rates).state;
+    const r = handle(st, 'ask staff', data, rates);
+    check('emergency flow', 'after the emergency, a new taxi route → Ask staff opens the taxi card', r.reply.staff && r.reply.staff.intent === 'taxi', JSON.stringify(r.reply.staff));
   }
 
   // Which rates the phone uses: the server's sample never replaces live rates saved on the phone

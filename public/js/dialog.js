@@ -29,6 +29,7 @@ export function initialState(lang = 'hi-IN') {
     startStage: null,           // "…, I'm in the arrival hall": start the route there
     pendingQ: null,             // a question we asked the airport or terminal for first ("what is the dollar rate?")
     lastText: null,             // the last reply's words: never the same reply twice in a row
+    lastStaff: null,            // the last staff card shown: "Ask staff" opens it again (also offline)
   };
 }
 
@@ -150,7 +151,26 @@ const RETURN_TO = (p) => p && !p.intent && (p.rateAsk || p.amountQuery || p.pric
   (p.topic && !['greet', 'rude', 'destination', 'carask', 'emergency', 'unsafe'].includes(p.topic)));
 
 export function handle(prev, sentence, data, rates, opts = {}) {
-  return noRepeat(prev, handleOnce(prev, sentence, data, rates, opts));
+  return keepCard(prev, noRepeat(prev, handleOnce(prev, sentence, data, rates, opts)));
+}
+
+// Remember the last staff card (a new route forgets it), so "Ask staff" opens that card again.
+function keepCard(prev, r) {
+  if (!r.state || !r.reply) return r;
+  if (r.state.dest !== prev.dest || r.state.lastStaff === undefined) r.state.lastStaff = r.state.dest !== prev.dest ? null : (prev.lastStaff || null);
+  if (r.reply.staff) r.state.lastStaff = { intent: r.reply.staff.intent, airport: r.reply.staff.airport || null };
+  return r;
+}
+
+/**
+ * After the emergency card is closed: back to the guide with "What's happening?" and four buttons
+ * (lost passport, medical, lost child, feel unsafe). Pure, so it's tested in all three languages.
+ */
+export function afterEmergencyCard(prev) {
+  const state = { ...prev, mode: 'ask', expecting: 'emergchoice' };
+  const text = say(state.lang, 'whatHappening');
+  state.lastText = text;
+  return { state, reply: reply('ask', text, { topic: 'whathappening' }) };
 }
 
 // Never the exact same reply twice in a row: say it another way, with the buttons and "ask staff" (and the staff card).
@@ -160,7 +180,7 @@ function noRepeat(prev, r) {
   const st = r.state, lang = st.lang;
   const exempt = (r.parsed && r.parsed.command === 'repeat') || ['emergency', 'unsafe', 'lostitem'].includes(r.reply.topic);
   if (prev.lastText && r.reply.text === prev.lastText && !exempt) {
-    if (!['airport', 'terminal', 'confirm', 'need', 'helpchoice'].includes(st.expecting) && st.mode !== 'route' && st.mode !== 'tips') {
+    if (!['airport', 'terminal', 'confirm', 'need', 'helpchoice', 'emergchoice'].includes(st.expecting) && st.mode !== 'route' && st.mode !== 'tips') {
       Object.assign(st, { mode: 'ask', expecting: !st.airport ? 'airport' : (st.terminal ? 'need' : 'terminal') });
     }
     const staff = { intent: 'help', airport: st.airport };
@@ -199,7 +219,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   // Reply in the language of this sentence (Telugu / Hindi script, Hinglish, or English); the place and step stay
   if (!opts.keepLang) state.lang = detectLang(sentence, state.lang);
   const lang = state.lang;
-  if (state.expecting === 'helpchoice') state.expecting = null;   // the help buttons are for one turn
+  if (state.expecting === 'helpchoice' || state.expecting === 'emergchoice') state.expecting = null;   // the help buttons are for one turn
   // Every reply remembers its kind, so "is that okay?" right after a price verdict can be answered
   const out = (st, r, extra = {}) => {
     st.lastKind = r.kind;
@@ -390,7 +410,8 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
 
   // Ask-staff card: works at any point
   if (p.command === 'staff') {
-    const staff = { intent: p.offtopic || p.intent || state.dest || 'exchange', airport: p.airport || state.airport };
+    const last = state.lastStaff;
+    const staff = { intent: p.offtopic || p.intent || (last && last.intent) || state.dest || 'exchange', airport: p.airport || state.airport || (last && last.airport) || null };
     return out(state, reply('staff', say(lang, 'staffIntro'), { staff }));
   }
 
@@ -884,6 +905,7 @@ export function snapshot(state) {
   return {
     v: 1, at: Date.now(), lang: state.lang, airport: state.airport, terminal: state.terminal, dest: state.dest,
     mode: state.mode, step: state.step, confirmed: state.confirmed, lastAmount: state.lastAmount || null, expecting: state.expecting || null,
+    lastStaff: state.lastStaff || null,
   };
 }
 
@@ -894,7 +916,8 @@ export function snapshot(state) {
 export function restore(saved, data, now = Date.now()) {
   if (!saved || saved.v !== 1 || !saved.airport || !data.airports[saved.airport]) return null;
   if (!(now - saved.at < 12 * 60 * 60 * 1000)) return null;                 // older than 12 hours: start fresh
-  const state = { ...initialState(saved.lang || 'hi-IN'), airport: saved.airport, dest: saved.dest || null, lastAmount: saved.lastAmount || null };
+  const state = { ...initialState(saved.lang || 'hi-IN'), airport: saved.airport, dest: saved.dest || null, lastAmount: saved.lastAmount || null,
+    lastStaff: saved.lastStaff && typeof saved.lastStaff.intent === 'string' ? { intent: saved.lastStaff.intent, airport: data.airports[saved.lastStaff.airport] ? saved.lastStaff.airport : null } : null };
   if (saved.terminal && terminalsOf(data, saved.airport).includes(saved.terminal)) state.terminal = saved.terminal;
   const r = state.terminal ? buildRoute(data, state.airport, state.terminal, state.dest) : null;
   if (r && saved.mode === 'route' && saved.confirmed) {

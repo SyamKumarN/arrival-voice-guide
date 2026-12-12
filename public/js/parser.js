@@ -127,7 +127,7 @@ const TOPICS = [
   ['taxiissue', ['too much', 'overcharg', 'asking too much', 'unofficial', 'cant find my driver', 'cant find my pickup', 'driver not found',
     'driver nahi mil', 'driver nahi aaya', 'pickup nahi', 'zyada maang', 'ड्राइवर नहीं मिल', 'ड्राइवर नहीं आया', 'ज़्यादा माँग', 'ज्यादा मांग',
     'ఎక్కువ అడుగుతున్నాడు', 'ఎక్కువ అడుగుతున్నారు', 'డ్రైవర్ కనిపించట్లేదు', 'డ్రైవర్ రాలేదు', 'పికప్ రాలేదు']],
-  ['unsafe', ['unsafe', 'not safe', 'scared', 'afraid', 'danger', 'police', 'dar lag', 'darr lag', 'help me', 'urgent help', 'help chahiye', 'bachao',
+  ['unsafe', ['unsafe', 'not safe', 'scared', 'afraid', 'danger', 'police', 'dar lag', 'darr lag', 'असुरक्षित', 'help me', 'urgent help', 'help chahiye', 'bachao',
     'डर लग', 'मदद चाहिए', 'खतरा', 'ख़तरा', 'पुलिस', 'बचाओ', 'భయంగా', 'భయం', 'సహాయం కావాలి', 'ప్రమాదం', 'పోలీస్', 'కాపాడండి']],
   ['wheelchair', ['wheelchair', 'wheel chair', 'special assistance', 'elderly', 'old parents', 'disabled', 'व्हीलचेयर', 'व्हील चेयर', 'बुजुर्ग',
     'వీల్‌చైర్', 'వీల్ చైర్', 'వీల్చైర్', 'వృద్ధులు', 'పెద్దవాళ్ళు']],
@@ -516,7 +516,7 @@ const MED_URGENT = ['urgent', 'urgently', 'emergency', 'immediately', 'right now
 // ---------- "I need help" (phone test) ----------
 const HELP_ASK = ['help', 'help me', 'need help', 'i need help', 'please help', 'help chahiye', 'madad', 'madad chahiye', 'madad karo', 'help kavali', 'help kaavali',
   'sahayam', 'sahayam kavali', 'मदद', 'मदद चाहिए', 'मदद करो', 'मदद कीजिए', 'हेल्प', 'సహాయం', 'సహాయం కావాలి', 'సహాయం చేయండి', 'హెల్ప్'];
-const UNSAFE_STRONG = ['unsafe', 'not safe', 'scared', 'afraid', 'danger', 'police', 'dar lag', 'darr lag', 'urgent', 'bachao', 'डर लग', 'खतरा', 'ख़तरा', 'पुलिस', 'बचाओ',
+const UNSAFE_STRONG = ['unsafe', 'not safe', 'scared', 'afraid', 'danger', 'police', 'dar lag', 'darr lag', 'असुरक्षित', 'urgent', 'bachao', 'डर लग', 'खतरा', 'ख़तरा', 'पुलिस', 'बचाओ',
   'భయంగా', 'భయం', 'ప్రమాదం', 'పోలీస్', 'కాపాడండి'];
 
 // ---------- Unsure of the terminal (stress test) ----------

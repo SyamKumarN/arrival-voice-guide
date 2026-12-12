@@ -232,6 +232,7 @@ h1 { font-size: 19px; font-weight: 750; }
 .lang-tip { color: var(--muted); }
 .lang-tip strong { color: var(--ink); }
 .toggles { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.staff-saved { margin: 0; font-size: 14px; font-weight: 600; color: #a5d6a7; }
 .staff-tip { margin: 0; font-size: 13px; line-height: 1.45; color: #cfd8dc; }
 
 /* Earlier in this conversation */

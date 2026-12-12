@@ -81,7 +81,7 @@ const HINGLISH = new Set(['hai', 'hain', 'kya', 'kahan', 'kaha', 'nahi', 'nahin'
   'batao', 'bolo', 'dikh', 'raha', 'rahe', 'rahi', 'kitne', 'kitna', 'paise', 'ke', 'ka', 'ki', 'ko', 'se', 'mein', 'aur', 'hoon', 'hu', 'haan',
   'theek', 'sahi', 'aage', 'peeche', 'phir', 'dobara', 'kuch', 'chalega', 'milega', 'milenge', 'milegi', 'liye', 'wala', 'wale', 'band', 'koi',
   'yahan', 'wahan', 'abhi', 'pehle', 'baad', 'gaya', 'gayi', 'ho', 'karun', 'badlu', 'poochna', 'diye', 'baje', 'khula', 'saath', 'bahar']);
-const TELUGU_LATIN = new Set(['undi', 'kavali', 'ekkada', 'ledu', 'cheppandi', 'enti', 'nenu', 'naaku', 'naku', 'emi', 'emiti', 'avunu', 'kaadu',
+const TELUGU_LATIN = new Set(['narku', 'qawwali', 'kawali', 'kaavali', 'undi', 'kavali', 'ekkada', 'ledu', 'cheppandi', 'enti', 'nenu', 'naaku', 'naku', 'emi', 'emiti', 'avunu', 'kaadu',
   'ikkada', 'akkada', 'vachanu', 'vellali', 'cheyali', 'dabbu', 'unnanu', 'ela', 'entha',
   // Stress test: more Telugu typed in English letters
   'cheppu', 'cheppandi', 'cheppana', 'cheppala', 'cheptha', 'chepthunnanu', 'isthunnaru', 'istunnaru', 'isthunnadu', 'istunnadu', 'istaru', 'isthanu', 'istam',
@@ -102,7 +102,7 @@ const ENGLISH = new Set(['the', 'is', 'are', 'am', 'i', 'im', 'my', 'where', 'wh
 // "నాట్ ష్యూర్ విచ్ టెర్మినల్", "कस्टम्स रूल्स फॉर मैंगोज़", "పెహలేమే క్యా చాహియే". Common words, back in English (or Hinglish) letters.
 const SCRIPT_EN = {
   // Telugu letters
-  'నాట్': 'not', 'ష్యూర్': 'sure', 'షూర్': 'sure', 'సోర్': 'sure', 'విచ్': 'which', 'టెర్మినల్': 'terminal', 'టర్మినల్': 'terminal', 'టర్న్': 'turn',
+  'నాట్': 'not', 'ష్యూర్': 'sure', 'షూర్': 'sure', 'సోర్': 'sure', 'షో': 'sure', 'షోర్': 'sure', 'విచ్': 'which', 'టెర్మినల్': 'terminal', 'టర్మినల్': 'terminal', 'టర్నల్': 'terminal', 'టర్న్': 'terminal', 'యామ్': 'am', 'ఆమ్': 'am',
   'ఐ': 'i', 'వాంట్': 'want', 'టు': 'to', 'పాస్': 'pass', 'ఫర్': 'for', 'ఫార్': 'for', 'రూల్స్': 'rules', 'రూల్': 'rule', 'కస్టమ్స్': 'customs', 'కస్టమ్': 'customs',
   'మ్యాంగోస్': 'mangoes', 'మ్యాంగో': 'mango', 'మాంగోస్': 'mangoes', 'టాక్సీ': 'taxi', 'టాక్సి': 'taxi', 'ట్యాక్సీ': 'taxi', 'సిమ్': 'sim', 'కార్డ్': 'card',
   'ఎక్స్ఛేంజ్': 'exchange', 'ఎక్స్చేంజ్': 'exchange', 'ఎక్స్చేంజి': 'exchange', 'మనీ': 'money', 'కరెన్సీ': 'currency', 'రేట్': 'rate', 'డాలర్': 'dollar', 'డాలర్స్': 'dollars',

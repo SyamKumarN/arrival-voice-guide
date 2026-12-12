@@ -57,7 +57,7 @@ The microphone works on `localhost` and over `https`. Chrome blocks it on a plai
 
 | Layer | Files | What it does |
 |---|---|---|
-| **Hear** | `public/js/listen.js`, `public/main.js` | Speech recognition in the chosen language. One tap starts a listening session: it waits up to 8 seconds for the first word and stops 2 seconds after the last one. A second tap stops it straight away. If the phone's speech engine stops early, which Chrome on Android does after about a second of silence, the session starts it again and joins the pieces. It keeps whichever of the recogniser's guesses it understands best. The mic is switched off while the guide is speaking, so it never hears itself. |
+| **Hear** | `public/js/listen.js`, `public/main.js` | Speech recognition in the chosen language. One tap starts a listening session: it waits up to 8 seconds for the first word and stops 2 seconds after the last one (1 second when what was heard is already a complete request). A second tap stops it straight away. If the phone's speech engine stops early, which Chrome on Android does after about a second of silence, the session starts it again and joins the pieces. It keeps whichever of the recogniser's guesses it understands best. The mic is switched off while the guide is speaking, so it never hears itself. |
 | **Understand** | `public/js/parser.js`, `numbers.js`, `text.js` | Rule-based, with no network. It reads airports, terminals ("टर्मिनल ३", "teen", "మూడో టెర్మినల్"), where you want to go (exchange, SIM, taxi), commands (next, repeat, back, can't find, I'm lost, ask staff, start over), what you can see, and amounts in digits or words ("satrah sau", "पाँच सौ", "ఐదువందలు"). |
 | **Decide** | `public/js/dialog.js`, `decide.js`, `price.js`, `public/data/airports.json` | Picks the fair counter (better rate first, then landside) and builds the route. If something is missing, it asks one short question at a time. It also runs the price check against the mid-market rate. |
 | **Speak back** | `public/main.js`, `public/js/phrases.js` | Speaks one step at a time in your language, highlighting the same step on screen. In hands-free mode it listens again after each step. |
@@ -94,9 +94,10 @@ Everything above works with no keys:
 - `SARVAM_API_KEY`: a more natural voice for spoken replies. Without it, the phone's own voice is used.
 - `SARVAM_TTS_MODEL`, `SARVAM_SPEAKER`: the Sarvam voice model and speaker (defaults `bulbul:v2`, `anushka`).
 - `AI_API_KEY`: AI understanding (an Anthropic API key).
-  - **What it does:** every sentence goes to the AI first, together with the conversation so far: airport, terminal, current step and all steps, the last thing the app said, and any amount said earlier. This is how free-form speech gets understood, such as "there's a long corridor, people are walking", "I've taken my bag" or "they're giving only 1500".
+  - **When it's used:** only when the rules don't understand a sentence (or can only ask back after a long one). Sentences the rules understand are answered straight away, with no AI call.
+  - **What it does:** the sentence goes to the AI together with the conversation so far: airport, terminal, current step and all steps, the last thing the app said, and any amount said earlier. This is how free-form speech gets understood, such as "there's a long corridor, people are walking", "I've taken my bag" or "they're giving only 1500".
   - **What it can't do:** the AI only fills in a fixed form, choosing from the app's own lists. The app then answers from its own data, so the AI never writes the answer or names a place.
-  - **Fallback:** with no key, offline, or no reply within 4 seconds, the rules answer.
+  - **Fallback:** with no key, offline, or no reply within 2.5 seconds, the rules answer.
   - **Speed:** the server is warmed up when the page loads, so the first sentence isn't slow.
   - **Limits and privacy:** 30 calls a minute per visitor, and nothing the person says is logged.
   - **Model:** `claude-haiku-5-5` by default; set `AI_MODEL` to use another.
@@ -107,11 +108,11 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 
 ## Tests
 
-`npm test` runs 2,269 checks, all without keys or network:
+`npm test` runs 2,302 checks, all without keys or network:
 - **Unit tests:**
   - **Parser (301 sentences in English, Hindi, Hinglish and Telugu):** off-topic requests, advice topics, yes/no, and spoken number variants (మూడ్, త్రీ, वन, टू).
   - **Numbers (18) and the price check (9).**
-  - **Conversation flows (126):** includes the phone-test cases, such as switching from Dubai tips to "Bengaluru T1, where is the ATM?", "how many dirhams for 500 dollars?", "nobody is here" and flight-mode help.
+  - **Conversation flows (129):** includes the phone-test cases, such as switching from Dubai tips to "Bengaluru T1, where is the ATM?", "how many dirhams for 500 dollars?", "nobody is here" and flight-mode help.
 - **Scenario matrix:** 980 conversations, one for every airport (5) × language style (4) × scenario (49). The scenarios cover:
   - **Routes:** exchange with confirm, missing airport, missing terminal, confirm "no", SIM, taxi, metro, the full route to the receipt step and the money tips.
   - **Commands:** next/repeat/back/can't find, the price check, I'm lost, ask staff.
@@ -125,12 +126,13 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
     - a remembered amount ("they're giving only 1500").
   - **Phone-test fixes:** where is the ATM, nobody here, app help, a price check with no numbers, tea and chai, "how many … for 100 dollars", and switching airport from a tip list.
   - **Unknown requests.**
-- **Microphone (13):** a simulated Chrome-on-Android recogniser that stops after short silences, throws "no-speech" and "aborted", and repeats earlier words. The tests check that one tap keeps listening and joins the pieces.
+- **Microphone (15):** a simulated Chrome-on-Android recogniser that stops after short silences, throws "no-speech" and "aborted", and repeats earlier words. The tests check that one tap keeps listening and joins the pieces, and that a complete request stops after 1 second of quiet while half a sentence still gets 2 seconds.
+- **Emergency flow (28):** in English, Hindi and Telugu: the Emergency button gives the emergency reply and card; closing the card asks "What's happening?" with four buttons (lost passport, medical, lost child, feel unsafe), each understood in its own language; "Ask staff" opens the same card again, also after a refresh.
 - **AI fallback (102), with no key and no network:** every intent on the fixed list maps to an answer from the app's own data. Off-list values, such as an invented airport, are dropped. With no key, the route says "key not set", and the rate limit holds.
 - **Content checks (20):** money tips and traps stay under 15 words in every language, every tip list has the same length in every language, and there's a staff-card question for every topic in Arabic, Thai, Hindi, English and Telugu.
 - **Refresh and short answers (13):** a refresh carries on from the saved trip; short answers to the question just asked are understood.
 - **Page loads (11):** every browser file passes a syntax check.
-- **Golden set (435):** the 145 traveller questions × English, Hindi and Telugu, end to end.
+- **Golden set (669):** the 223 traveller questions × English, Hindi and Telugu, end to end.
 
 Offline support was checked in headless Chrome: the server was stopped mid-test and the whole flow still worked from the phone's storage.
 
