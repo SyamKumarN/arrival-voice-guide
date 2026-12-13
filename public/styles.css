@@ -83,8 +83,8 @@ button:disabled { opacity: .45; cursor: default; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .logo { width: 48px; height: 48px; border-radius: 14px; background: var(--brand); display: grid; place-items: center; }
 .logo svg { width: 26px; height: 26px; fill: var(--on-brand); }
-h1 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
-.sub { margin: 0; font-size: 13px; color: var(--muted); }
+h1 { font-size: 32px; font-weight: 800; letter-spacing: -.015em; color: var(--brand); }
+.sub { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: #3b2a85; letter-spacing: .01em; }   /* 10:1 on the lavender top */
 
 /* Language buttons: bigger, centred */
 .langs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
@@ -95,7 +95,12 @@ h1 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
 .chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 
 /* Money tips, traps, save, start over */
-.quick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+/* The top rows may use the side bar's column: the bar sits lower on the screen */
+.langs, .quick { margin-right: calc(-1 * var(--rail-w)); }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.quick .btn { padding: 8px 10px; font-size: 14px; white-space: nowrap; }
+:lang(te) .quick .btn { padding: 8px 8px; font-size: 13px; letter-spacing: -.01em; }
+.quick { margin-left: -8px; }
 .confirm { background: var(--brand-soft); border: 2px solid var(--brand); border-radius: 14px; padding: 12px 14px; text-align: center; }
 .confirm[hidden] { display: none; }
 .confirm p { margin: 0 0 10px; font-weight: 700; font-size: 17px; }
@@ -103,10 +108,21 @@ h1 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
 .confirm-actions .btn { min-width: 96px; }
 
 /* Under the answer: previous chat and save, clearly highlighted */
-.under { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+.under { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .under .btn { padding: 10px 10px; }
-.speak-btn { min-width: 52px; font-size: 20px; }
-.speak-btn.on { background: var(--brand); color: var(--on-brand); }
+/* Speaker inside the answer box, bottom right */
+.card.talk { position: relative; padding-bottom: 72px; }
+.speak-btn {
+  position: absolute; right: 12px; bottom: 12px; width: 50px; height: 50px; border-radius: 50%;
+  border: 2px solid var(--brand); background: var(--brand); color: var(--on-brand); font-size: 22px; line-height: 1;
+  display: grid; place-items: center; padding: 0; box-shadow: 0 3px 10px rgba(91, 63, 184, .35);
+}
+.speak-btn.on { background: #fff; color: var(--brand); }
+/* "Hands-free · speak slowly": big and high-contrast, under Previous chat / Save */
+.mic-hint { margin: -2px 0 0; text-align: center; font-size: 17px; font-weight: 800; color: var(--ink);
+  background: #fff; border: 2px solid var(--brand); border-radius: 12px; padding: 8px 12px; }
+.btn.restart-btn { background: #137a0b; border-color: #0d5c08; color: #fff; }
+.btn.restart-btn:hover:not(:disabled) { background: #0f6609; }
 
 /* Button colours from the Indian flag: saffron, white, green (all pass WCAG AA) */
 .btn.traps-btn { background: #ff9933; border-color: #b35900; color: #1a1000; }
@@ -303,7 +319,7 @@ h1 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
 
 /* Quick-access bar on the right edge, near the thumb; semi-transparent, beside (never over) the answer */
 .rail {
-  position: fixed; right: 4px; bottom: calc(var(--dock-h) + 16px + env(safe-area-inset-bottom)); z-index: 6;
+  position: fixed; right: 4px; bottom: calc(var(--dock-h) + 84px + env(safe-area-inset-bottom)); z-index: 6;   /* well clear of Ask staff */
   display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 4px; width: calc(var(--rail-w) - 8px);
   background: rgba(255, 255, 255, .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
@@ -333,3 +349,7 @@ body.rail-collapsed { --rail-w: 18px; }
 .quick-panel .btn { min-height: 52px; font-size: 16px; }
 .type-close { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--muted); background: #fff; color: var(--ink); padding: 0; flex: none; display: grid; place-items: center; }
 .type-close svg { width: 22px; height: 22px; fill: var(--ink); }
+
+.rail-ask { width: 44px; height: auto; min-height: 44px; border-radius: 14px; flex-direction: column; gap: 0; padding: 4px 0; background: #fff; display: flex; align-items: center; justify-content: center; }
+.rail-label { font-size: 10px; font-weight: 800; color: var(--brand); line-height: 1.1; }
+.tips-panel { bottom: calc(var(--dock-h) + 8px + env(safe-area-inset-bottom)); }

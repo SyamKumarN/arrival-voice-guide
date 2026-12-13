@@ -171,12 +171,30 @@ const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? '
 /** Bring the answer box into view (after Money tips / Traps to avoid). */
 function showAnswer() { document.querySelector('.talk').scrollIntoView({ block: 'start', behavior: smooth() }); }
 /** The type box panel above the bottom buttons. */
+// Side-bar panels: only one open at a time; tapping the same icon again closes it
+const PANELS = { typePanel: 'railKeys', quickPanel: 'railQuick', tipsPanel: 'railTips' };
+function closePanels(except) {
+  for (const [panel, icon] of Object.entries(PANELS)) {
+    if (panel === except) continue;
+    $(panel).hidden = true; $(icon).setAttribute('aria-expanded', 'false');
+  }
+}
+function togglePanel(panel) {
+  const open = $(panel).hidden;
+  closePanels(open ? panel : null);
+  $(panel).hidden = !open; $(PANELS[panel]).setAttribute('aria-expanded', String(open));
+  return open;
+}
 function openTypePanel(focus = true) {
-  $('typePanel').hidden = false; $('quickPanel').hidden = true;
-  $('railKeys').setAttribute('aria-expanded', 'true'); $('railQuick').setAttribute('aria-expanded', 'false');
+  closePanels('typePanel');
+  $('typePanel').hidden = false; $('railKeys').setAttribute('aria-expanded', 'true');
   if (focus) $('typeInput').focus();
 }
 function closeTypePanel() { $('typePanel').hidden = true; $('railKeys').setAttribute('aria-expanded', 'false'); }
+// A side-bar tap can scroll the page and make the phone's address bar slide in, which moves the bottom
+// buttons under the finger: ignore taps on the bottom buttons for a moment after a side-bar tap.
+let railTapAt = 0;
+const bottomGuard = (fn) => (e) => { if (Date.now() - railTapAt < 700) { e.preventDefault(); return; } fn(e); };
 
 function startListening() {
   if (!Recognition) { showNotice(ui(app.state.lang).noVoiceIn); return; }
@@ -413,8 +431,8 @@ function setStatus(s) {
   const mic = $('micBtn');
   mic.classList.toggle('listening', s === 'listening');
   mic.classList.toggle('speaking', s === 'speaking');
-  $('micStatus').textContent = { idle: L.micLabel || L.tap, listening: L.listening, speaking: L.speaking, thinking: L.thinking }[s];
-  mic.setAttribute('aria-label', $('micStatus').textContent);
+  $('micStatus').textContent = { idle: '', listening: L.listening, speaking: L.speaking, thinking: L.thinking }[s];
+  mic.setAttribute('aria-label', $('micStatus').textContent || L.micLabel);
   const sp = $('speakBtn');
   if (sp) { sp.textContent = s === 'speaking' ? '⏹' : '🔊'; sp.classList.toggle('on', s === 'speaking'); sp.setAttribute('aria-label', s === 'speaking' ? L.stopReading : L.readAgain); sp.title = sp.getAttribute('aria-label'); }
 }
@@ -465,7 +483,9 @@ function render() {
   $('prevChatBtn').disabled = !hist.length;
   $('speakBtn').setAttribute('aria-label', app.status === 'speaking' ? L.stopReading : L.readAgain);
   $('speakBtn').title = $('speakBtn').getAttribute('aria-label');
-  for (const [id, label] of [['railMic', L.railSpeak], ['railKeys', L.railType], ['railQuick', L.railQuick], ['railTips', L.tipsBtn], ['typeClose', L.closeType]]) { $(id).setAttribute('aria-label', label); $(id).title = label; }
+  $('railAskLabel').textContent = L.railAsk; $('micHint').textContent = L.micLabel;
+  $('tTips').textContent = L.tipsBtn; $('tTraps').textContent = L.trapsBtn;
+  for (const [id, label] of [['railMic', L.railSpeak], ['railKeys', L.railType], ['railQuick', L.railQuick], ['railTips', L.railTips], ['railAsk', L.askStaff], ['typeClose', L.closeType]]) { $(id).setAttribute('aria-label', label); $(id).title = label; }
   $('railToggle').setAttribute('aria-label', $('rail').classList.contains('collapsed') ? L.railShow : L.railHide);
   $('qExchange').textContent = L.dest.exchange; $('qSim').textContent = L.dest.sim; $('qTaxi').textContent = L.dest.taxi; $('qEmergency').textContent = L.emergencyBtn;
   $('repeatBtn').textContent = L.repeat;
@@ -740,15 +760,16 @@ function bind() {
     };
   });
 
-  $('micBtn').onclick = () => {
+  $('micBtn').onclick = (e) => {
+    if (e && e.isTrusted && Date.now() - railTapAt < 700) return;   // a stray tap right after a side-bar tap
     app.micUsed = true;
     if (app.status === 'listening') stopListening();
     else startListening();                  // also interrupts speech
   };
-  $('nextBtn').onclick = () => submit('next', { keepLang: true });
-  $('repeatBtn').onclick = () => submit('repeat', { keepLang: true });
-  $('cantBtn').onclick = () => submit("can't find", { keepLang: true });
-  $('staffBtn').onclick = () => submit('ask staff', { keepLang: true });
+  $('nextBtn').onclick = bottomGuard(() => submit('next', { keepLang: true }));
+  $('repeatBtn').onclick = bottomGuard(() => submit('repeat', { keepLang: true }));
+  $('cantBtn').onclick = bottomGuard(() => submit("can't find", { keepLang: true }));
+  $('staffBtn').onclick = bottomGuard(() => submit('ask staff', { keepLang: true }));
   $('staffSpeak').onclick = () => speakStaff();
   $('staffClose').onclick = () => closeStaffCard();
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('staffCard').hidden) closeStaffCard(); });
@@ -769,14 +790,19 @@ function bind() {
     const c = $('rail').classList.toggle('collapsed');
     document.body.classList.toggle('rail-collapsed', c);
     $('railToggle').setAttribute('aria-expanded', String(!c)); $('railToggle').textContent = c ? '‹' : '›';
-    if (c) { closeTypePanel(); $('quickPanel').hidden = true; }
+    if (c) closePanels();
     render();
   };
-  $('railMic').onclick = () => $('micBtn').click();
-  $('railKeys').onclick = () => ($('typePanel').hidden ? openTypePanel() : closeTypePanel());
-  $('railQuick').onclick = () => { const q = $('quickPanel'); q.hidden = !q.hidden; $('railQuick').setAttribute('aria-expanded', String(!q.hidden)); if (!q.hidden) closeTypePanel(); };
-  $('railTips').onclick = () => $('tipsBtn').click();
-  const quick = (text) => () => { $('quickPanel').hidden = true; $('railQuick').setAttribute('aria-expanded', 'false'); submit(text, { keepLang: true }); };
+  // Each icon does only its own job
+  $('rail').addEventListener('click', () => { railTapAt = Date.now(); }, true);
+  $('railMic').onclick = () => { closePanels(); if (app.status === 'listening') stopListening(); else { app.micUsed = true; startListening(); } };
+  $('railKeys').onclick = () => { if (togglePanel('typePanel')) $('typeInput').focus(); };
+  $('railQuick').onclick = () => togglePanel('quickPanel');
+  $('railTips').onclick = () => togglePanel('tipsPanel');
+  $('railAsk').onclick = () => { closePanels(); submit('ask staff', { keepLang: true }); };
+  $('tTips').onclick = () => { closePanels(); $('tipsBtn').click(); };
+  $('tTraps').onclick = () => { closePanels(); $('trapsBtn').click(); };
+  const quick = (text) => () => { closePanels(); submit(text, { keepLang: true }); };
   $('qExchange').onclick = quick('change money'); $('qSim').onclick = quick('sim card'); $('qTaxi').onclick = quick('taxi'); $('qEmergency').onclick = quick('emergency');
   $('typeClose').onclick = () => closeTypePanel();
   // Tips and traps: scroll so the answer with the tip is in view

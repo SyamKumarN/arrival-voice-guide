@@ -35,9 +35,10 @@
     </nav>
 
     <div class="quick" id="quick">
-      <button type="button" class="btn tips-btn" id="tipsBtn"></button>
+      <!-- Indian flag order: saffron, white, green -->
       <button type="button" class="btn traps-btn" id="trapsBtn"></button>
-      <button type="button" class="btn neutral" id="restartBtn"></button>
+      <button type="button" class="btn tips-btn" id="tipsBtn"></button>
+      <button type="button" class="btn restart-btn" id="restartBtn"></button>
     </div>
 
     <div class="confirm" id="restartConfirm" role="alertdialog" aria-labelledby="restartAsk" hidden>
@@ -53,6 +54,8 @@
     <section class="card talk" aria-live="polite">
       <p class="heard" id="heard" hidden><span class="label" id="youSaidLabel"></span> <span id="heardText"></span></p>
       <p class="reply" id="reply"></p>
+      <!-- Hear the answer again: tap to read aloud, tap again to stop -->
+      <button type="button" class="speak-btn" id="speakBtn">🔊</button>
       <details class="history" id="history" hidden><summary id="historyTitle"></summary><ol id="historyList"></ol></details>
       <p class="notice" id="notice" hidden></p>
       <p class="offline-banner" id="offlineBanner" role="status" hidden></p>
@@ -63,8 +66,8 @@
     <div class="under">
       <button type="button" class="btn strong" id="prevChatBtn"></button>
       <button type="button" class="btn save-btn" id="saveBtn"></button>
-      <button type="button" class="btn strong speak-btn" id="speakBtn">🔊</button>
     </div>
+    <p class="mic-hint" id="micHint"></p>
 
     <section class="card save" id="savePanel" hidden aria-live="polite">
       <p id="saveStatus"></p>
@@ -110,6 +113,7 @@
   <aside class="rail" id="rail">
     <button type="button" class="rail-toggle" id="railToggle" aria-expanded="true">›</button>
     <div class="rail-items" id="railItems">
+      <button type="button" class="rail-btn rail-ask" id="railAsk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z"/></svg><span class="rail-label" id="railAskLabel"></span></button>
       <button type="button" class="rail-btn" id="railMic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"/></svg></button>
       <button type="button" class="rail-btn" id="railKeys" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm1 2v8h16V8H4Zm1 1h2v2H5V9Zm3 0h2v2H8V9Zm3 0h2v2h-2V9Zm3 0h2v2h-2V9Zm3 0h2v2h-2V9ZM7 13h10v2H7v-2Z"/></svg></button>
       <button type="button" class="rail-btn" id="railQuick" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg></button>
@@ -121,6 +125,10 @@
     <button type="button" class="btn" id="qSim"></button>
     <button type="button" class="btn" id="qTaxi"></button>
     <button type="button" class="btn danger-btn" id="qEmergency"></button>
+  </div>
+  <div class="quick-panel tips-panel" id="tipsPanel" hidden>
+    <button type="button" class="btn traps-btn" id="tTraps"></button>
+    <button type="button" class="btn tips-btn" id="tTips"></button>
   </div>
   <!-- The type box: opened from the keyboard button (and by "Something else" or when voice is offline) -->
   <div class="type-panel" id="typePanel" hidden>

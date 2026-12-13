@@ -1001,6 +1001,7 @@ export const FLOW_CASES = [
 ];
 
 // ---------- Runner ----------
+const mainSrc2 = () => readFileSync(new URL('../public/main.js', import.meta.url), 'utf8');
 export async function runSuite(data, rates) {
   const results = [];
   const check = (group, name, ok, detail) => results.push({ group, name, ok: !!ok, detail });
@@ -1199,7 +1200,20 @@ export async function runSuite(data, rates) {
     const type = html.indexOf('id="typeForm"'), cant = html.indexOf('id="cantBtn"'), status = html.indexOf('id="micStatus"'), mic = html.indexOf('id="micBtn"');
     check('ux', 'type box opens in a panel (not fixed in the bottom area); mic label above the mic', type > 0 && type < cant && status < mic && /id="typePanel"[^>]*hidden/.test(html));
     // UX round 2
-    check('ux', 'Save for my trip appears once, under the answer beside Previous chat and the speaker', (html.match(/id="saveBtn"/g) || []).length === 1 && /id="prevChatBtn"[\s\S]{0,120}id="saveBtn"[\s\S]{0,160}id="speakBtn"/.test(html));
+    check('ux', 'Save for my trip appears once, under the answer beside Previous chat', (html.match(/id="saveBtn"/g) || []).length === 1 && /id="prevChatBtn"[\s\S]{0,120}id="saveBtn"/.test(html));
+    // UX round 3
+    const talk = html.slice(html.indexOf('class="card talk"'), html.indexOf('</section>', html.indexOf('class="card talk"')));
+    check('ux', 'speaker button sits inside the answer box', talk.includes('id="speakBtn"') && talk.includes('id="reply"'));
+    check('ux', 'top row in flag order: Traps (saffron), Money tips (white), Start over (green)',
+      html.indexOf('id="trapsBtn"') < html.indexOf('id="tipsBtn"') && html.indexOf('id="tipsBtn"') < html.indexOf('id="restartBtn"') && /class="btn traps-btn" id="trapsBtn"/.test(html) && /class="btn restart-btn" id="restartBtn"/.test(html));
+    check('ux', '"Hands-free · speak slowly" sits just below Previous chat / Save', /id="saveBtn"[\s\S]{0,40}<\/div>\s*<p class="mic-hint" id="micHint">/.test(html));
+    check('ux', 'side bar has its own Ask icon for the staff card', html.includes('id="railAsk"') && /\$\('railAsk'\)\.onclick = \(\) => \{ closePanels\(\); submit\('ask staff'/.test(mainSrc2()));
+    check('ux', 'side bar: one panel at a time, same icon closes it (keyboard, quick buttons, tips)',
+      /const PANELS = \{ typePanel: 'railKeys', quickPanel: 'railQuick', tipsPanel: 'railTips' \}/.test(mainSrc2()) && /railTips'\)\.onclick = \(\) => togglePanel\('tipsPanel'\)/.test(mainSrc2()) && /railQuick'\)\.onclick = \(\) => togglePanel\('quickPanel'\)/.test(mainSrc2()));
+    check('ux', 'Mic, Keyboard and Tips icons never open the staff card (no staff call; stray taps on the bottom buttons ignored)',
+      !/railMic'\)\.onclick[^\n]*ask staff/.test(mainSrc2()) && !/railKeys'\)\.onclick[^\n]*ask staff/.test(mainSrc2()) && !/railTips'\)\.onclick[^\n]*ask staff/.test(mainSrc2())
+      && /\$\('staffBtn'\)\.onclick = bottomGuard\(/.test(mainSrc2()));
+    for (const l of ['en-IN', 'hi-IN', 'te-IN']) check('ux', `[${l}] Ask icon and Tips panel labels`, typeof ui(l).railAsk === 'string' && ui(l).railAsk.length > 1 && typeof ui(l).railTips === 'string');
     check('ux', 'quick-access bar: mic, keyboard, quick buttons, tips, collapse arrow', ['railMic', 'railKeys', 'railQuick', 'railTips', 'railToggle', 'quickPanel', 'typeClose'].every((id) => html.includes(`id="${id}"`)));
     for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
       const L = ui(l);
@@ -1212,7 +1226,7 @@ export async function runSuite(data, rates) {
     // Flag colours keep WCAG AA contrast (4.5:1)
     const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
     const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    for (const [what, fg, bg] of [['Traps (saffron)', '#1a1000', '#ff9933'], ['Money tips (white)', '#000080', '#ffffff'], ['Save (green)', '#ffffff', '#137a0b'], ['Start over', '#111111', '#ffffff'], ['muted text on lavender top', '#4b4560', '#ece5ff'], ['buttons on lavender top', '#5b3fb8', '#ece5ff']]) {
+    for (const [what, fg, bg] of [['Start over (green)', '#ffffff', '#137a0b'], ['Header subtitle', '#3b2a85', '#ece5ff'], ['Header title', '#5b3fb8', '#ece5ff'], ['Speaker button', '#ffffff', '#5b3fb8'], ['Mic hint', '#111111', '#ffffff'], ['Traps (saffron)', '#1a1000', '#ff9933'], ['Money tips (white)', '#000080', '#ffffff'], ['Save (green)', '#ffffff', '#137a0b'], ['Start over', '#111111', '#ffffff'], ['muted text on lavender top', '#4b4560', '#ece5ff'], ['buttons on lavender top', '#5b3fb8', '#ece5ff']]) {
       check('ux', `${what} contrast ≥ 4.5:1`, ratio(fg, bg) >= 4.5, ratio(fg, bg).toFixed(1));
     }
     const man = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
