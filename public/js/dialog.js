@@ -15,6 +15,7 @@ import { buildRoute, terminalsOf, hasRoute, stepForStage, rankCounters } from '.
 import { comparePrice, midRate, roundMoney } from './price.js';
 import { say, terminalLabel, tipList, currencyName } from './phrases.js';
 import { pick, detectLang } from './text.js';
+import { inrAnswer } from './inr.js';
 
 export function initialState(lang = 'hi-IN') {
   return {
@@ -329,7 +330,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     Object.assign(state, { confirmed: false, step: 0, expecting: null, tips: null, lost: false,
       mode: ['route', 'done', 'tips'].includes(state.mode) ? 'info' : state.mode });
   };
-  const sideTopic = p.topic === 'nostaff' || p.topic === 'apphelp' || p.topic === 'atmwhere' || p.topic === 'counters' ||
+  const sideTopic = p.topic === 'nostaff' || p.topic === 'apphelp' || p.topic === 'atmwhere' || p.topic === 'counters' || p.topic === 'inrask' ||
     p.topic === 'latenight' || p.topic === 'beforeafter' || !!p.amountQuery || !!p.rateAsk || p.topic === 'destination' || p.topic === 'immigration' ||
     !!p.offtopic || (p.topic && (INFO_TOPICS.includes(p.topic) || LIST_TOPICS[p.topic]));
   if (sideTopic && (p.airport || p.terminal) && !p.intent) switchContext();
@@ -352,6 +353,16 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     return out(state, reply('info', say(lang, 'onward')(say(lang, 'onwardPlace')[where]), { topic: 'onward', staff: { intent: 'bus', airport: state.airport } }));
   }
   // Pharmacy, hospital or medicine: the information desk or any staff, with the help card (urgent ones get the emergency reply)
+  // "Can I change rupees here?": only from the checked INR file, for this airport (and terminal); the route stays
+  if (p.topic === 'inrask') {
+    if (!state.airport) {
+      Object.assign(state, { mode: 'ask', expecting: 'airport' });
+      return out(state, reply('ask', say(lang, 'askAirport'), { topic: 'inrask' }));
+    }
+    const terms = terminalsOf(data, state.airport);
+    const term = state.terminal || (terms.length === 1 ? terms[0] : null);
+    return out(state, reply('info', inrAnswer(data.inr, data, state.airport, term, lang, nameHere()), { topic: 'inrask' }));
+  }
   if (p.topic === 'medhelp') return out(state, reply('info', say(lang, 'medHelp'), { topic: 'medhelp', staff: { intent: 'help', airport: state.airport } }));
   // "I need help" said once: emergency, or money exchange, a SIM or a taxi? (buttons; "help help" is the emergency reply)
   if (p.topic === 'helpask') { state.expecting = 'helpchoice'; return out(state, reply('ask', say(lang, 'helpAsk'), { topic: 'helpask' })); }

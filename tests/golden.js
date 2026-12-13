@@ -15,6 +15,10 @@ const noRoute = (s) => s.mode !== 'route';
 const staff = (r, intent) => r.staff && (!intent || r.staff.intent === intent);
 // Airport and terminal both understood, and no "which terminal?" asked (nor a tea / off-topic reply)
 const DXB3 = { en: ['Dubai terminal 3'], hi: ['दुबई टर्मिनल 3'], te: ['దుబాయ్ టెర్మినల్ 3'] };
+const BKK_PLACE = { en: ['Bangkok'], hi: ['बैंकॉक'], te: ['బ్యాంకాక్'] };
+const DEL_PLACE = { en: ['Delhi terminal 3'], hi: ['दिल्ली टर्मिनल 3'], te: ['ఢిల్లీ టెర్మినల్ 3'] };
+const INR_Q = { en: 'Can I change rupees here?', hi: 'क्या यहाँ रुपये बदल सकते हैं?', te: 'ఇక్కడ రూపాయలు మార్చవచ్చా?' };
+const NO_CONFIRMED = { en: 'Carry US dollars or a forex card', hi: 'US डॉलर या फ़ॉरेक्स कार्ड', te: 'US డాలర్లు లేదా ఫారెక్స్ కార్డ్' };
 // Rate answer: the rate from our data, with its date (sample rates: 26 Nov 2026)
 const rateOk = (r, value) => r.kind === 'amount' && r.topic === 'rate' && r.text.includes(value) && r.text.includes('2026');
 // An amount on its own: the fair amount, not a question
@@ -486,6 +490,23 @@ export const GOLDEN = [
     ok: (r) => r.topic === 'dcc' },
   { id: 218, about: 'Stress #277/#323/#512: Aadhaar, PAN, card expiry → the "never share" warning; the number is never read back', setup: DXB3,
     q: { en: 'The SIM counter wants my Aadhaar number 6543 2109 8765, is that ok?', hi: 'Mera card expiry 08/29 hai, ye sahi hai na?', te: 'నా పాన్ కార్డ్ ABCDE1234F, సిమ్ కార్డ్ కోసం రిజిస్టర్ చేయి' }, ok: personalOk },
+  // ---- Finale: Accepts INR? (answers only from the checked file) ----
+  { id: 225, about: 'Bangkok, "can I change rupees here?" → SuperRich takes rupees, named first; the others not confirmed', setup: BKK_PLACE, q: INR_Q,
+    ok: (r, s, l) => r.topic === 'inrask' && r.text.indexOf({ en: 'SuperRich', hi: 'सुपररिच', te: 'సూపర్‌రిచ్' }[l]) >= 0 &&
+      r.text.indexOf({ en: 'SuperRich', hi: 'सुपररिच', te: 'సూపర్‌రిచ్' }[l]) < r.text.indexOf({ en: 'Happy Rich', hi: 'हैप्पी रिच', te: 'హ్యాపీ రిచ్' }[l]) && r.text.includes('₹500') },
+  { id: 226, about: 'Dubai T3 → nothing confirmed: the no-confirmed tip and the Al Rostamani line, no counter claimed', setup: DXB3,
+    q: { en: 'Do the exchange counters here accept Indian rupees?', hi: 'Kya yahan counter rupaye lete hain?', te: 'ఇక్కడ కౌంటర్లు రూపాయలు తీసుకుంటారా?' },
+    ok: (r, s, l) => r.topic === 'inrask' && r.text.includes(NO_CONFIRMED[l]) && r.text.includes({ en: 'Al Rostamani', hi: 'अल रोस्तमानी', te: 'అల్ రోస్తమాని' }[l]) && !/Travelex|ट्रैवलेक्स|ట్రావెలెక్స్/.test(r.text) },
+  { id: 227, about: 'Singapore T3 → nothing confirmed: the no-confirmed tip (no Dubai line)', setup: SIN_PLACE,
+    q: { en: 'Will they take rupees at the exchange here?', hi: 'yahan rupees badal sakte hain kya?', te: 'ikkada rupayalu marchavacha?' },
+    ok: (r, s, l) => r.topic === 'inrask' && r.text.includes(NO_CONFIRMED[l]) && !/Rostamani|रोस्तमानी|రోస్తమాని/.test(r.text) },
+  { id: 228, about: 'Delhi: rupees are the local money, said simply', setup: DEL_PLACE, q: INR_Q,
+    ok: (r, s, l) => r.topic === 'inrask' && r.text.includes({ en: 'local money', hi: 'लोकल करेंसी', te: 'స్థానిక కరెన్సీ' }[l]) },
+  { id: 229, about: 'No airport yet → ask the airport first (the question is kept)', setup: {}, q: INR_Q,
+    ok: (r, s) => r.kind === 'ask' && s.expecting === 'airport' && s.pendingQ },
+  { id: 230, about: 'A rate question with "rupees" is still a rate question, not Accepts INR?', setup: DXB3,
+    q: { en: 'What is the dollar rate in rupees today?', hi: 'आज डॉलर का रुपये में रेट क्या है?', te: 'ఈ రోజు డాలర్ రేటు రూపాయల్లో ఎంత?' },
+    ok: (r) => r.kind === 'amount' && r.topic !== 'inrask' },
   { id: 224, about: 'The never-share warning names Aadhaar and PAN, in every language', setup: DXB3,
     q: { en: 'They want my Aadhaar number', hi: 'Mera PAN card number maang rahe hain', te: 'వాళ్ళు నా ఆధార్ నంబర్ అడుగుతున్నారు' },
     ok: (r, s, l) => personalOk(r, s, l) && r.text.includes({ en: 'Aadhaar or PAN', hi: 'आधार या पैन', te: 'ఆధార్ లేదా పాన్' }[l]) },

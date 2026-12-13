@@ -11,6 +11,7 @@ import { handle, initialState } from '../public/js/dialog.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const data = load('../public/data/airports.json');
+data.inr = load('../public/data/inr.json');
 const rates = load('../public/data/rates-sample.json');
 const verbose = process.argv.includes('--verbose');
 

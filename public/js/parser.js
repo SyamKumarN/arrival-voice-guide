@@ -502,6 +502,12 @@ export function findPrice(tokens, localCurrency = null) {
  * ctx.expecting: 'airport' | 'terminal' | null — lets a bare "teen" mean Terminal 3.
  * ctx.airport:   the airport we already know (for the price check's local currency).
  */
+// ---------- Accepts INR? ----------
+const INR_ACTION = ['change', 'exchange', 'accept', 'accepts', 'accepted', 'take', 'takes', 'taking', 'badal', 'badalna', 'badalne', 'badle', 'badlo',
+  'badal sakte', 'chalega', 'chalenge', 'chalte', 'lete', 'lenge', 'lega', 'le lenge', 'marchu', 'marcha', 'marchala', 'marchavacha', 'marchukovacha',
+  'teesukuntara', 'teesukuntaru', 'tisukuntara', 'बदल', 'चलेगा', 'चलेंगे', 'चलते', 'लेते', 'लेंगे', 'लेगा', 'एक्सचेंज',
+  'మార్చ', 'మారుస్త', 'తీసుకుంటా', 'తీసుకుంట', 'చెల్లుతా', 'ఎక్స్ఛేంజ్', 'ఎక్స్చేంజ్'];
+
 // ---------- Lost bags, missed flights, pharmacy and medicine ----------
 const BAG_WORDS = ['bag', 'bags', 'luggage', 'baggage', 'suitcase', 'samaan', 'saman', 'सामान', 'बैग', 'लगेज', 'luggage', 'లగేజ్', 'లగేజీ', 'బ్యాగ్', 'బ్యాగు', 'సామాను'];
 const BAG_TROUBLE = ['didnt come', 'did not come', 'not come', 'hasnt come', 'not on the belt', 'nahi aaya', 'nahi aayi', 'nahin aaya', 'raledu', 'raaledu', 'broken', 'damaged',
@@ -697,7 +703,7 @@ export function parse(raw, ctx = {}) {
   }
   // Traveller questions: the question wins over commands and destinations in the same sentence
   if (topic === 'battery' && hasAny(p, ['buy', 'purchase', 'kharid', 'खरीद', 'ख़रीद', 'కొనాలి', 'కొనడానికి', 'కొనుక్కోవాలి'])) topic = null;
-  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'helpask', 'airportunsure', 'medhelp', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
+  const Q_TOPICS = ['emergency', 'personal', 'customs', 'termunsure', 'helpask', 'airportunsure', 'medhelp', 'inrask', 'flightinfo', 'overview','taxicost', 'translate', 'bestvalue', 'taxivalue', 'termtransfer', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'lostitem', 'carddecline', 'missedflight', 'shortchanged', 'taxiissue', 'unsafe', 'wheelchair', 'beforeafter',
     'visa', 'wifi', 'nodata', 'battery', 'latenight', 'trolley'];
   const qNumbers = findNumbers(tokens, (t) => !!currencyOf(t)).filter((n) => !TERMINAL_WORDS.includes(tokens[n.start - 1]));
   if (topic === 'confused' && command === 'lost') topic = null;                // "don't know where I am" is the lost flow
@@ -842,9 +848,21 @@ export function parse(raw, ctx = {}) {
   const payQ = hasAny(p, ['pay', 'paying', 'charge', 'charging', 'card', 'machine', 'upi', 'shop', 'shopkeeper', 'driver', 'taxi',
     'भुगतान', 'पे कर', 'कार्ड', 'चार्ज', 'దుకాణ', 'కార్డ్', 'కార్డు', 'చెల్లి']);
   if (topic === 'dcc' && rateQ && !payQ && (pairs.length || tokens.some((t) => { const c = currencyOf(t); return c && c !== 'INR'; }))) topic = null;
+  // "Can I change rupees here?" / "क्या यहाँ रुपये बदल सकते हैं?" / "ఇక్కడ రూపాయలు మార్చవచ్చా?": Accepts INR? (answered from the checked file only)
+  {
+    const isInr = (t) => currencyOf(t) === 'INR' || ['rupayalu', 'rupaayalu', 'roopayalu', 'rupaiye', 'rupiya', 'rupaya'].includes(t);
+    const inrAt = tokens.findIndex(isInr);
+    const otherAt = tokens.findIndex((t) => { const c = currencyOf(t); return c && c !== 'INR'; });
+    // Changing rupees (named first, no amounts), not changing dollars into rupees
+    const rupeesFirst = inrAt >= 0 && (otherAt < 0 || (inrAt < otherAt && !numbers.length));
+    if (rupeesFirst && hasAny(p, INR_ACTION) && !rateQ && !payQ && !urgent && !pairs.length &&
+        !['personal', 'customs', 'emergency', 'unsafe', 'lostitem', 'medhelp', 'missedflight'].includes(topic)) {
+      topic = 'inrask'; intent = null; command = null; offtopic = null;
+    }
+  }
   // "I have 300 dollars" also asks what they'll get
   const HAVE = ['i have', 'i got', 'mere paas', 'mere pas', 'मेरे पास', 'हमारे पास', 'నా దగ్గర', 'నా దగ్గర ఉన్నాయి', 'మా దగ్గర'];
-  if ((hasAny(p, HOW_MANY) || (rateQ && !payQ && !topic && pairs.length === 1) || (hasAny(p, HAVE) && pairs.length === 1 && !hasAny(p, OFFER_WORDS))) && !(price && price.given) && (pairs.length === 1 || (pairs.length === 0 && numbers.length === 1))) {
+  if (topic !== 'inrask' && (hasAny(p, HOW_MANY) || (rateQ && !payQ && !topic && pairs.length === 1) || (hasAny(p, HAVE) && pairs.length === 1 && !hasAny(p, OFFER_WORDS))) && !(price && price.given) && (pairs.length === 1 || (pairs.length === 0 && numbers.length === 1))) {
     const from = pairs.length ? pairs[0].currency : null;
     const amount = pairs.length ? pairs[0].amount : numbers[0];
     let to = null;

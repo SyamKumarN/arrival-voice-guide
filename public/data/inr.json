@@ -1,0 +1,129 @@
+{
+ "version": "2026-12-12",
+ "labels": {
+  "yes": {
+   "icon": "✅",
+   "en": "Takes rupees",
+   "hi": "रुपये लेते हैं",
+   "te": "రూపాయలు తీసుకుంటారు"
+  },
+  "one_way": {
+   "icon": "⚠️",
+   "en": "One way only",
+   "hi": "सिर्फ़ एक तरफ़",
+   "te": "ఒక వైపు మాత్రమే"
+  },
+  "no": {
+   "icon": "❌",
+   "en": "Doesn't take rupees",
+   "hi": "रुपये नहीं लेते",
+   "te": "రూపాయలు తీసుకోరు"
+  },
+  "unconfirmed": {
+   "icon": "❔",
+   "en": "Not confirmed yet: ask at the counter, and carry US dollars or a card as backup",
+   "hi": "अभी पक्का नहीं: काउंटर पर पूछें, और बैकअप के लिए US डॉलर या कार्ड रखें",
+   "te": "ఇంకా నిర్ధారించలేదు: కౌంటర్ వద్ద అడగండి, బ్యాకప్‌గా US డాలర్లు లేదా కార్డ్ ఉంచుకోండి"
+  }
+ },
+ "no_confirmed_tip": {
+  "en": "Carry US dollars or a forex card. Many counters here may not take rupees.",
+  "hi": "US डॉलर या फ़ॉरेक्स कार्ड साथ रखें। यहाँ कई काउंटर शायद रुपये न लें।",
+  "te": "US డాలర్లు లేదా ఫారెక్స్ కార్డ్ ఉంచుకోండి. ఇక్కడ చాలా కౌంటర్లు రూపాయలు తీసుకోకపోవచ్చు."
+ },
+ "airports": {
+  "BKK": {
+   "show_no_confirmed_tip": false,
+   "counters": [
+    {
+     "name": "SuperRich Thailand (Suvarnabhumi, B Floor, Airport Rail Link level)",
+     "inr": "yes",
+     "source": "Official rate board, Suvarnabhumi Airport branch",
+     "checked": "2026-12-09",
+     "detail": {
+      "en": "Buys rupee notes (₹500 down to ₹5)",
+      "hi": "रुपये के नोट खरीदते हैं (₹500 से ₹5 तक)",
+      "te": "రూపాయి నోట్లు కొంటారు (₹500 నుండి ₹5 వరకు)"
+     }
+    },
+    {
+     "name": "Kasikornbank",
+     "inr": "unconfirmed",
+     "source": "Official rate page did not list rupees",
+     "checked": "2026-12-09"
+    },
+    {
+     "name": "Value Plus",
+     "inr": "unconfirmed",
+     "source": "Official website not working",
+     "checked": "2026-12-09"
+    }
+   ]
+  },
+  "DXB": {
+   "show_no_confirmed_tip": true,
+   "counters": [
+    {
+     "name": "Al Rostamani Exchange",
+     "inr": "yes",
+     "source": "Official website FAQ (company-wide, not airport-specific)",
+     "checked": "2026-12-09",
+     "detail": {
+      "en": "Exchanges rupees, subject to availability at the branch",
+      "hi": "रुपये बदलते हैं, ब्रांच में उपलब्धता के हिसाब से",
+      "te": "రూపాయలు మారుస్తారు, బ్రాంచ్‌లో అందుబాటును బట్టి"
+     }
+    },
+    {
+     "name": "Travelex",
+     "inr": "unconfirmed",
+     "source": "Official website",
+     "checked": "2026-12-09",
+     "detail": {
+      "en": "Sells rupees; buying rupees not stated",
+      "hi": "रुपये बेचते हैं; रुपये खरीदने की बात नहीं लिखी",
+      "te": "రూపాయలు అమ్ముతారు; రూపాయలు కొంటారని చెప్పలేదు"
+     }
+    },
+    {
+     "name": "Al Ansari Exchange",
+     "inr": "unconfirmed",
+     "source": "Official website",
+     "checked": "2026-12-09",
+     "detail": {
+      "en": "Website shows sending money to India, not changing rupee cash",
+      "hi": "वेबसाइट पर भारत पैसे भेजने की बात है, रुपये का कैश बदलने की नहीं",
+      "te": "వెబ్‌సైట్‌లో భారత్‌కి డబ్బు పంపడం గురించి ఉంది, రూపాయి క్యాష్ మార్చడం గురించి కాదు"
+     }
+    }
+   ],
+   "note": {
+    "en": "Al Rostamani Exchange says on its website that it exchanges rupees at its branches, subject to availability. We haven't confirmed a branch at this airport.",
+    "hi": "अल रोस्तमानी एक्सचेंज अपनी वेबसाइट पर कहता है कि वह अपनी ब्रांचों में रुपये बदलता है, उपलब्धता के हिसाब से। हमने इस एयरपोर्ट पर उसकी कोई ब्रांच पक्की नहीं की है।",
+    "te": "అల్ రోస్తమాని ఎక్స్ఛేంజ్ తన బ్రాంచ్‌లలో రూపాయలు మారుస్తుందని, అందుబాటును బట్టి, తన వెబ్‌సైట్‌లో చెబుతోంది. ఈ ఎయిర్‌పోర్ట్‌లో దాని బ్రాంచ్ ఉందని మేము నిర్ధారించలేదు."
+   }
+  },
+  "SIN": {
+   "show_no_confirmed_tip": true,
+   "counters": [
+    {
+     "name": "Travelex (Changi)",
+     "inr": "unconfirmed",
+     "source": "Official Changi store currency list",
+     "checked": "2026-12-09",
+     "detail": {
+      "en": "Sells rupees; buying rupees not stated",
+      "hi": "रुपये बेचते हैं; रुपये खरीदने की बात नहीं लिखी",
+      "te": "రూపాయలు అమ్ముతారు; రూపాయలు కొంటారని చెప్పలేదు"
+     }
+    },
+    {
+     "name": "Prosegur Change (Changi)",
+     "inr": "unconfirmed",
+     "source": "No Singapore rate list found on the official website",
+     "checked": "2026-12-09"
+    }
+   ]
+  }
+ }
+}

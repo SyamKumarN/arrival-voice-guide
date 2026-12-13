@@ -7,6 +7,9 @@ import { normalise } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
 import { handle, initialState, afterEmergencyCard, snapshot, restore } from '../public/js/dialog.js';
 import { say, ui } from '../public/js/phrases.js';
+import { inrLines, inrLabel } from '../public/js/inr.js';
+import { readFileSync } from 'node:fs';
+const assets = JSON.parse(readFileSync(new URL('../public/assets.json', import.meta.url), 'utf8'));
 
 const num = (s) => {
   const n = findNumbers(splitJoined(normalise(s).tokens));
@@ -350,6 +353,43 @@ export const PRICE_CASES = [
 
 // ---------- 4. Full conversations ----------
 export const FLOW_CASES = [
+  // ---- Finale: Accepts INR? ----
+  {
+    name: 'Accepts INR? with no airport: ask the airport, then answer the rupees question for Bangkok',
+    lang: 'en-IN',
+    turns: [
+      ['Can I change rupees here?', { kind: 'ask', expecting: 'airport', topic: 'inrask' }],
+      ['Bangkok', { airport: 'BKK', topic: 'inrask', has: 'SuperRich' }],
+    ],
+  },
+  {
+    name: 'Accepts INR? mid-route (Dubai T3, exchange): answered from the file, the route stays, "next" carries on',
+    lang: 'en-IN',
+    turns: [
+      ['Dubai terminal 3 change money', {}],
+      ['yes', { mode: 'route', step: 0 }],
+      ['Can I change rupees here?', { topic: 'inrask', mode: 'route', step: 0, has: 'Al Rostamani' }],
+      ['next', { kind: 'step', step: 1 }],
+    ],
+  },
+  {
+    name: 'Accepts INR? in Telugu at Bangkok, then the staff card and emergency still work',
+    lang: 'te-IN',
+    turns: [
+      ['బ్యాంకాక్', { airport: 'BKK' }],
+      ['ఇక్కడ రూపాయలు మార్చవచ్చా?', { topic: 'inrask', lang: 'te-IN', has: 'సూపర్‌రిచ్' }],
+      ['ask staff', { kind: 'staff' }],
+      ['నా పిల్లవాడు తప్పిపోయాడు', { topic: 'emergency' }],
+    ],
+  },
+  {
+    name: 'Accepts INR? in Hindi at Bengaluru: rupees are local money',
+    lang: 'hi-IN',
+    turns: [
+      ['बेंगलुरु', { airport: 'BLR' }],
+      ['क्या यहाँ रुपये बदल सकते हैं?', { topic: 'inrask', lang: 'hi-IN', has: 'लोकल करेंसी' }],
+    ],
+  },
   // ---- Phone test of 06a0c0b: sound-alike words ----
   {
     name: 'Sound-alike (Telugu chosen, Dubai T3): "ఐ యామ్ నాట్ షో విచ్ టర్నల్" → English terminal doubt, no airport question',
@@ -1045,6 +1085,37 @@ export function runSuite(data, rates) {
     st = handle(st, 'I need a taxi', data, rates).state;
     const r = handle(st, 'ask staff', data, rates);
     check('emergency flow', 'after the emergency, a new taxi route → Ask staff opens the taxi card', r.reply.staff && r.reply.staff.intent === 'taxi', JSON.stringify(r.reply.staff));
+  }
+
+  // Accepts INR? cards: one line per company, only from the checked file; anything not in it is ❔
+  {
+    const inr = data.inr;
+    const counter = (ap, id) => data.airports[ap].counters.find((c) => c.id === id);
+    const st = (ap, id) => inrLines(inr, ap, counter(ap, id)).map((l) => l.status).join(',');
+    check('accepts inr', 'BKK basement card: SuperRich ✅, Happy Rich ❔, Value Plus ❔', st('BKK', 'bkk-basement') === 'yes,unconfirmed,unconfirmed', st('BKK', 'bkk-basement'));
+    check('accepts inr', 'BKK bank kiosks card: Kasikorn ❔, SCB ❔', st('BKK', 'bkk-kiosks') === 'unconfirmed,unconfirmed', st('BKK', 'bkk-kiosks'));
+    const sr = inrLines(inr, 'BKK', counter('BKK', 'bkk-basement'))[0];
+    check('accepts inr', 'SuperRich line has its source and checked date', sr.source === 'Official rate board, Suvarnabhumi Airport branch' && sr.checked === '2026-12-09', JSON.stringify(sr));
+    const scb = inrLines(inr, 'BKK', counter('BKK', 'bkk-kiosks'))[1];
+    check('accepts inr', 'SCB (not in the file) is ❔ with no source', scb.status === 'unconfirmed' && !scb.source, JSON.stringify(scb));
+    for (const ap of ['DXB', 'SIN']) {
+      const all = data.airports[ap].counters.flatMap((c) => inrLines(inr, ap, c));
+      check('accepts inr', `${ap}: every counter card shows ❔ (nothing confirmed)`, all.length === data.airports[ap].counters.length && all.every((l) => l.status === 'unconfirmed'), all.map((l) => l.status).join(','));
+    }
+    const tvx = inrLines(inr, 'DXB', counter('DXB', 'dxb-t3-travelex'))[0];
+    check('accepts inr', 'DXB Travelex card: "Official website, 9 Dec 2026" source', tvx.source === 'Official website' && tvx.checked === '2026-12-09', JSON.stringify(tvx));
+    check('accepts inr', 'SIN "Travelex (Changi)" matches our Travelex', inrLines(inr, 'SIN', counter('SIN', 'sin-t1-travelex'))[0].source === 'Official Changi store currency list');
+    check('accepts inr', 'Delhi and Bengaluru cards: no INR line (rupees are local)', inrLines(inr, 'DEL', data.airports.DEL.counters[0]).length === 0 && inrLines(inr, 'BLR', data.airports.BLR.counters[0]).length === 0);
+    check('accepts inr', 'no file → nothing claimed', inrLines(null, 'BKK', counter('BKK', 'bkk-basement')).length === 0);
+    for (const l of ['en', 'hi', 'te']) check('accepts inr', `labels in ${l}: ✅ ⚠️ ❌ ❔`, ['yes', 'one_way', 'no', 'unconfirmed'].every((k) => inrLabel(inr, k, l).text.length > 3));
+    const raw = JSON.stringify(inr);
+    check('accepts inr', 'the public copy has no _about, build notes or emails', !raw.includes('_about') && !raw.includes('build_notes') && !/email/i.test(raw));
+    check('accepts inr', 'saved for offline use ("Save for my trip" stores /data/inr.json)', assets.includes('/data/inr.json'));
+    check('accepts inr', 'Dubai shows the no-confirmed tip and the Al Rostamani line', inr.airports.DXB.show_no_confirmed_tip === true && /Al Rostamani/.test(inr.airports.DXB.note.en) && inr.airports.DXB.note.hi && inr.airports.DXB.note.te);
+    for (const [q, t] of [['Can I pay the taxi in rupees?', 'dcc'], ['change 100 dollars to rupees', null], ['I need a SIM for my phone', null]]) {
+      const p = parse(q, {});
+      check('accepts inr', `"${q}" is not an Accepts INR? question`, p.topic !== 'inrask' && (t === null || p.topic === t), String(p.topic));
+    }
   }
 
   // Which rates the phone uses: the server's sample never replaces live rates saved on the phone

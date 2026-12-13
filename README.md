@@ -23,7 +23,7 @@ Beyond the route, it handles the moments that cost travellers money:
   - "What should I do first?" gives the order of things.
   - Emergencies get the safety reply and help card straight away, whatever else is going on: a lost child, medical help, a robbery, or feeling unsafe.
   - The reply follows the language you speak in.
-- **Golden test set:** 224 traveller questions (672 checks across English, Hindi and Telugu), including broken grammar and single words, in English, Hindi and Telugu (`tests/golden.js`), run with the rules in `npm test` and against the live AI before each release.
+- **Golden test set:** 230 traveller questions (690 checks across English, Hindi and Telugu), including broken grammar and single words, in English, Hindi and Telugu (`tests/golden.js`), run with the rules in `npm test` and against the live AI before each release.
 - **Talking naturally:**
   - It greets you back.
   - "I don't understand, there are two ways" repeats the current step with the sign to follow, and never moves you on.
@@ -79,6 +79,8 @@ The microphone works on `localhost` and over `https`. Chrome blocks it on a plai
 
 When you don't know your terminal, the question gives a hint, such as "Emirates uses Terminal 3". Counters whose rates haven't been compared yet are shown as "Exchange counter", not "Best option", with a note to check the board.
 
+**Accepts INR?** Each exchange counter card at Dubai, Singapore and Bangkok shows whether it takes Indian rupees: ✅ takes rupees, ⚠️ one way only, ❌ doesn't take rupees, or ❔ not confirmed yet, with the source and the date it was checked. The answers come only from `public/data/inr.json`; a counter that isn't in it is ❔, and the AI never decides this. Ask "Can I change rupees here?" (or in Hindi or Telugu) and the guide names the counters that take rupees first, or, if none is confirmed, says to carry US dollars or a forex card. In Delhi and Bengaluru it says rupees are the local money.
+
 The data is plain text in `public/data/airports.json`. Where something isn't confirmed, the guide says to ask at the info desk instead of guessing. Signs change, so check them on the day.
 
 ## No-key behaviour
@@ -108,11 +110,11 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 
 ## Tests
 
-`npm test` runs 2,305 checks, all without keys or network:
+`npm test` runs 2,347 checks, all without keys or network:
 - **Unit tests:**
   - **Parser (301 sentences in English, Hindi, Hinglish and Telugu):** off-topic requests, advice topics, yes/no, and spoken number variants (మూడ్, త్రీ, वन, टू).
   - **Numbers (18) and the price check (9).**
-  - **Conversation flows (129):** includes the phone-test cases, such as switching from Dubai tips to "Bengaluru T1, where is the ATM?", "how many dirhams for 500 dollars?", "nobody is here" and flight-mode help.
+  - **Conversation flows (133):** includes the phone-test cases, such as switching from Dubai tips to "Bengaluru T1, where is the ATM?", "how many dirhams for 500 dollars?", "nobody is here" and flight-mode help.
 - **Scenario matrix:** 980 conversations, one for every airport (5) × language style (4) × scenario (49). The scenarios cover:
   - **Routes:** exchange with confirm, missing airport, missing terminal, confirm "no", SIM, taxi, metro, the full route to the receipt step and the money tips.
   - **Commands:** next/repeat/back/can't find, the price check, I'm lost, ask staff.
@@ -131,8 +133,9 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 - **AI fallback (102), with no key and no network:** every intent on the fixed list maps to an answer from the app's own data. Off-list values, such as an invented airport, are dropped. With no key, the route says "key not set", and the rate limit holds.
 - **Content checks (20):** money tips and traps stay under 15 words in every language, every tip list has the same length in every language, and there's a staff-card question for every topic in Arabic, Thai, Hindi, English and Telugu.
 - **Refresh and short answers (13):** a refresh carries on from the saved trip; short answers to the question just asked are understood.
-- **Page loads (11):** every browser file passes a syntax check.
-- **Golden set (672):** the 224 traveller questions × English, Hindi and Telugu, end to end.
+- **Page loads (12):** every browser file passes a syntax check.
+- **Accepts INR? (19):** every Dubai, Singapore and Bangkok counter card gets its line from the checked file only (anything not in it is ❔), with source and date; the labels exist in all three languages; the public copy has no internal notes; the file is saved for offline use; rate, payment and SIM questions are not mistaken for it.
+- **Golden set (690):** the 230 traveller questions × English, Hindi and Telugu, end to end.
 
 Offline support was checked in headless Chrome: the server was stopped mid-test and the whole flow still worked from the phone's storage.
 
@@ -142,8 +145,8 @@ A manual test checklist for a phone is in [docs/phone-test-checklist.md](docs/ph
 
 ```
 public/            the app (static files)
-  data/            airports.json, rates-sample.json
-  js/              parser, numbers, dialog, decide, price, phrases
+  data/            airports.json, inr.json (Accepts INR?), rates-sample.json
+  js/              parser, numbers, dialog, decide, price, phrases, inr
   sw.js            offline support ("Save for my trip")
   manifest.webmanifest, icons/   installable app
 lib/core.js        API logic: config, rates, optional voice and Q&A

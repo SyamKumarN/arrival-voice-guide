@@ -9,6 +9,7 @@ import { pick, short } from './js/text.js';
 import { createListener } from './js/listen.js';
 import { formToParsed, buildContext } from './js/understand.js';
 import { buildRoute } from './js/decide.js';
+import { inrLines, inrLabel } from './js/inr.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -40,6 +41,7 @@ async function getJSON(url, ms = 4000) {
 
 async function load() {
   app.data = await getJSON('data/airports.json');
+  try { app.data.inr = await getJSON('data/inr.json'); } catch { app.data.inr = null; }   // no file: every counter shows ❔
   try {
     const live = await getJSON('/api/rates');
     if (!live || !live.rates || !live.rates.AED) throw new Error('bad rates');
@@ -483,6 +485,21 @@ function render() {
       loc.textContent = pick(route.counter.location, lang);
       b.append(loc);
       if (unmeasured) { const n = document.createElement('span'); n.textContent = L.notMeasured; b.append(n); }
+      // Accepts INR? One line per company, from the checked file only (not in the file: ❔), with its source and date
+      for (const ln of inrLines(data.inr, state.airport, route.counter)) {
+        const lab = inrLabel(data.inr, ln.status, lang);
+        const row = document.createElement('span');
+        row.className = 'inr inr-' + ln.status;
+        row.textContent = `${lab.icon} ${ln.name ? pick(ln.name, lang) + ': ' : ''}${lab.text}` +
+          (ln.detail && ln.status !== 'unconfirmed' ? ` (${pick(ln.detail, lang)})` : '');
+        b.append(row);
+        if (ln.source || ln.checked) {
+          const src = document.createElement('span');
+          src.className = 'inr-source';
+          src.textContent = [ln.source, ln.checked ? checkedDate(ln.checked, lang) : ''].filter(Boolean).join(', ');
+          b.append(src);
+        }
+      }
       $('best').append(b);
     }
     $('checked').textContent = route.pendingData ? L.pending

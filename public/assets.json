@@ -15,6 +15,7 @@
   "/js/dialog.js",
   "/data/airports.json",
   "/data/rates-sample.json",
+  "/data/inr.json",
   "/js/listen.js",
   "/js/understand.js"
 ]
