@@ -599,7 +599,10 @@ function render() {
   $('apBtn').setAttribute('aria-label', L.selectAirport + (state.airport ? ': ' + apName(state.airport) : ''));
   $('apListbox').setAttribute('aria-label', L.selectAirport);
   const lb = $('apListbox'); lb.innerHTML = '';
-  for (const code of Object.keys(data.airports)) {
+  // Dropdown order: Delhi last (any airport not named here follows)
+  const AP_ORDER = ['DXB', 'LHR', 'SIN', 'BKK', 'DEL'];
+  const codes = AP_ORDER.filter((c) => data.airports[c]).concat(Object.keys(data.airports).filter((c) => !AP_ORDER.includes(c)));
+  for (const code of codes) {
     const li = document.createElement('li'); li.role = 'option'; li.setAttribute('role', 'option'); li.id = 'ap-' + code; li.dataset.code = code; li.tabIndex = -1;
     li.className = 'ap-opt' + (code === state.airport ? ' current' : ''); li.setAttribute('aria-selected', String(code === state.airport));
     li.textContent = apName(code); lb.append(li);

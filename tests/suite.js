@@ -1109,6 +1109,7 @@ export async function runSuite(data, rates) {
         check('london', `[${lang}] "Can I change rupees here?" at London → ❔ not confirmed, check at the counter`, o.reply.text.includes('❔') && o.reply.text.includes(CHECK[lang]), o.reply.text.slice(0, 160));
       }
       check('london', 'London counters: Accepts INR? line is ❔ (unconfirmed)', data.airports.LHR.counters.every((c) => inrLines(inr, 'LHR', c).every((l) => l.status === 'unconfirmed')) && inrLines(inr, 'LHR', data.airports.LHR.counters[0]).length === 1);
+      check('london', 'Airport dropdown order: Dubai, London Heathrow, Singapore, Bangkok, Delhi', /const AP_ORDER = \['DXB', 'LHR', 'SIN', 'BKK', 'DEL'\];/.test(mainSrc2()) && /for \(const code of codes\)/.test(mainSrc2()));
       // Bengaluru is no longer listed (its data is kept in data/archive/blr.json)
       check('london', 'Bengaluru is not in the airport list; its data is kept in the archive', !data.airports.BLR && Object.keys(data.airports).join(',') === 'DXB,LHR,DEL,SIN,BKK' && existsSync(new URL('../public/data/archive/blr.json', import.meta.url)));
       for (const lang of ['en-IN', 'hi-IN', 'te-IN']) {
