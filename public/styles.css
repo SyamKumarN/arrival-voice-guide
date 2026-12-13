@@ -374,3 +374,14 @@ body.rail-collapsed { --rail-w: 18px; }
 .dock-toggles input[type="checkbox"]:checked::after { transform: translateX(16px); }
 .dock-toggles input[type="checkbox"]:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .dock-toggles input, .dock-toggles input::after { transition: none; } }
+
+/* Tips on screen: first 3, then More tips */
+.tip-list { margin: 10px 0 0; padding-left: 22px; font-size: 16px; }
+.tip-list li { margin: 4px 0; }
+.more-tips { margin-top: 6px; border: 2px solid var(--brand); background: #fff; color: var(--brand); border-radius: 999px;
+  padding: 6px 16px; font-weight: 800; font-size: 15px; min-height: 44px; cursor: pointer; }
+/* FAQs in the side-bar Tips panel */
+.btn.faq-btn { grid-column: 1 / -1; background: #fff; color: var(--brand); border: 2px solid var(--brand); }
+.faq-list { grid-column: 1 / -1; display: grid; gap: 6px; max-height: 42vh; overflow-y: auto; }
+.faq-list[hidden] { display: none; }
+.btn.faq-q { min-height: 44px; font-size: 15px; text-align: left; justify-content: flex-start; background: #fff; border: 2px solid var(--line); color: var(--ink); }

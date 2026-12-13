@@ -1146,6 +1146,19 @@ export async function runSuite(data, rates) {
       const p = parse(t, { lang });
       check('language', `[${lang}] "${t}" still gives card tips`, p.command !== 'staff' && ['cards', 'forex', 'credit', 'debit'].includes(p.topic), JSON.stringify(p));
     }
+    // FAQs: 8 questions per language; each gets a real answer from the existing logic (no "didn't understand")
+    for (const lang of ['en-IN', 'hi-IN', 'te-IN']) {
+      const F = say(lang, 'faq');
+      check('language', `[${lang}] FAQs: title, More / Fewer tips, 8 questions`, F.title.length > 2 && F.more.length > 2 && F.fewer.length > 2 && F.q.length === 8);
+      for (const q of F.q) for (const where of ['none', 'DXB3']) {
+        let st = { ...initialState(), lang };
+        if (where === 'DXB3') st = { ...handle(st, 'dubai terminal 3', data, rates, { keepLang: true }).state, expecting: null };
+        const o = handle(st, q, data, rates, { keepLang: true });
+        check('language', `[${lang} ${where}] FAQ "${q}" is understood`, o.reply.kind !== 'unknown' && o.reply.kind !== 'offtopic' && o.state.lang === lang, o.reply.kind + ': ' + o.reply.text.slice(0, 50));
+      }
+      { const o = handle({ ...initialState(), lang }, F.q[0], data, rates, { keepLang: true });
+        check('language', `[${lang}] FAQ with no airport set asks which airport first`, o.state.expecting === 'airport'); }
+    }
     // Unclear short sentences: ask with two buttons (in the chosen language); clear ones and emergencies are answered straight away
     const atDelhi = (lang) => { let st = { ...initialState(), lang }; st = handle(st, 'delhi terminal 3', data, rates, { keepLang: true }).state; return { ...st, expecting: null }; };
     const ask = { cardchoice: 'cardAsk', taxichoice: 'taxiAsk', changechoice: 'changeAsk' };
@@ -1250,6 +1263,9 @@ export async function runSuite(data, rates) {
     check('ux', 'voice/offline notices sit inside the answer box, just after the answer', /id="reply"><\/p>\s*<p class="notice" id="notice" hidden><\/p>\s*<p class="offline-banner" id="offlineBanner"/.test(html));
     { const dock = html.slice(html.indexOf('<div class="dock">'), html.indexOf('id="repeatBtn"')); const foot = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
       check('ux', 'Hands-free / Speak slower switches sit in the bottom bar above Repeat / mic / Next, not in the footer', /id="staffBtn"[\s\S]*id="handsFree" checked[\s\S]*id="slower"/.test(dock) && !foot.includes('handsFree') && (html.match(/id="handsFree"/g) || []).length === 1 && (html.match(/id="slower"/g) || []).length === 1); }
+    check('ux', 'Tips on screen: first 3, then More tips (tap again to hide)', /id="tipList"[\s\S]*id="moreTipsBtn"/.test(talk) && /li\.hidden = i >= 3 && !app\.moreTips/.test(mainSrc2()) && /app\.moreTips = !app\.moreTips/.test(mainSrc2()));
+    check('ux', 'FAQs button and list sit in the side-bar Tips panel', /id="tipsPanel"[\s\S]*id="tFaq"[\s\S]*id="faqList"[\s\S]*?<\/div>\s*<\/div>/.test(html));
+    check('ux', 'an FAQ tap sends the question exactly as typed', /submit\(q, \{ keepLang: true \}\)/.test(mainSrc2()));
     check('ux', 'Previous chat has Clear chat with a Yes / No question', /id="history"[\s\S]*id="clearChatBtn"[\s\S]*id="clearConfirm"[\s\S]*id="clearYes"[\s\S]*id="clearNo"[\s\S]*<\/details>/.test(html));
     { const m = mainSrc2(); const y = m.slice(m.indexOf("$('clearYes').onclick"), m.indexOf("$('prevChatBtn').onclick"));
       check('ux', 'Clear chat Yes keeps airport, terminal, route and saved trip (only the history changes)', y.includes('app.history') && !/state\.|submit\(|store\.set|clearTrip|restart/.test(y.replace('rememberTrip()', ''))); }

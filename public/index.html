@@ -57,6 +57,9 @@
       <p class="reply" id="reply"></p>
       <p class="notice" id="notice" hidden></p>
       <p class="offline-banner" id="offlineBanner" role="status" hidden></p>
+      <!-- The tips on screen: first 3, then More tips shows the rest -->
+      <ol class="tip-list" id="tipList" hidden></ol>
+      <button type="button" class="more-tips" id="moreTipsBtn" aria-expanded="false" hidden></button>
       <!-- Bottom of the answer box: Can't find it (red outline) and the speaker (tap to read aloud, tap again to stop) -->
       <button type="button" class="cant" id="cantBtn"></button>
       <button type="button" class="speak-btn" id="speakBtn">🔊</button>
@@ -135,6 +138,8 @@
   <div class="quick-panel tips-panel" id="tipsPanel" hidden>
     <button type="button" class="btn traps-btn" id="tTraps"></button>
     <button type="button" class="btn tips-btn" id="tTips"></button>
+    <button type="button" class="btn faq-btn" id="tFaq" aria-expanded="false"></button>
+    <div class="faq-list" id="faqList" hidden></div>
   </div>
   <!-- The type box: opened from the keyboard button (and by "Something else" or when voice is offline) -->
   <div class="type-panel" id="typePanel" hidden>

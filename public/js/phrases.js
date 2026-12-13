@@ -805,6 +805,16 @@ const CLARIFY = {
     taxiAsk: 'టాక్సీ స్టాండ్‌కి దారి కావాలా, లేక టాక్సీ సమస్యలో సహాయం కావాలా?', changeAsk: 'డబ్బు మార్చాలా?',
     choice: { staffCard: 'స్టాఫ్ కార్డ్', cardTips: 'కార్డ్ చిట్కాలు', taxiStand: 'టాక్సీ స్టాండ్', taxiHelp: 'టాక్సీ సహాయం', changeMoney: 'అవును, డబ్బు మార్చాలి', other: 'ఇంకేదైనా' } },
 };
+// FAQ questions (side bar): sent to the guide exactly as typed. More tips / Fewer tips labels.
+const FAQ = {
+  en: { title: 'FAQs', more: 'More tips', fewer: 'Fewer tips', q: ['Where can I change money?', 'Which counters take rupees?', 'Is this rate fair?', 'Where can I buy a SIM?',
+    'Where is the taxi stand?', "I'm not sure which terminal", 'I have a connecting flight', 'I need help'] },
+  hi: { title: 'सवाल-जवाब', more: 'और सलाह', fewer: 'कम सलाह', q: ['पैसे कहाँ बदल सकती हूँ?', 'कौन से काउंटर रुपये लेते हैं?', 'क्या यह रेट सही है?', 'सिम कहाँ मिलेगा?',
+    'टैक्सी स्टैंड कहाँ है?', 'मुझे टर्मिनल पता नहीं', 'मेरी कनेक्टिंग फ़्लाइट है', 'मुझे मदद चाहिए'] },
+  te: { title: 'తరచు ప్రశ్నలు', more: 'మరిన్ని చిట్కాలు', fewer: 'తక్కువ చిట్కాలు', q: ['డబ్బు ఎక్కడ మార్చుకోవచ్చు?', 'ఏ కౌంటర్లు రూపాయలు తీసుకుంటాయి?', 'ఈ రేటు సరైనదేనా?', 'సిమ్ ఎక్కడ కొనవచ్చు?',
+    'టాక్సీ స్టాండ్ ఎక్కడ ఉంది?', 'ఏ టెర్మినల్ అని తెలియదు', 'నాకు కనెక్టింగ్ ఫ్లైట్ ఉంది', 'నాకు సహాయం కావాలి'] },
+};
+for (const l of Object.keys(FAQ)) { T[l].faq = FAQ[l]; }
 for (const l of Object.keys(CLARIFY)) { const c = CLARIFY[l]; T[l].cardAsk = c.cardAsk; T[l].taxiAsk = c.taxiAsk; T[l].changeAsk = c.changeAsk; T[l].clarifyChoice = c.choice; }
 // Doesn't know the airport
 const AIRPORT_UNSURE = {

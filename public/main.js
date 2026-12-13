@@ -3,7 +3,7 @@
 
 import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
-import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP } from './js/phrases.js';
+import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
 import { pick, short } from './js/text.js';
 import { createListener } from './js/listen.js';
@@ -174,6 +174,7 @@ function showAnswer() { document.querySelector('.talk').scrollIntoView({ block: 
 // Side-bar panels: only one open at a time; tapping the same icon again closes it
 const PANELS = { typePanel: 'railKeys', quickPanel: 'railQuick', tipsPanel: 'railTips' };
 function closePanels(except) {
+  if (except !== 'tipsPanel') { $('faqList').hidden = true; $('tFaq').setAttribute('aria-expanded', 'false'); }
   for (const [panel, icon] of Object.entries(PANELS)) {
     if (panel === except) continue;
     $(panel).hidden = true; $(icon).setAttribute('aria-expanded', 'false');
@@ -487,6 +488,26 @@ function render() {
   $('clearChatBtn').textContent = L.clearChat; $('clearAsk').textContent = L.clearAsk;
   $('clearYes').textContent = L.yes; $('clearNo').textContent = L.no;
   $('tTips').textContent = L.tipsBtn; $('tTraps').textContent = L.trapsBtn;
+  // FAQs (side bar): the 8 questions in the chosen language
+  const F = say(lang, 'faq');
+  $('tFaq').textContent = F.title;
+  const fl = $('faqList'); fl.innerHTML = '';
+  for (const q of F.q) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn faq-q'; b.textContent = q;
+    b.onclick = () => { closePanels(); submit(q, { keepLang: true }); showAnswer(); };
+    fl.append(b);
+  }
+  // The tips on screen: first 3, then "More tips" shows the rest (tap again to hide)
+  const tl = $('tipList'); tl.innerHTML = '';
+  const tipsOn = state.mode === 'tips' && state.tips && state.tips.key;
+  if (tipsOn && app.tipsKey !== state.tips.key) { app.tipsKey = state.tips.key; app.moreTips = false; }   // a new list starts folded
+  if (!tipsOn) app.tipsKey = null;
+  const allTips = tipsOn ? tipList(state.tips.key, lang) : [];
+  tl.hidden = !allTips.length;
+  allTips.forEach((t, i) => { const li = document.createElement('li'); li.textContent = t; if (i >= 3) li.className = 'extra'; li.hidden = i >= 3 && !app.moreTips; tl.append(li); });
+  $('moreTipsBtn').hidden = allTips.length <= 3;
+  $('moreTipsBtn').textContent = app.moreTips ? F.fewer : F.more;
+  $('moreTipsBtn').setAttribute('aria-expanded', String(!!app.moreTips));
   for (const [id, label] of [['railMic', L.railSpeak], ['railKeys', L.railType], ['railQuick', L.railQuick], ['railTips', L.railTips], ['railAsk', L.askStaff], ['typeClose', L.closeType]]) { $(id).setAttribute('aria-label', label); $(id).title = label; }
   $('railToggle').setAttribute('aria-label', $('rail').classList.contains('collapsed') ? L.railShow : L.railHide);
   $('qExchange').textContent = L.dest.exchange; $('qSim').textContent = L.dest.sim; $('qTaxi').textContent = L.dest.taxi; $('qEmergency').textContent = L.emergencyBtn;
@@ -824,6 +845,8 @@ function bind() {
   $('railTips').onclick = () => togglePanel('tipsPanel');
   $('railAsk').onclick = () => { closePanels(); submit('ask staff', { keepLang: true }); };
   $('tTips').onclick = () => { closePanels(); $('tipsBtn').click(); };
+  $('tFaq').onclick = () => { const l = $('faqList'); l.hidden = !l.hidden; $('tFaq').setAttribute('aria-expanded', String(!l.hidden)); };
+  $('moreTipsBtn').onclick = () => { app.moreTips = !app.moreTips; render(); };
   $('tTraps').onclick = () => { closePanels(); $('trapsBtn').click(); };
   const quick = (text) => () => { closePanels(); submit(text, { keepLang: true }); };
   $('qExchange').onclick = quick('change money'); $('qSim').onclick = quick('sim card'); $('qTaxi').onclick = quick('taxi'); $('qEmergency').onclick = quick('emergency');
