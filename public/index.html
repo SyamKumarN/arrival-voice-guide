@@ -52,14 +52,24 @@
     <section class="place" id="place" aria-live="polite"></section>
 
     <section class="card talk" aria-live="polite">
+      <p class="mic-hint" id="micHint"></p>
       <p class="heard" id="heard" hidden><span class="label" id="youSaidLabel"></span> <span id="heardText"></span></p>
       <p class="reply" id="reply"></p>
+      <p class="notice" id="notice" hidden></p>
+      <p class="offline-banner" id="offlineBanner" role="status" hidden></p>
       <!-- Bottom of the answer box: Can't find it (red outline) and the speaker (tap to read aloud, tap again to stop) -->
       <button type="button" class="cant" id="cantBtn"></button>
       <button type="button" class="speak-btn" id="speakBtn">🔊</button>
-      <details class="history" id="history" hidden><summary id="historyTitle"></summary><ol id="historyList"></ol></details>
-      <p class="notice" id="notice" hidden></p>
-      <p class="offline-banner" id="offlineBanner" role="status" hidden></p>
+      <details class="history" id="history" hidden><summary id="historyTitle"></summary><ol id="historyList"></ol>
+        <button type="button" class="clear-chat" id="clearChatBtn"></button>
+        <div class="confirm" id="clearConfirm" role="alertdialog" aria-labelledby="clearAsk" hidden>
+          <p id="clearAsk"></p>
+          <div class="confirm-actions">
+            <button type="button" class="btn primary" id="clearYes"></button>
+            <button type="button" class="btn" id="clearNo"></button>
+          </div>
+        </div>
+      </details>
       <!-- Tap choices for whatever was just asked (airport, terminal, yes/no, next tip) -->
       <div class="choices" id="choices"></div>
     </section>
@@ -68,7 +78,6 @@
       <button type="button" class="btn strong" id="prevChatBtn"></button>
       <button type="button" class="btn save-btn" id="saveBtn"></button>
     </div>
-    <p class="mic-hint" id="micHint"></p>
 
     <section class="card save" id="savePanel" hidden aria-live="polite">
       <p id="saveStatus"></p>

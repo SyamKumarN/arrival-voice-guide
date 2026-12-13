@@ -484,6 +484,8 @@ function render() {
   $('speakBtn').setAttribute('aria-label', app.status === 'speaking' ? L.stopReading : L.readAgain);
   $('speakBtn').title = $('speakBtn').getAttribute('aria-label');
   $('railAskLabel').textContent = L.railAsk; $('micHint').textContent = L.micLabel;
+  $('clearChatBtn').textContent = L.clearChat; $('clearAsk').textContent = L.clearAsk;
+  $('clearYes').textContent = L.yes; $('clearNo').textContent = L.no;
   $('tTips').textContent = L.tipsBtn; $('tTraps').textContent = L.trapsBtn;
   for (const [id, label] of [['railMic', L.railSpeak], ['railKeys', L.railType], ['railQuick', L.railQuick], ['railTips', L.railTips], ['railAsk', L.askStaff], ['typeClose', L.closeType]]) { $(id).setAttribute('aria-label', label); $(id).title = label; }
   $('railToggle').setAttribute('aria-label', $('rail').classList.contains('collapsed') ? L.railShow : L.railHide);
@@ -778,6 +780,15 @@ function bind() {
   $('restartNo').onclick = () => { $('restartConfirm').hidden = true; $('restartBtn').focus(); };
   $('restartYes').onclick = () => { $('restartConfirm').hidden = true; app.lastPrice = null; submit('start over', { keepLang: true }); };
   // Previous chat: open or close the earlier conversation
+  // Clear chat: asks first; Yes clears only the earlier conversation (airport, terminal, route and saved trip stay)
+  $('clearChatBtn').onclick = () => { $('clearConfirm').hidden = false; $('clearNo').focus(); };
+  $('clearNo').onclick = () => { $('clearConfirm').hidden = true; $('clearChatBtn').focus(); };
+  $('clearYes').onclick = () => {
+    $('clearConfirm').hidden = true;
+    app.history = (app.history || []).slice(-1);   // keep only the answer on screen now
+    $('history').open = false;
+    rememberTrip(); render();
+  };
   $('prevChatBtn').onclick = () => { const h = $('history'); h.open = !h.open; if (h.open) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   // Read the current answer aloud again (the phone's own voice works offline); tap again to stop
   $('speakBtn').onclick = () => {

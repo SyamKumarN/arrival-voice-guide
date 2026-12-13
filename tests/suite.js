@@ -1209,7 +1209,12 @@ export async function runSuite(data, rates) {
       /id="cantBtn"><\/button>\s*<button type="button" class="speak-btn" id="speakBtn">/.test(talk) && !dock.includes('id="cantBtn"') && dock.includes('id="staffBtn"') && (html.match(/id="cantBtn"/g) || []).length === 1);
     check('ux', 'top row in flag order: Traps (saffron), Money tips (white), Start over (green)',
       html.indexOf('id="trapsBtn"') < html.indexOf('id="tipsBtn"') && html.indexOf('id="tipsBtn"') < html.indexOf('id="restartBtn"') && /class="btn traps-btn" id="trapsBtn"/.test(html) && /class="btn restart-btn" id="restartBtn"/.test(html));
-    check('ux', '"Hands-free · speak slowly" sits just below Previous chat / Save', /id="saveBtn"[\s\S]{0,40}<\/div>\s*<p class="mic-hint" id="micHint">/.test(html));
+    check('ux', '"Hands-free · please speak slowly" sits at the top of the answer box', /<section class="card talk"[^>]*>\s*<p class="mic-hint" id="micHint">/.test(html) && (html.match(/id="micHint"/g) || []).length === 1);
+    check('ux', 'voice/offline notices sit inside the answer box, just after the answer', /id="reply"><\/p>\s*<p class="notice" id="notice" hidden><\/p>\s*<p class="offline-banner" id="offlineBanner"/.test(html));
+    check('ux', 'Previous chat has Clear chat with a Yes / No question', /id="history"[\s\S]*id="clearChatBtn"[\s\S]*id="clearConfirm"[\s\S]*id="clearYes"[\s\S]*id="clearNo"[\s\S]*<\/details>/.test(html));
+    { const m = mainSrc2(); const y = m.slice(m.indexOf("$('clearYes').onclick"), m.indexOf("$('prevChatBtn').onclick"));
+      check('ux', 'Clear chat Yes keeps airport, terminal, route and saved trip (only the history changes)', y.includes('app.history') && !/state\.|submit\(|store\.set|clearTrip|restart/.test(y.replace('rememberTrip()', ''))); }
+    for (const l of ['en-IN', 'hi-IN', 'te-IN']) { const L = ui(l); check('ux', `[${l}] says "please speak slowly"; Clear chat labels`, /please speak slowly|कृपया धीरे|దయచేసి నెమ్మదిగా/.test(L.micLabel) && L.clearChat.length > 2 && /\?$/.test(L.clearAsk), L.micLabel); }
     check('ux', 'side bar has its own Ask icon for the staff card', html.includes('id="railAsk"') && /\$\('railAsk'\)\.onclick = \(\) => \{ closePanels\(\); submit\('ask staff'/.test(mainSrc2()));
     check('ux', 'side bar: one panel at a time, same icon closes it (keyboard, quick buttons, tips)',
       /const PANELS = \{ typePanel: 'railKeys', quickPanel: 'railQuick', tipsPanel: 'railTips' \}/.test(mainSrc2()) && /railTips'\)\.onclick = \(\) => togglePanel\('tipsPanel'\)/.test(mainSrc2()) && /railQuick'\)\.onclick = \(\) => togglePanel\('quickPanel'\)/.test(mainSrc2()));

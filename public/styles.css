@@ -118,8 +118,8 @@ h1 { font-size: 32px; font-weight: 800; letter-spacing: -.015em; color: var(--br
   display: grid; place-items: center; padding: 0; box-shadow: 0 3px 10px rgba(91, 63, 184, .35);
 }
 .speak-btn.on { background: #fff; color: var(--brand); }
-/* "Hands-free · speak slowly": big and high-contrast, under Previous chat / Save */
-.mic-hint { margin: -2px 0 0; text-align: center; font-size: 17px; font-weight: 800; color: var(--ink);
+/* "Hands-free · please speak slowly": big and high-contrast, at the top of the answer box */
+.mic-hint { margin: 0 0 10px; text-align: center; font-size: 17px; font-weight: 800; color: var(--ink);
   background: #fff; border: 2px solid var(--brand); border-radius: 12px; padding: 8px 12px; }
 .btn.restart-btn { background: #137a0b; border-color: #0d5c08; color: #fff; }
 .btn.restart-btn:hover:not(:disabled) { background: #0f6609; }
@@ -357,3 +357,8 @@ body.rail-collapsed { --rail-w: 18px; }
 /* Can't find it: inside the answer box, bottom row, beside the speaker */
 .card.talk .cant { position: absolute; right: 74px; bottom: 15px; background: #fff; border: 2px solid var(--bad); color: var(--bad); min-height: 44px; font-size: 15px; padding: 8px 16px; box-shadow: 0 2px 0 var(--bad-soft); }
 .card.talk .cant:hover:not(:disabled) { background: var(--bad-soft); }
+
+/* Clear chat: inside Previous chat; asks Yes / No first */
+.clear-chat { margin-top: 8px; border: 2px solid var(--bad); background: #fff; color: var(--bad); border-radius: 999px;
+  padding: 6px 16px; font-weight: 800; font-size: 15px; min-height: 44px; cursor: pointer; }
+.history .confirm { margin-top: 8px; }
