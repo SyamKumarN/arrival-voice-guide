@@ -495,3 +495,8 @@ body.rail-collapsed { --rail-w: 18px; }
   .top h1 { font-size: 34px; }
   .top .sub { font-size: 16px; }
 }
+
+/* The header stays at the top while scrolling (like the bottom bar at the bottom); content scrolls between them */
+.top { position: sticky; top: 0; z-index: 4; }
+html { scroll-padding-top: 80px; }   /* anything scrolled into view lands below the header */
+@media (min-width: 900px) { html { scroll-padding-top: 150px; } }

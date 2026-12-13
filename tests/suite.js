@@ -1209,6 +1209,7 @@ export async function runSuite(data, rates) {
         const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
         check('ux', 'header box: full app width like the bottom bar, compact on phones, larger from 900 px',
           /\.top \{ margin: -16px calc\(-16px - var\(--rail-w\)\) 0 -16px;[^}]*background: #e4dcfb;/.test(css) && /\.top h1 \{ font-size: 22px;/.test(css) && /@media \(min-width: 900px\) \{\s*\.top \{ padding: 16px 20px; \}[\s\S]*?\.top h1 \{ font-size: 34px; \}/.test(css));
+        check('ux', 'header stays at the top while scrolling, below the side bar and panels', /\.top \{ position: sticky; top: 0; z-index: 4; \}/.test(css) && /html \{ scroll-padding-top: 80px; \}/.test(css));
         check('ux', 'header text keeps AA on the lavender box', cr('#4a2fa3', '#e4dcfb') >= 4.5 && cr('#3b2a85', '#e4dcfb') >= 4.5, cr('#3b2a85', '#e4dcfb').toFixed(2)); }
       check('ux', 'every airport change leaves a line in Previous chat', /if \(out\.state\.airport && out\.state\.airport !== before\.airport\)[\s\S]{0,200}airportChanged/.test(m));
       check('ux', 'footer order: Built on JesTiny Guide, Terms, Privacy, About the data; panels in-app (no redirect)',
