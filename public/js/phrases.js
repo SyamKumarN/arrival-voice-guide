@@ -822,6 +822,13 @@ export const GREETING = {
   te: 'నమస్కారం! JesTiny Arrival Guide కి స్వాగతం.',
 };
 for (const l of Object.keys(GREETING)) { T[l].greeting = GREETING[l]; }
+// One line under the greeting: what the guide is for
+export const TAGLINE = {
+  en: 'Your voice guide for the first hour after landing: money exchange, SIM, taxi and help, in Telugu, Hindi or English.',
+  hi: 'उतरने के बाद पहले घंटे के लिए आपकी वॉइस गाइड: पैसे बदलना, सिम, टैक्सी और मदद, तेलुगु, हिंदी या अंग्रेज़ी में।',
+  te: 'దిగిన తర్వాత మొదటి గంటకు మీ వాయిస్ గైడ్: డబ్బు మార్పిడి, సిమ్, టాక్సీ, సహాయం, తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో.',
+};
+for (const l of Object.keys(TAGLINE)) { T[l].tagline = TAGLINE[l]; }
 // Spoken text only: phone voices say "Jes-tiny" (the shown text never changes)
 const SAY_NAME = { en: 'Jes-tiny Arrival Guide', hi: 'जेस-टाइनी अराइवल गाइड', te: 'జెస్-టైనీ అరైవల్ గైడ్' };
 export const spokenName = (text, lang) => String(text).replace(/JesTiny Arrival Guide/g, SAY_NAME[short(lang)] || SAY_NAME.en).replace(/JesTiny/g, 'Jes-tiny');
@@ -1025,9 +1032,17 @@ export const UI = {
 const UI_EXTRA = {
   en: {
     askStaff: 'Ask staff', staffTitle: 'Please show this to airport staff', close: 'Close', readAloud: 'Read aloud',
-    emergencyBtn: 'Emergency', emergChoice: { passport: 'Lost passport', medical: 'Medical', child: 'Lost child', unsafe: 'Feel unsafe', other: 'Something else' }, restartAsk: 'Start again? Your airport and route will reset; your previous chat stays.', previousChat: 'Previous chat', micLabel: 'Hands-free · please speak slowly', clearChat: 'Clear chat', selectAirport: 'Select the airport', changeAirportAsk: (n) => `Do you want to change the airport to ${n}?`, airportChanged: (n, c) => `Airport changed to ${n} (${c})`, privacy: 'Privacy', terms: 'Terms', aboutData: 'About the data',
+    emergencyBtn: 'Emergency', emergChoice: { passport: 'Lost passport', medical: 'Medical', child: 'Lost child', unsafe: 'Feel unsafe', other: 'Something else' }, restartAsk: 'Start again? Your airport and route will reset; your previous chat stays.', previousChat: 'Previous chat', micLabel: 'Hands-free · please speak slowly', clearChat: 'Clear chat', selectAirport: 'Select the airport', changeAirportAsk: (n) => `Do you want to change the airport to ${n}?`, airportChanged: (n, c) => `Airport changed to ${n} (${c})`, privacy: 'Privacy', terms: 'Terms', aboutData: 'About the data', whatIs: 'What is this?',
     builtOn: ['Built on ', ''], closeInfo: 'Close', dataUpdated: (v) => 'Airport data last updated: ' + (v ? new Date(v.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—') + '.',
     info: {
+      what: { title: 'What is this?', items: [
+        "A voice guide for Indian travellers' first hour after landing abroad.",
+        'Speak or type in Telugu, Hindi or English; it detects which.',
+        'Step-by-step routes: money exchange at all 5 airports; SIM and taxi at Dubai so far.',
+        'Checks if an exchange offer is fair (live rates), and which counters take Indian rupees.',
+        'A staff card in the local language; emergencies come first.',
+        'Works offline after "Save for my trip" (voice needs internet).',
+        'Answers come only from checked, dated data; if unsure, it asks or says so.'], more: ['Built on', 'jestinyguide.com', 'JesTiny Guide', ''] },
       privacy: { title: 'Privacy', items: [
         'No login and no account.',
         "Your phone's own speech service turns your voice into text; it usually needs an internet connection. This guide never receives or keeps a recording.",
@@ -1050,9 +1065,17 @@ const UI_EXTRA = {
   },
   hi: {
     askStaff: 'स्टाफ से पूछें', staffTitle: 'यह एयरपोर्ट स्टाफ को दिखाइए', close: 'बंद करें', readAloud: 'सुनाइए',
-    emergencyBtn: 'इमरजेंसी', emergChoice: { passport: 'पासपोर्ट खो गया', medical: 'मेडिकल इमरजेंसी', child: 'बच्चा खो गया', unsafe: 'असुरक्षित लग रहा है', other: 'कुछ और' }, restartAsk: 'फिर से शुरू करें? आपका एयरपोर्ट और रास्ता रीसेट होगा; आपकी पिछली बातचीत रहेगी।', previousChat: 'पिछली बातचीत', micLabel: 'हैंड्स-फ़्री · कृपया धीरे बोलिए', clearChat: 'बातचीत मिटाइए', selectAirport: 'एयरपोर्ट चुनिए', changeAirportAsk: (n) => `क्या आप एयरपोर्ट बदलकर ${n} करना चाहती हैं?`, airportChanged: (n, c) => `एयरपोर्ट बदला: ${n} (${c})`, privacy: 'गोपनीयता', terms: 'शर्तें', aboutData: 'डेटा के बारे में',
+    emergencyBtn: 'इमरजेंसी', emergChoice: { passport: 'पासपोर्ट खो गया', medical: 'मेडिकल इमरजेंसी', child: 'बच्चा खो गया', unsafe: 'असुरक्षित लग रहा है', other: 'कुछ और' }, restartAsk: 'फिर से शुरू करें? आपका एयरपोर्ट और रास्ता रीसेट होगा; आपकी पिछली बातचीत रहेगी।', previousChat: 'पिछली बातचीत', micLabel: 'हैंड्स-फ़्री · कृपया धीरे बोलिए', clearChat: 'बातचीत मिटाइए', selectAirport: 'एयरपोर्ट चुनिए', changeAirportAsk: (n) => `क्या आप एयरपोर्ट बदलकर ${n} करना चाहती हैं?`, airportChanged: (n, c) => `एयरपोर्ट बदला: ${n} (${c})`, privacy: 'गोपनीयता', whatIs: 'यह क्या है?', terms: 'शर्तें', aboutData: 'डेटा के बारे में',
     builtOn: ['', ' पर बना'], closeInfo: 'बंद करें', dataUpdated: (v) => 'एयरपोर्ट जानकारी आख़िरी बार अपडेट: ' + (v ? new Date(v.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—') + '।',
     info: {
+      what: { title: 'यह क्या है?', items: [
+        'विदेश में उतरने के बाद पहले घंटे के लिए भारतीय यात्रियों की वॉइस गाइड।',
+        'तेलुगु, हिंदी या अंग्रेज़ी में बोलिए या लिखिए; गाइड खुद पहचान लेती है कि कौन-सी भाषा है।',
+        'कदम-दर-कदम रास्ता: पैसे बदलने के लिए सभी 5 एयरपोर्ट पर; सिम और टैक्सी के लिए अभी सिर्फ़ दुबई में।',
+        'जाँचती है कि एक्सचेंज का ऑफ़र सही है या नहीं (लाइव रेट से), और कौन-से काउंटर भारतीय रुपये लेते हैं।',
+        'स्थानीय भाषा में स्टाफ़ कार्ड; इमरजेंसी सबसे पहले।',
+        '"यात्रा के लिए सेव करें" के बाद ऑफ़लाइन चलती है (आवाज़ के लिए इंटरनेट चाहिए)।',
+        'जवाब सिर्फ़ जाँची हुई, तारीख़ वाली जानकारी से आते हैं; पक्का न हो तो गाइड पूछती है या साफ़ बता देती है।'], more: ['', 'jestinyguide.com', 'JesTiny Guide', ' पर बना'] },
       privacy: { title: 'गोपनीयता', items: [
         'कोई लॉगिन या अकाउंट नहीं।',
         'आपके फ़ोन की अपनी स्पीच सर्विस आपकी आवाज़ को टेक्स्ट में बदलती है; इसके लिए आमतौर पर इंटरनेट चाहिए। यह गाइड कभी रिकॉर्डिंग नहीं लेती और न रखती है।',
@@ -1075,9 +1098,17 @@ const UI_EXTRA = {
   },
   te: {
     askStaff: 'స్టాఫ్‌ని అడగండి', staffTitle: 'దయచేసి ఇది ఎయిర్‌పోర్ట్ సిబ్బందికి చూపించండి', close: 'మూసివేయి', readAloud: 'వినిపించు',
-    emergencyBtn: 'ఎమర్జెన్సీ', emergChoice: { passport: 'పాస్‌పోర్ట్ పోయింది', medical: 'మెడికల్ ఎమర్జెన్సీ', child: 'పిల్లలు తప్పిపోయారు', unsafe: 'భయంగా ఉంది', other: 'ఇంకేదైనా' }, restartAsk: 'మళ్ళీ మొదలుపెట్టాలా? మీ ఎయిర్‌పోర్ట్, దారి రీసెట్ అవుతాయి; మీ మునుపటి చాట్ అలాగే ఉంటుంది.', previousChat: 'మునుపటి చాట్', micLabel: 'హ్యాండ్స్-ఫ్రీ · దయచేసి నెమ్మదిగా మాట్లాడండి', clearChat: 'చాట్ తుడిచేయండి', selectAirport: 'ఎయిర్‌పోర్ట్ ఎంచుకోండి', changeAirportAsk: (n) => `ఎయిర్‌పోర్ట్‌ని ${n}కి మార్చాలా?`, airportChanged: (n, c) => `ఎయిర్‌పోర్ట్ మార్చారు: ${n} (${c})`, privacy: 'గోప్యత', terms: 'నిబంధనలు', aboutData: 'డేటా గురించి',
+    emergencyBtn: 'ఎమర్జెన్సీ', emergChoice: { passport: 'పాస్‌పోర్ట్ పోయింది', medical: 'మెడికల్ ఎమర్జెన్సీ', child: 'పిల్లలు తప్పిపోయారు', unsafe: 'భయంగా ఉంది', other: 'ఇంకేదైనా' }, restartAsk: 'మళ్ళీ మొదలుపెట్టాలా? మీ ఎయిర్‌పోర్ట్, దారి రీసెట్ అవుతాయి; మీ మునుపటి చాట్ అలాగే ఉంటుంది.', previousChat: 'మునుపటి చాట్', micLabel: 'హ్యాండ్స్-ఫ్రీ · దయచేసి నెమ్మదిగా మాట్లాడండి', clearChat: 'చాట్ తుడిచేయండి', selectAirport: 'ఎయిర్‌పోర్ట్ ఎంచుకోండి', changeAirportAsk: (n) => `ఎయిర్‌పోర్ట్‌ని ${n}కి మార్చాలా?`, airportChanged: (n, c) => `ఎయిర్‌పోర్ట్ మార్చారు: ${n} (${c})`, privacy: 'గోప్యత', whatIs: 'ఇది ఏమిటి?', terms: 'నిబంధనలు', aboutData: 'డేటా గురించి',
     builtOn: ['', ' ఆధారంగా రూపొందింది'], closeInfo: 'మూసివేయండి', dataUpdated: (v) => 'ఎయిర్‌పోర్ట్ వివరాలు చివరిగా అప్‌డేట్: ' + (v ? new Date(v.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('te-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—') + '.',
     info: {
+      what: { title: 'ఇది ఏమిటి?', items: [
+        'విదేశంలో దిగిన తర్వాత మొదటి గంటలో భారతీయ ప్రయాణికుల కోసం వాయిస్ గైడ్.',
+        'తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో మాట్లాడండి లేదా టైప్ చేయండి; ఏ భాషో గైడ్ గుర్తిస్తుంది.',
+        'దశలవారీ దారి: డబ్బు మార్పిడికి 5 ఎయిర్‌పోర్ట్‌లలోనూ; సిమ్, టాక్సీకి ప్రస్తుతం దుబాయ్‌లో మాత్రమే.',
+        'ఎక్స్ఛేంజ్ ఆఫర్ న్యాయమైనదా అని (లైవ్ రేట్లతో) చెక్ చేస్తుంది, ఏ కౌంటర్లు భారత రూపాయలు తీసుకుంటాయో చెబుతుంది.',
+        'స్థానిక భాషలో స్టాఫ్ కార్డ్; అత్యవసర పరిస్థితులకు మొదటి ప్రాధాన్యం.',
+        '"ప్రయాణం కోసం సేవ్ చేయి" తర్వాత ఆఫ్‌లైన్‌లో పనిచేస్తుంది (వాయిస్‌కు ఇంటర్నెట్ కావాలి).',
+        'సమాధానాలు చెక్ చేసిన, తేదీ ఉన్న వివరాల నుంచి మాత్రమే; ఖచ్చితంగా తెలియకపోతే అడుగుతుంది లేదా చెప్పేస్తుంది.'], more: ['', 'jestinyguide.com', 'JesTiny Guide', ' ఆధారంగా రూపొందింది'] },
       privacy: { title: 'గోప్యత', items: [
         'లాగిన్ లేదు, అకౌంట్ లేదు.',
         'మీ ఫోన్‌లోని స్పీచ్ సర్వీస్ మీ మాటను టెక్స్ట్‌గా మారుస్తుంది; దీనికి సాధారణంగా ఇంటర్నెట్ కావాలి. ఈ గైడ్ ఎప్పుడూ రికార్డింగ్ తీసుకోదు, ఉంచదు.',

@@ -40,7 +40,7 @@ It also handles the moments that cost travellers money: money tips and traps to 
 - **INR data** (`public/data/inr.json`): the only place "Accepts INR?" answers come from; anything not in it shows ❔.
 - **Offline mode** (`public/sw.js`): everything needed for the trip is saved on the phone.
 - **The staff card** in Arabic, Thai, Hindi, English and Telugu for every topic.
-- **Tests:** 2,729 automated checks (see Testing).
+- **Tests:** 2,737 automated checks (see Testing).
 
 The AI only helps understand hard sentences. It is called only when the rules don't understand a sentence, and it can only fill in the app's own fixed form, choosing from the app's lists. The answer always comes from our own data, so the AI never writes the answer or names a place. With no AI, offline, or no reply within 2.5 seconds, the rules answer, and everything above works without it.
 
@@ -50,7 +50,7 @@ There's no login and no account. Your phone's own speech service turns your voic
 
 ## Testing
 
-`npm test` runs 2,729 checks, all passing, with no keys and no network:
+`npm test` runs 2,737 checks, all passing, with no keys and no network:
 
 | Group | Checks |
 |---|---|
@@ -59,7 +59,7 @@ There's no login and no account. Your phone's own speech service turns your voic
 | Parser (sentences in English, Hindi, Hinglish and Telugu) | 301 |
 | Language (detection, scripts, greeting, FAQs, two-button questions, staff-card requests) | 265 |
 | Conversation flows | 133 |
-| Look and layout (contrast, layout, panels, glass, accessibility) | 106 |
+| Look and layout (contrast, layout, panels, glass, accessibility) | 114 |
 | AI fallback (fixed form only, invented values dropped, no-key behaviour) | 102 |
 | Emergency flow | 28 |
 | Accepts INR? | 19 |

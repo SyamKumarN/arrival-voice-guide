@@ -1175,7 +1175,7 @@ export async function runSuite(data, rates) {
       check('language', `[${l}] first-message greeting is exact`, say(l, 'greeting') === want, say(l, 'greeting'));
       check('language', `[${l}] greeting is spoken "Jes-tiny" (shown text unchanged)`, !/JesTiny/.test(spokenName(want, l)) && /Jes-tiny|जेस-टाइनी|జెస్-టైనీ/.test(spokenName(want, l)) && say(l, 'greeting') === want);
     }
-    check('language', 'first message = greeting, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(app\.lastReply \? app\.lastReply\.text : say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
+    check('language', 'first message = greeting and its one-line tagline, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\); const tl = [^;]+; tl\.className = 'tagline'; tl\.textContent = ' ' \+ say\(lang, 'tagline'\); g\.append\(tl\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(app\.lastReply \? app\.lastReply\.text : say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
     // Airport dropdown, change question, Previous chat line and footer
     { const m = mainSrc2(), html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
       check('ux', 'one airport dropdown at the top of the answer box; old picker and search box gone',
@@ -1217,6 +1217,14 @@ export async function runSuite(data, rates) {
           check('ux', 'glass side-bar labels keep AA on a white background behind', cr('#ffffff', mix([91, 63, 184], .8)) >= 4.5, cr('#ffffff', mix([91, 63, 184], .8)).toFixed(2));
           check('ux', 'glass airport bar text keeps AA', cr('#3f2496', mix([236, 230, 251], .55)) >= 4.5); }
         for (const l of ['en-IN', 'hi-IN', 'te-IN']) check('ux', `[${l}] Privacy: speech service needs internet; text may go to an AI service; not saved`, ui(l).info.privacy.items[1].length > 20 && /AI/.test(ui(l).info.privacy.items[2]));
+        for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
+          check('ux', `[${l}] one line under the greeting says what the guide is for`, /SIM|सिम|సిమ్/.test(say(l, 'tagline')) && say(l, 'tagline').length < 140);
+          const w = ui(l).info.what;
+          check('ux', `[${l}] "What is this?" panel: 7 points, Built on JesTiny Guide link`, !!ui(l).whatIs && w.items.length === 7 && w.more[1] === 'jestinyguide.com' && w.more[2] === 'JesTiny Guide' && w.items.some((t) => /5/.test(t)));
+        }
+        { const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+          check('ux', '"What is this?" is the first footer link and opens the in-app panel', /<nav class="foot-links">\s*<button type="button" class="link-btn" id="whatBtn" data-info="what"/.test(page));
+          check('ux', 'footer links are at least 44 px tall to tap, larger text', /\.foot-links a, \.foot-links \.link-btn \{ display: inline-flex; align-items: center; min-height: 44px;/.test(css) && /\.foot-links \{ gap: 2px 18px; font-size: 16px;/.test(css)); }
         check('ux', 'header text keeps AA on the lavender box', cr('#4a2fa3', '#e4dcfb') >= 4.5 && cr('#3b2a85', '#e4dcfb') >= 4.5, cr('#3b2a85', '#e4dcfb').toFixed(2)); }
       check('ux', 'every airport change leaves a line in Previous chat', /if \(out\.state\.airport && out\.state\.airport !== before\.airport\)[\s\S]{0,200}airportChanged/.test(m));
       check('ux', 'footer order: Built on JesTiny Guide, Terms, Privacy, About the data; panels in-app (no redirect)',

@@ -446,7 +446,7 @@ function fillInfo(kind) {
   const items = kind === 'about' ? p.items.concat(L.dataUpdated(app.data && app.data.version)) : p.items;
   for (const t of items) { const li = document.createElement('li'); li.textContent = t; list.append(li); }
   const more = $('infoMore'); more.innerHTML = '';
-  if (p.more) { const a = document.createElement('a'); a.href = 'https://' + p.more[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p.more[1]; more.append(p.more[0] + ' ', a); }
+  if (p.more) { const a = document.createElement('a'); a.href = 'https://' + p.more[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p.more[2] || p.more[1]; more.append(p.more[0] ? p.more[0] + ' ' : '', a, p.more[3] || ''); }
 }
 
 function setStatus(s) {
@@ -607,14 +607,14 @@ function render() {
   $('apYes').textContent = L.yes; $('apNo').textContent = L.no;
   // Footer
   $('builtPre').textContent = L.builtOn[0]; $('builtPost').textContent = L.builtOn[1];
-  $('privacyBtn').textContent = L.privacy; $('termsBtn').textContent = L.terms; $('aboutDataBtn').textContent = L.aboutData;
+  $('privacyBtn').textContent = L.privacy; $('termsBtn').textContent = L.terms; $('aboutDataBtn').textContent = L.aboutData; $('whatBtn').textContent = L.whatIs;
   if (!$('infoPanel').hidden) fillInfo(app.infoKind);   // follows a language change
 
   // Reply
   // First message: the greeting, then the usual first instructions on the next line
   // (and again after Start over, above its reply)
   if (app.lastReply && !app.lastReply.greet) $('reply').textContent = app.lastReply.text;
-  else { $('reply').textContent = ''; const g = document.createElement('span'); g.className = 'greeting'; g.textContent = say(lang, 'greeting');
+  else { $('reply').textContent = ''; const g = document.createElement('span'); g.className = 'greeting'; g.textContent = say(lang, 'greeting'); const tl = document.createElement('span'); tl.className = 'tagline'; tl.textContent = ' ' + say(lang, 'tagline'); g.append(tl);
     $('reply').append(g, document.createTextNode(app.lastReply ? app.lastReply.text : say(lang, 'hello'))); }
 
   // Route
