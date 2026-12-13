@@ -5,7 +5,7 @@ import { parse } from '../public/js/parser.js';
 import { findNumbers, splitJoined } from '../public/js/numbers.js';
 import { normalise, detectLang, spokenInOtherScript } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
-import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor } from '../public/js/dialog.js';
+import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from '../public/js/dialog.js';
 import { say, ui, spokenName } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync, existsSync } from 'node:fs';
@@ -1175,7 +1175,19 @@ export async function runSuite(data, rates) {
       check('language', `[${l}] first-message greeting is exact`, say(l, 'greeting') === want, say(l, 'greeting'));
       check('language', `[${l}] greeting is spoken "Jes-tiny" (shown text unchanged)`, !/JesTiny/.test(spokenName(want, l)) && /Jes-tiny|जेस-टाइनी|జెస్-టైనీ/.test(spokenName(want, l)) && say(l, 'greeting') === want);
     }
-    check('language', 'first message = greeting, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
+    check('language', 'first message = greeting, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(app\.lastReply \? app\.lastReply\.text : say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
+    // Previous chat: Start over keeps it; up to 30 earlier lines; only Clear chat empties it
+    { let h = [];
+      for (let i = 0; i < 50; i++) h = addToHistory(h, { you: 'q' + i, guide: 'a' + i });
+      check('ux', 'Previous chat keeps 30 earlier lines (oldest drop off)', HISTORY_EARLIER === 30 && h.length === 31 && h[0].you === 'q19' && h[30].you === 'q49');
+      const m = mainSrc2();
+      const after = addToHistory(h, { you: 'start over', guide: 'Starting fresh.' });
+      check('ux', 'Start over keeps Previous chat (no clearing on restart)', !/command === 'restart'\) app\.history = \[\]/.test(m) && /app\.history = addToHistory\(app\.history, \{ you: text/.test(m) && after.length === 31 && after[29].you === 'q49');
+      check('ux', 'Clear chat empties Previous chat (only the answer on screen stays)', clearHistory(h).length === 1 && clearHistory(h)[0].you === 'q49' && /app\.history = clearHistory\(app\.history\)/.test(m));
+      check('ux', 'after Start over the greeting shows again', /command === 'restart'\) app\.lastReply = \{ \.\.\.out\.reply, greet: true \}/.test(m) && /!app\.lastReply\.greet/.test(m));
+      for (const [l, want] of [['en-IN', 'Start again? Your airport and route will reset; your previous chat stays.'], ['hi-IN', 'पिछली बातचीत रहेगी'], ['te-IN', 'మునుపటి చాట్ అలాగే ఉంటుంది']])
+        check('ux', `[${l}] Start over asks with the new text`, ui(l).restartAsk.includes(want), ui(l).restartAsk);
+    }
     // Unclear short sentences: ask with two buttons (in the chosen language); clear ones and emergencies are answered straight away
     const atDelhi = (lang) => { let st = { ...initialState(), lang }; st = handle(st, 'delhi terminal 3', data, rates, { keepLang: true }).state; return { ...st, expecting: null }; };
     const ask = { cardchoice: 'cardAsk', taxichoice: 'taxiAsk', changechoice: 'changeAsk' };

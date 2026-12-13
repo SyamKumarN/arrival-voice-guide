@@ -983,3 +983,9 @@ export function faqFor(state, questions, data, rates) {
     return !['unknown', 'offtopic'].includes(o.reply.kind) && !noDirections;
   });
 }
+
+// ---------- Previous chat ----------
+// Up to 30 earlier lines (plus the answer on screen now); Start over keeps them, only Clear chat empties them.
+export const HISTORY_EARLIER = 30;
+export const addToHistory = (history, entry) => (history || []).concat(entry).slice(-(HISTORY_EARLIER + 1));
+export const clearHistory = (history) => (history || []).slice(-1);   // keeps only the answer on screen now

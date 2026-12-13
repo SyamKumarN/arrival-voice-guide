@@ -1,7 +1,7 @@
 // main.js — the screen, the microphone ("Hear") and the voice ("Speak back").
 // The thinking lives in js/dialog.js; this file only wires it to the page.
 
-import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor } from './js/dialog.js';
+import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
 import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList, spokenName } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
@@ -339,8 +339,10 @@ async function submit(text, opts = {}) {
   app.lastReply = out.reply;
   if (out.state.lang !== before.lang) store.set('lang', out.state.lang);   // the reply follows the language they used
   // The conversation, kept for a refresh (last 20 turns)
-  app.history = (app.history || []).concat({ you: text, guide: out.reply.text }).slice(-20);
-  if (out.parsed && out.parsed.command === 'restart') app.history = [];
+  // The conversation, kept for a refresh: up to 30 earlier lines. Start over keeps it (only Clear chat empties it).
+  app.history = addToHistory(app.history, { you: text, guide: out.reply.text });
+  // After Start over, the greeting shows again above the reply
+  if (out.parsed && out.parsed.command === 'restart') app.lastReply = { ...out.reply, greet: true };
   rememberTrip();
   if (out.reply.kind === 'price') app.lastPrice = out.reply.price;
   if (out.parsed && out.parsed.command === 'restart') app.lastPrice = null;
@@ -422,7 +424,7 @@ function closeStaffCard() {
     // Back to the guide: "What's happening?" with four buttons, and the mic ready
     const r = afterEmergencyCard(app.state);
     app.state = r.state; app.lastReply = r.reply;
-    app.history = (app.history || []).concat({ you: '', guide: r.reply.text }).slice(-20);
+    app.history = addToHistory(app.history, { you: '', guide: r.reply.text });
     rememberTrip();
     render();
     app.listenAfter = true;
@@ -574,9 +576,10 @@ function render() {
 
   // Reply
   // First message: the greeting, then the usual first instructions on the next line
-  if (app.lastReply) $('reply').textContent = app.lastReply.text;
+  // (and again after Start over, above its reply)
+  if (app.lastReply && !app.lastReply.greet) $('reply').textContent = app.lastReply.text;
   else { $('reply').textContent = ''; const g = document.createElement('span'); g.className = 'greeting'; g.textContent = say(lang, 'greeting');
-    $('reply').append(g, document.createTextNode(say(lang, 'hello'))); }
+    $('reply').append(g, document.createTextNode(app.lastReply ? app.lastReply.text : say(lang, 'hello'))); }
 
   // Route
   const route = currentRoute(state, data);
@@ -830,7 +833,7 @@ function bind() {
   $('clearNo').onclick = () => { $('clearConfirm').hidden = true; $('clearChatBtn').focus(); };
   $('clearYes').onclick = () => {
     $('clearConfirm').hidden = true;
-    app.history = (app.history || []).slice(-1);   // keep only the answer on screen now
+    app.history = clearHistory(app.history);   // keep only the answer on screen now
     $('history').open = false;
     rememberTrip(); render();
   };
@@ -927,7 +930,7 @@ function afterLoad() {
   try { savedTrip = JSON.parse(store.get('trip') || 'null'); resumed = restore(savedTrip, app.data); } catch { resumed = null; }
   if (resumed) {
     app.state = resumed.state;
-    app.history = Array.isArray(savedTrip.history) ? savedTrip.history.slice(-20) : [];
+    app.history = Array.isArray(savedTrip.history) ? savedTrip.history.slice(-(HISTORY_EARLIER + 1)) : [];
     store.set('lang', app.state.lang);
     const last = app.history.length ? app.history[app.history.length - 1].guide : '';
     app.lastReply = resumed.reply || { kind: 'resume', text: say(app.state.lang, 'resumeAll') + (last ? ' ' + last : '') };
