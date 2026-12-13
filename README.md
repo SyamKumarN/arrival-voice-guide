@@ -40,7 +40,7 @@ It also handles the moments that cost travellers money: money tips and traps to 
 - **INR data** (`public/data/inr.json`): the only place "Accepts INR?" answers come from; anything not in it shows ❔.
 - **Offline mode** (`public/sw.js`): everything needed for the trip is saved on the phone.
 - **The staff card** in Arabic, Thai, Hindi, English and Telugu for every topic.
-- **Tests:** 3,132 automated checks (see Testing).
+- **Tests:** 3,138 automated checks (see Testing).
 
 The AI only helps understand hard sentences. It is called only when the rules don't understand a sentence, and it can only fill in the app's own fixed form, choosing from the app's lists. The answer always comes from our own data, so the AI never writes the answer or names a place. With no AI, offline, or no reply within 2.5 seconds, the rules answer, and everything above works without it.
 
@@ -50,7 +50,7 @@ There's no login and no account. Your phone's own speech service turns your voic
 
 ## Testing
 
-`npm test` runs 3,132 checks, all passing, with no keys and no network:
+`npm test` runs 3,138 checks, all passing, with no keys and no network:
 
 | Group | Checks |
 |---|---|
@@ -72,7 +72,7 @@ There's no login and no account. Your phone's own speech service turns your voic
 | Offline warning only when offline (offline/online events, mic tapped offline) | 10 |
 | Speak slower (0.7 rate on/normal off, remembered, visible switch) | 4 |
 | Emergency button beside Can't find it: calm line + Baggage lost / Child lost / Other × 3 languages | 18 |
-| New landmarks (Dubai du SIM tip + T1 app pickup, London meeting points, Singapore T1/T3 pickup) × 3 languages, other data unchanged | 51 |
+| New landmarks (Dubai du SIM tip + T1 and T3 app pickup, London meeting points, Singapore T1/T3 pickup) × 3 languages, other data unchanged | 57 |
 | Staff not helping: info desk / other staff, staff card + Emergency buttons, route keeps its step, one red Emergency on screen × 3 languages | 28 |
 | Not found / can't find: in a route = Can't find it button, no route = What can't you find? + Money exchange / SIM card / Taxi × 3 languages | 28 |
 | Tip lists | 15 |

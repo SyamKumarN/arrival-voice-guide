@@ -234,6 +234,42 @@
           "hi": "आपका ड्राइवर कार पार्क A1, पिकअप एरिया 2 और 3 में इंतज़ार करता है। ऐप के बाहर की राइड कभी मत लीजिए।",
           "te": "మీ డ్రైవర్ కార్ పార్క్ A1, పికప్ ఏరియా 2 మరియు 3లో వేచి ఉంటారు. యాప్ బయటి రైడ్‌లు ఎప్పుడూ ఒప్పుకోకండి.",
           "stage": "arrivals"
+        },
+        "dxb_app_t3_1": {
+          "en": "Booked a ride on an app? Collect your bags and walk out into the Terminal 3 Arrivals hall.",
+          "hi": "ऐप से गाड़ी बुक की है? सामान लेकर टर्मिनल 3 के अराइवल्स हॉल में बाहर आइए।",
+          "te": "యాప్‌లో రైడ్ బుక్ చేశారా? బ్యాగులు తీసుకుని టెర్మినల్ 3 అరైవల్స్ హాల్‌లోకి బయటికి రండి.",
+          "stage": "arrivals"
+        },
+        "dxb_app_t3_2": {
+          "en": "Follow the overhead signs for Exit 2 and the car park.",
+          "hi": "ऊपर लगे Exit 2 और कार पार्क के बोर्ड देखते हुए जाइए।",
+          "te": "పైన ఉన్న Exit 2 మరియు కార్ పార్క్ బోర్డులు చూస్తూ వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "dxb_app_t3_3": {
+          "en": "Use the pedestrian crossing to reach the car park building.",
+          "hi": "पैदल क्रॉसिंग से होकर कार पार्क की बिल्डिंग तक जाइए।",
+          "te": "పాదచారుల క్రాసింగ్ ద్వారా కార్ పార్క్ బిల్డింగ్‌కి వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "dxb_app_t3_4": {
+          "en": "Walk through the tunnel that leads into the car park.",
+          "hi": "कार पार्क में जाने वाली सुरंग से होकर चलिए।",
+          "te": "కార్ పార్క్‌లోకి వెళ్ళే సొరంగం గుండా నడవండి.",
+          "stage": "arrivals"
+        },
+        "dxb_app_t3_5": {
+          "en": "Turn right and follow the signs to the ride pickup area.",
+          "hi": "दाएँ मुड़िए और राइड पिकअप एरिया के बोर्ड देखते हुए जाइए।",
+          "te": "కుడివైపు తిరిగి రైడ్ పికప్ ఏరియా బోర్డులు చూస్తూ వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "dxb_app_t3_6": {
+          "en": "Your driver waits at the pickup point on Level 1 or Level 3. Never accept off-app rides.",
+          "hi": "आपका ड्राइवर लेवल 1 या लेवल 3 पर पिकअप पॉइंट पर इंतज़ार करता है। ऐप के बाहर की राइड कभी मत लीजिए।",
+          "te": "మీ డ్రైవర్ లెవల్ 1 లేదా లెవల్ 3లోని పికప్ పాయింట్ దగ్గర వేచి ఉంటారు. యాప్ బయటి రైడ్‌లు ఎప్పుడూ ఒప్పుకోకండి.",
+          "stage": "arrivals"
         }
       },
       "routes": {
@@ -344,7 +380,13 @@
             "customs_t3",
             "taxi_touts",
             "taxi_signs",
-            "taxi_queue"
+            "taxi_queue",
+            "dxb_app_t3_1",
+            "dxb_app_t3_2",
+            "dxb_app_t3_3",
+            "dxb_app_t3_4",
+            "dxb_app_t3_5",
+            "dxb_app_t3_6"
           ]
         },
         "fallback": {

@@ -1172,9 +1172,11 @@ export async function runSuite(data, rates) {
       for (const k of ['immigration_sim', 'dxb_app_t1_1', 'dxb_app_t1_2', 'dxb_app_t1_3', 'dxb_app_t1_4']) delete dxbOld.steps[k];
       for (const t of ['T1', 'T2', 'T3']) dxbOld.sim.routes[t][0] = 'immigration';
       dxbOld.taxi.routes.T1 = dxbOld.taxi.routes.T1.slice(0, -4);
+      for (let i = 1; i <= 6; i++) delete dxbOld.steps['dxb_app_t3_' + i];
+      dxbOld.taxi.routes.T3 = dxbOld.taxi.routes.T3.slice(0, -6);
       const lhrOld = structuredClone(data.airports.LHR);
       for (const t of ['T2', 'T3', 'T4', 'T5']) { const id = 'lhr_customs_' + t.toLowerCase(); delete lhrOld.steps[id]; for (const src of [lhrOld, lhrOld.sim, lhrOld.taxi]) src.routes[t] = src.routes[t].map((x) => (x === id ? 'lhr_customs' : x)); }
-      check('sim taxi', 'Dubai data unchanged apart from the du SIM tip and the T1 app pickup steps', h(dxbOld) === '020c4f0cbaaf6336', h(dxbOld));
+      check('sim taxi', 'Dubai data unchanged apart from the du SIM tip and the T1/T3 app pickup steps', h(dxbOld) === '020c4f0cbaaf6336', h(dxbOld));
       check('sim taxi', 'London Heathrow data unchanged apart from the meeting points', h(lhrOld) === 'eccc60e14c18b5b4', h(lhrOld));
       // New landmarks: where they sit, in 3 languages
       const RT = (code, t, dest, l) => buildRoute(data, code, t, dest).steps.map((x) => x.text[l]);
@@ -1184,7 +1186,15 @@ export async function runSuite(data, rates) {
           te: ['టూరిస్ట్ సిమ్ ఉచితంగా', 'కార్ పార్క్ A1', 'పికప్ ఏరియా 2 మరియు 3', 'మీటింగ్ పాయింట్', 'లిఫ్ట్ లేదా ట్రావెలేటర్', 'ఎస్కలేటర్'] }[l];
         check('landmarks', `[${l}] Dubai SIM: du free tourist SIM on step 1 at T1, T2, T3; not on money or taxi`, ['T1', 'T2', 'T3'].every((t) => RT('DXB', t, 'sim', l)[0].includes(W[0]) && !RT('DXB', t, 'exchange', l).join(' ').includes(W[0]) && !RT('DXB', t, 'taxi', l).join(' ').includes(W[0])));
         const tx = RT('DXB', 'T1', 'taxi', l);
-        check('landmarks', `[${l}] Dubai T1 taxi: the 4 app pickup steps after the taxi queue, Car Park A1, Pickup Areas 2 and 3`, tx.length === 11 && buildRoute(data, "DXB", "T1", "taxi").steps.slice(6, 10).every((x) => x.id.startsWith("dxb_app_t1_")) && buildRoute(data, "DXB", "T1", "taxi").steps[10].id === "approx_price" && tx[7].includes(W[1]) && tx[9].includes(W[2]) && !RT('DXB', 'T2', 'taxi', l).join(' ').includes(W[1]) && !RT('DXB', 'T3', 'taxi', l).join(' ').includes(W[1]));
+        check('landmarks', `[${l}] Dubai T1 taxi: the 4 app pickup steps after the taxi queue, Car Park A1, Pickup Areas 2 and 3`, tx.length === 11 && buildRoute(data, "DXB", "T1", "taxi").steps.slice(6, 10).every((x) => x.id.startsWith("dxb_app_t1_")) && buildRoute(data, "DXB", "T1", "taxi").steps[10].id === "approx_price" && tx[7].includes(W[1]) && tx[9].includes(W[2]) && !RT('DXB', 'T2', 'taxi', l).join(' ').includes(W[1]));
+        {
+          const T3W = { en: ['Booked a ride on an app?', 'Exit 2', 'pedestrian crossing', 'tunnel', 'Turn right', 'Level 1 or Level 3'],
+            hi: ['ऐप से गाड़ी बुक की है?', 'Exit 2', 'पैदल क्रॉसिंग', 'सुरंग', 'दाएँ मुड़िए', 'लेवल 1 या लेवल 3'],
+            te: ['యాప్‌లో రైడ్ బుక్ చేశారా?', 'Exit 2', 'పాదచారుల క్రాసింగ్', 'సొరంగం', 'కుడివైపు తిరిగి', 'లెవల్ 1 లేదా లెవల్ 3'] }[l];
+          const st3 = buildRoute(data, 'DXB', 'T3', 'taxi').steps;
+          check('landmarks', `[${l}] Dubai T3 taxi: 6 app pickup steps after the taxi queue (Exit 2, crossing, tunnel, right, Level 1 or 3), price line last`, st3.length === 13 && st3[5].id === 'taxi_queue' && st3.slice(6, 12).every((x, i) => x.id === 'dxb_app_t3_' + (i + 1) && x.text[l].includes(T3W[i])) && st3[12].id === 'approx_price');
+          check('landmarks', `[${l}] Dubai T3 app steps only on the T3 taxi route`, !RT('DXB', 'T3', 'sim', l).join(' ').includes(T3W[4]) && !RT('DXB', 'T3', 'exchange', l).join(' ').includes(T3W[3]) && !RT('DXB', 'T2', 'taxi', l).join(' ').includes(T3W[1]) && !RT('DXB', 'T1', 'taxi', l).join(' ').includes(T3W[5]) && !RT('DXB', 'T3', 'taxi', l).join(' ').includes(W[1]));
+        }
         for (const t of ['T2', 'T3', 'T4', 'T5']) for (const dest of ['exchange', 'sim', 'taxi']) {
           const st = buildRoute(data, 'LHR', t, dest).steps.find((x) => x.stage === 'customs');
           check('landmarks', `[${l}] London ${t} ${dest}: after-Customs step names the meeting point`, st.text[l].includes(W[3]));
