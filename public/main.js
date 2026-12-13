@@ -676,7 +676,8 @@ function bind() {
     b.onclick = () => {
       app.state = { ...app.state, lang: b.dataset.lang };
       store.set('lang', b.dataset.lang);
-      stopSpeaking(); stopListening();
+      // Throw away anything half-heard by the mic in the old language: keeping it would switch the language straight back
+      stopSpeaking(); muteMic();
       showNotice('');
       renderStaffCard();
       // Re-say the current step (or the greeting) in the new language

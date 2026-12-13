@@ -131,6 +131,60 @@ const clean = (w) => w.normalize('NFC').replace(/[\u200b-\u200d\ufeff]/g, '').re
 const SCRIPT_KEYS = new Map(Object.entries(SCRIPT_EN).map(([k, v]) => [clean(k), v]));
 const TE_HI_KEYS = new Map(Object.entries(TE_HINDI).map(([k, v]) => [clean(k), v]));
 
+// ---- Which language was spoken, whatever letters the mic used ----
+// Telugu and Devanagari sit in parallel Unicode blocks (Telugu = Devanagari + 0x300), so one table reads both.
+const CONS = { 0x915: 'k', 0x916: 'kh', 0x917: 'g', 0x918: 'gh', 0x919: 'n', 0x91a: 'ch', 0x91b: 'chh', 0x91c: 'j', 0x91d: 'jh', 0x91e: 'n',
+  0x91f: 't', 0x920: 'th', 0x921: 'd', 0x922: 'dh', 0x923: 'n', 0x924: 't', 0x925: 'th', 0x926: 'd', 0x927: 'dh', 0x928: 'n', 0x929: 'n',
+  0x92a: 'p', 0x92b: 'ph', 0x92c: 'b', 0x92d: 'bh', 0x92e: 'm', 0x92f: 'y', 0x930: 'r', 0x931: 'r', 0x932: 'l', 0x933: 'l', 0x934: 'l',
+  0x935: 'v', 0x936: 'sh', 0x937: 'sh', 0x938: 's', 0x939: 'h', 0x958: 'k', 0x959: 'kh', 0x95a: 'g', 0x95b: 'z', 0x95c: 'r', 0x95d: 'rh', 0x95e: 'f', 0x95f: 'y' };
+const VOW = { 0x905: 'a', 0x906: 'aa', 0x907: 'i', 0x908: 'ii', 0x909: 'u', 0x90a: 'uu', 0x90b: 'ri', 0x90d: 'e', 0x90e: 'e', 0x90f: 'e', 0x910: 'ai',
+  0x911: 'o', 0x912: 'o', 0x913: 'o', 0x914: 'au' };
+const SIGN = { 0x93e: 'aa', 0x93f: 'i', 0x940: 'ii', 0x941: 'u', 0x942: 'uu', 0x943: 'ri', 0x945: 'e', 0x946: 'e', 0x947: 'e', 0x948: 'ai',
+  0x949: 'o', 0x94a: 'o', 0x94b: 'o', 0x94c: 'au' };
+/** One Telugu or Devanagari word in rough English letters: "క్యా" → "kyaa", "नाकु" → "naaku". Latin words come back as they are. */
+export function romanise(word) {
+  let out = '', pending = false, telugu = false;
+  for (const ch of String(word).normalize('NFC')) {
+    let c = ch.codePointAt(0);
+    if (c >= 0xc00 && c <= 0xc7f) { c -= 0x300; telugu = true; } else if (!(c >= 0x900 && c <= 0x97f)) { if (pending) out += 'a'; pending = false; out += ch.toLowerCase(); continue; }
+    if (CONS[c]) { if (pending) out += 'a'; out += CONS[c]; pending = true; }
+    else if (SIGN[c]) { out += SIGN[c]; pending = false; }
+    else if (c === 0x94d) pending = false;                       // virama: no vowel
+    else if (c === 0x93c) { /* nukta */ }
+    else { if (pending) out += 'a'; pending = false; if (VOW[c]) out += VOW[c]; else if (c === 0x901 || c === 0x902) out += 'n'; else if (c === 0x903) out += 'h'; }
+  }
+  if (pending && telugu) out += 'a';                             // Hindi drops the last "a" (बदल = badal); Telugu says it (ఎక్కడ = ekkada)
+  return out;
+}
+/** Spelling-proof form for comparing: long vowels shortened, w=v, q=k, z=j. */
+const sound = (w) => w.toLowerCase().replace(/[^a-z]/g, '').replace(/aa+/g, 'a').replace(/ee+|ii+/g, 'i').replace(/oo+|uu+/g, 'u').replace(/w/g, 'v').replace(/q/g, 'k').replace(/z/g, 'j');
+// Words only Hindi uses (short words both languages share, like "ki", "ko", "se", are left out)
+const HINDI_SOUNDS = new Set([...HINGLISH].filter((w) => !['ke', 'ka', 'ki', 'ko', 'se', 'ho', 'hu', 'band', 'koi', 'aage'].includes(w))
+  .concat(['yaha', 'yahaan', 'vaha', 'badal', 'badalna', 'badalne', 'badle', 'sakte', 'sakta', 'sakti', 'kaise', 'kidhar', 'jana', 'jaana', 'chahie', 'chaahie',
+    'hoga', 'hogi', 'kar', 'karna', 'milta', 'milti', 'lena', 'dena', 'kahin', 'accha', 'acha', 'bataiye', 'bataye', 'batayiye', 'kab', 'kaun', 'kyun', 'kyon',
+    'kitni', 'paisa', 'rupaye', 'rupaya', 'hamein', 'humein', 'hame', 'hume', 'mai', 'mein', 'nahin', 'chahta', 'chahti', 'karta', 'karti', 'raha', 'rahi', 'gaya',
+    'khona', 'kho', 'gaye', 'ruko', 'chalo', 'vapas', 'lagta', 'lagti', 'bacha', 'bachcha', 'madad', 'kripya', 'dijiye', 'kijiye', 'chaahiye', 'chahiye'])
+  .map(sound).filter((w) => w.length > 1));
+// Words only Telugu uses
+const TELUGU_SOUNDS = new Set([...TELUGU_LATIN].filter((w) => !['em', 'naa', 'ante', 'kani', 'oka', 'mundu', 'leka', 'ela'].includes(w))
+  .concat(['ekkada', 'ikkada', 'undi', 'unnayi', 'ledu', 'kavali', 'kaavaali', 'naaku', 'nenu', 'meeku', 'mee', 'cheppandi', 'marchukovali', 'marchali',
+    'dabbu', 'dabbulu', 'rupayalu', 'vellali', 'vellalante', 'enti', 'emiti', 'evaru', 'ekkadiki', 'ikkade', 'avunu', 'kaadu', 'sare', 'cheyandi', 'thappipoyadu',
+    'tappipoyindi', 'poyindi', 'kanipinchadam', 'kanipinchatledu', 'dorakaledu', 'baagaledu', 'bhayam', 'bayam', 'chesukovacha', 'marchukovacha', 'teeskovacha',
+    'tisukovacha', 'istara', 'teesukuntara', 'tisukuntara', 'pillalu', 'pillavadu', 'bidda', 'ammayi', 'abbayi'])
+  .map(sound).filter((w) => w.length > 2));
+
+/** How many words of each language a sentence has, read from the sound of each word in any script. */
+function languageVotes(text) {
+  const words = String(text || '').split(/\s+/).map(clean).filter((w) => w && !/^\d+$/.test(w));
+  let hi = 0, te = 0;
+  for (const w of words) {
+    const s = sound(romanise(w));
+    if (TELUGU_SOUNDS.has(s)) te += 1;
+    else if (HINDI_SOUNDS.has(s)) hi += 1;
+  }
+  return { hi, te, words };
+}
+
 /**
  * A Telugu- or Devanagari-script sentence that is mostly English (or Hindi in Telugu letters):
  * { lang: 'en-IN' | 'hi-IN', text } in Latin letters, else null. "నాకు టాక్సీ కావాలి" stays Telugu (null).
@@ -140,9 +194,14 @@ export function spokenInOtherScript(text) {
   if (!/[\u0c00-\u0c7f\u0900-\u097f]/.test(t)) return null;
   const words = t.split(/\s+/).map(clean).filter((w) => w && !/^\d+$/.test(w));
   if (words.length < 2) return null;
-  const en = words.filter((w) => SCRIPT_KEYS.get(w)).length, hi = words.filter((w) => TE_HI_KEYS.has(w)).length;
-  const latin = () => t.split(/\s+/).map((w) => { const c = clean(w); return SCRIPT_KEYS.get(c) || TE_HI_KEYS.get(c) || w; }).join(' ');
-  if (hi >= 2 && (hi + en) / words.length > 0.5) return { lang: 'hi-IN', text: latin() };
+  const en = words.filter((w) => SCRIPT_KEYS.get(w)).length;
+  const latin = () => t.split(/\s+/).map((w) => { const c = clean(w); return SCRIPT_KEYS.get(c) || TE_HI_KEYS.get(c) || (/[\u0c00-\u0c7f\u0900-\u097f]/.test(c) ? sound(romanise(c)) : w); }).join(' ');
+  const v = languageVotes(t);
+  const telugu = /[\u0c00-\u0c7f]/.test(t), deva = /[\u0900-\u097f]/.test(t);
+  // Hindi in Telugu letters ("క్యా యహా రూపీ బదల్ సక్తే హై"): two Hindi words and more Hindi than Telugu
+  if (telugu && !deva && v.hi >= 2 && v.hi > v.te) return { lang: 'hi-IN', text: latin() };
+  // Telugu in Devanagari letters ("नाकु टैक्सी कावालि")
+  if (deva && !telugu && v.te >= 2 && v.te > v.hi) return { lang: 'te-IN', text: latin() };
   if (en >= 2 && en / words.length > 0.5 && words.some((w) => EN_GLUE.has(SCRIPT_KEYS.get(w)))) return { lang: 'en-IN', text: latin() };
   return null;
 }
@@ -151,8 +210,14 @@ export function detectLang(text, current) {
   const other = spokenInOtherScript(text);
   if (other) return other.lang;
   const t = String(text || '');
-  if (/[ఀ-౿]/.test(t)) return 'te-IN';
-  if (/[ऀ-ॿ]/.test(t)) return 'hi-IN';
+  const hasTe = /[ఀ-౿]/.test(t), hasHi = /[ऀ-ॿ]/.test(t);
+  if (hasTe || hasHi) {
+    const v = languageVotes(t);
+    if (v.hi > v.te) return v.hi >= 2 || current === 'hi-IN' ? 'hi-IN' : (hasTe ? 'te-IN' : 'hi-IN');   // one Hindi word only: unsure, keep
+    if (v.te > v.hi) return v.te >= 2 || current === 'te-IN' ? 'te-IN' : (hasHi ? 'hi-IN' : 'te-IN');
+    if (v.words.length <= 1 && (current === 'hi-IN' || current === 'te-IN')) return current;   // one word, e.g. a place name: unsure, keep
+    return hasTe ? 'te-IN' : 'hi-IN';
+  }
   const words = t.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean).map((w) => w.replace(/'/g, ''));
   if (!words.length) return current;
   // Telugu in English letters shares little words with Hinglish ("ki", "ke"): the side with more of its own words wins, a tie goes to Telugu

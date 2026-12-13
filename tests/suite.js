@@ -3,7 +3,7 @@
 
 import { parse } from '../public/js/parser.js';
 import { findNumbers, splitJoined } from '../public/js/numbers.js';
-import { normalise } from '../public/js/text.js';
+import { normalise, detectLang, spokenInOtherScript } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
 import { handle, initialState, afterEmergencyCard, snapshot, restore } from '../public/js/dialog.js';
 import { say, ui } from '../public/js/phrases.js';
@@ -1116,6 +1116,37 @@ export function runSuite(data, rates) {
       const p = parse(q, {});
       check('accepts inr', `"${q}" is not an Accepts INR? question`, p.topic !== 'inrask' && (t === null || p.topic === t), String(p.topic));
     }
+  }
+
+  // Language from the words, whatever letters the mic used (Telugu, Devanagari or English letters)
+  {
+    const SAMPLES = [
+      ['క్యా యహా రూపీ బదల్ సక్తే హై', 'hi-IN', 'phone: Hindi in Telugu letters'], ['क्या यहाँ रुपी बदल सकते है', 'hi-IN', 'Hindi in Devanagari'], ['kya yaha rupee badal sakte hai', 'hi-IN', 'Hindi in English letters'],
+      ['ముఝే టాక్సీ చాహియే', 'hi-IN', 'Hindi in Telugu letters'], ['मुझे टैक्सी चाहिए', 'hi-IN', 'Hindi in Devanagari'], ['mujhe taxi chahiye', 'hi-IN', 'Hinglish'],
+      ['నాకు taxi కావాలి', 'te-IN', 'mixed Telugu + English word'], ['నాకు టాక్సీ కావాలి', 'te-IN', 'Telugu in Telugu letters'], ['नाकु टैक्सी कावालि', 'te-IN', 'Telugu in Devanagari'], ['naaku taxi kavali', 'te-IN', 'Telugu in English letters'],
+      ['డబ్బు ఎక్కడ మార్చాలి', 'te-IN', 'Telugu in Telugu letters'], ['डब्बु एक्कड़ मार्चालि', 'te-IN', 'Telugu in Devanagari'], ['dabbu ekkada marchali', 'te-IN', 'Telugu in English letters'],
+      ['where is the taxi stand', 'en-IN', 'English'], ['వేర్ ఈజ్ ద టాక్సీ', 'en-IN', 'English in Telugu letters'], ['व्हेयर इज़ द टैक्सी', 'en-IN', 'English in Devanagari'],
+      ['నాట్ ష్యూర్ విచ్ టెర్మినల్', 'en-IN', 'English in Telugu letters'],
+    ];
+    for (const cur of ['en-IN', 'hi-IN', 'te-IN']) for (const [s, want, what] of SAMPLES) {
+      check('language', `[${cur}] ${what}: "${s}" → ${want}`, detectLang(s, cur) === want, detectLang(s, cur));
+    }
+    // Unsure (a place name, one word): keep the current language
+    for (const cur of ['hi-IN', 'te-IN']) check('language', `[${cur}] "దుబాయ్" alone keeps the language`, detectLang('దుబాయ్', cur) === cur);
+    const ph = spokenInOtherScript('క్యా యహా రూపీ బదల్ సక్తే హై');
+    check('language', 'phone sentence read as Hinglish words', ph && ph.lang === 'hi-IN' && /kya .*badal sakte hai/.test(ph.text), ph && ph.text);
+    // The phone bug, end to end: Hindi chosen at Dubai T3 mid-route, the mic writes Hindi in Telugu letters
+    let s = { ...initialState('hi-IN') };
+    for (const t of ['dubai terminal 3 paise badalne hai', 'haan']) s = handle(s, t, data, rates, {}).state;
+    const o = handle(s, 'క్యా యహా రూపీ బదల్ సక్తే హై', data, rates, {});
+    check('language', 'phone bug: answered in Hindi (rupees at Dubai T3), route kept', o.state.lang === 'hi-IN' && /रुपये/.test(o.reply.text) && o.state.mode === 'route', o.reply.kind + ' ' + o.state.lang);
+    const n = handle(o.state, 'next', data, rates, {});
+    check('language', 'phone bug: "next" then goes to step 2 in Hindi', /2/.test(n.reply.text) && n.state.lang === 'hi-IN', n.reply.text.slice(0, 40));
+    // Telugu mic hearing Telugu stays Telugu; a language button tap discards half-heard speech
+    const t2 = handle({ ...initialState('te-IN') }, 'నాకు taxi కావాలి', data, rates, {});
+    check('language', 'mixed "నాకు taxi కావాలి" replies in Telugu', t2.state.lang === 'te-IN');
+    const mainSrc = readFileSync(new URL('../public/main.js', import.meta.url), 'utf8');
+    check('language', 'language button throws away half-heard speech (no switch back)', /stopSpeaking\(\); muteMic\(\);/.test(mainSrc));
   }
 
   // UX polish: new labels in all three languages; every element main.js uses exists on the page; install name
