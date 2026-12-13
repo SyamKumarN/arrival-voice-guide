@@ -1,7 +1,7 @@
 // main.js — the screen, the microphone ("Hear") and the voice ("Speak back").
 // The thinking lives in js/dialog.js; this file only wires it to the page.
 
-import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard } from './js/dialog.js';
+import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
 import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
@@ -492,7 +492,8 @@ function render() {
   const F = say(lang, 'faq');
   $('tFaq').textContent = F.title;
   const fl = $('faqList'); fl.innerHTML = '';
-  for (const q of F.q) {
+  // Only questions with a real answer at this airport (never "no directions yet")
+  for (const q of (app.data ? faqFor(state, F.q, app.data, app.rates) : F.q)) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn faq-q'; b.textContent = q;
     b.onclick = () => { closePanels(); submit(q, { keepLang: true }); showAnswer(); };
     fl.append(b);

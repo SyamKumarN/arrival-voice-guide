@@ -5,7 +5,7 @@ import { parse } from '../public/js/parser.js';
 import { findNumbers, splitJoined } from '../public/js/numbers.js';
 import { normalise, detectLang, spokenInOtherScript } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
-import { handle, initialState, afterEmergencyCard, snapshot, restore } from '../public/js/dialog.js';
+import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor } from '../public/js/dialog.js';
 import { say, ui } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync, existsSync } from 'node:fs';
@@ -1149,7 +1149,7 @@ export async function runSuite(data, rates) {
     // FAQs: 8 questions per language; each gets a real answer from the existing logic (no "didn't understand")
     for (const lang of ['en-IN', 'hi-IN', 'te-IN']) {
       const F = say(lang, 'faq');
-      check('language', `[${lang}] FAQs: title, More / Fewer tips, 8 questions`, F.title.length > 2 && F.more.length > 2 && F.fewer.length > 2 && F.q.length === 8);
+      check('language', `[${lang}] FAQs: title, More / Fewer tips, 8 questions`, F.title.length > 2 && F.more.length > 2 && F.fewer.length > 2 && F.q.length === 11);
       for (const q of F.q) for (const where of ['none', 'DXB3']) {
         let st = { ...initialState(), lang };
         if (where === 'DXB3') st = { ...handle(st, 'dubai terminal 3', data, rates, { keepLang: true }).state, expecting: null };
@@ -1158,6 +1158,17 @@ export async function runSuite(data, rates) {
       }
       { const o = handle({ ...initialState(), lang }, F.q[0], data, rates, { keepLang: true });
         check('language', `[${lang}] FAQ with no airport set asks which airport first`, o.state.expecting === 'airport'); }
+    }
+    // FAQs per airport and terminal: only questions with a real answer, never "no directions yet"
+    for (const lang of ['en-IN', 'hi-IN', 'te-IN']) for (const [code, a] of Object.entries(data.airports)) for (const t of a.terminals) {
+      const st = { ...initialState(), lang, airport: code, terminal: t, mode: 'info' };
+      const shown = faqFor(st, say(lang, 'faq').q, data, rates);
+      const bad = shown.filter((q) => { const o = handle(st, q, data, rates, { keepLang: true });
+        return ['unknown', 'offtopic'].includes(o.reply.kind) || /step-by-step directions to|स्टेप-बाय-स्टेप|దశల వారీ/.test(o.reply.text) && o.state.mode !== 'route' && o.reply.staff && ['sim', 'taxi'].includes(o.reply.staff.intent); });
+      const hasRouteFor = (d) => !!(a.routes && Object.values(a.routes).some((r) => r && (r.dest === d || (r[d] !== undefined))));
+      check('language', `[${lang}] ${code} ${t}: every FAQ shown gets a real answer (${shown.length} shown)`, bad.length === 0 && shown.length >= 6, bad.join(' | '));
+      const sim = say(lang, 'faq').q[3], taxi = say(lang, 'faq').q[4];
+      check('language', `[${lang}] ${code} ${t}: SIM and taxi FAQs shown only where there is a route`, (code === 'DXB') === shown.includes(sim) && (code === 'DXB') === shown.includes(taxi), shown.join(' | '));
     }
     // Unclear short sentences: ask with two buttons (in the chosen language); clear ones and emergencies are answered straight away
     const atDelhi = (lang) => { let st = { ...initialState(), lang }; st = handle(st, 'delhi terminal 3', data, rates, { keepLang: true }).state; return { ...st, expecting: null }; };

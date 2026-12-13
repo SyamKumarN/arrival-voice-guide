@@ -968,3 +968,18 @@ export function restore(saved, data, now = Date.now()) {
   }
   return { state, reply: null };
 }
+
+/**
+ * FAQ questions with a real answer here: each is tried on a copy of the state (nothing changes).
+ * Hidden if the guide would not understand it, or would only say "no directions yet" (SIM / taxi without a route).
+ * No airport yet: all are shown (the guide asks which airport first).
+ */
+export function faqFor(state, questions, data, rates) {
+  if (!state.airport) return questions.slice();
+  return questions.filter((q) => {
+    const o = handle({ ...state, expecting: null, mode: state.mode === 'tips' ? 'info' : state.mode }, q, data, rates, { keepLang: true });
+    const noDirections = o.reply.kind === 'info' && o.reply.staff && ['sim', 'taxi'].includes(o.reply.staff.intent) && o.state.mode !== 'route' &&
+      o.reply.text === say(o.state.lang, 'noRouteDest')(o.reply.staff.intent, pick(data.airports[state.airport].name, o.state.lang));
+    return !['unknown', 'offtopic'].includes(o.reply.kind) && !noDirections;
+  });
+}
