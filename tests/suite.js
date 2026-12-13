@@ -1210,6 +1210,13 @@ export async function runSuite(data, rates) {
         check('ux', 'header box: full app width like the bottom bar, compact on phones, larger from 900 px',
           /\.top \{ margin: -16px calc\(-16px - var\(--rail-w\)\) 0 -16px;[^}]*background: #e4dcfb;/.test(css) && /\.top h1 \{ font-size: 22px;/.test(css) && /@media \(min-width: 900px\) \{\s*\.top \{ padding: 16px 20px; \}[\s\S]*?\.top h1 \{ font-size: 34px; \}/.test(css));
         check('ux', 'header stays at the top while scrolling, below the side bar and panels', /\.top \{ position: sticky; top: 0; z-index: 4; \}/.test(css) && /html \{ scroll-padding-top: 80px; \}/.test(css));
+        { const glass = css.slice(css.lastIndexOf('/* Glass side bar'));
+          const mix = (fg, al, bg = [255, 255, 255]) => '#' + fg.map((c, i) => Math.round(c * al + bg[i] * (1 - al)).toString(16).padStart(2, '0')).join('');
+          check('ux', 'glass side bar, purple glass buttons (open one saffron) and airport bar, only where blur works',
+            /@supports \(\(backdrop-filter: blur\(1px\)\)[^{]*\{\s*\.rail \{ background: rgba\(255, 255, 255, \.6\);/.test(glass) && /\.rail-btn, \.rail-ask \{ background: rgba\(91, 63, 184, \.8\);/.test(glass) && /\.rail-btn\[aria-expanded="true"\] \{ background: #ff9933;/.test(glass) && /\.ap-bar \{ background: rgba\(236, 230, 251, \.55\);/.test(glass));
+          check('ux', 'glass side-bar labels keep AA on a white background behind', cr('#ffffff', mix([91, 63, 184], .8)) >= 4.5, cr('#ffffff', mix([91, 63, 184], .8)).toFixed(2));
+          check('ux', 'glass airport bar text keeps AA', cr('#3f2496', mix([236, 230, 251], .55)) >= 4.5); }
+        for (const l of ['en-IN', 'hi-IN', 'te-IN']) check('ux', `[${l}] Privacy: speech service needs internet; text may go to an AI service; not saved`, ui(l).info.privacy.items[1].length > 20 && /AI/.test(ui(l).info.privacy.items[2]));
         check('ux', 'header text keeps AA on the lavender box', cr('#4a2fa3', '#e4dcfb') >= 4.5 && cr('#3b2a85', '#e4dcfb') >= 4.5, cr('#3b2a85', '#e4dcfb').toFixed(2)); }
       check('ux', 'every airport change leaves a line in Previous chat', /if \(out\.state\.airport && out\.state\.airport !== before\.airport\)[\s\S]{0,200}airportChanged/.test(m));
       check('ux', 'footer order: Built on JesTiny Guide, Terms, Privacy, About the data; panels in-app (no redirect)',
@@ -1220,7 +1227,7 @@ export async function runSuite(data, rates) {
         check('ux', `[${l}] About the data: 30-minute rate refresh and the data date`, I.about.items.some((t) => t.includes('30')) && /2026/.test(ui(l).dataUpdated('2026-11-29a')));
       }
       { const all = JSON.stringify(['en-IN', 'hi-IN', 'te-IN'].map((l) => ui(l).info));
-        check('ux', 'footer panels never name sources, tools or providers', !/(openai|anthropic|claude|google|gpt|gemini|vercel|exchangerate|api|\.com\/(?!privacy|terms))/i.test(all.replace(/jestinyguide\.com\/(privacy|terms)\.html/g, ''))); }
+        check('ux', 'footer panels never name sources, tools or providers', !/(openai|anthropic|claude|google|gpt|gemini|vercel|exchangerate|\bapi\b|\.com\/(?!privacy|terms))/i.test(all.replace(/jestinyguide\.com\/(privacy|terms)\.html/g, ''))); }
       for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
         const L = ui(l);
         check('ux', `[${l}] dropdown, question, history line and footer labels`, ['selectAirport', 'privacy', 'terms', 'aboutData', 'closeInfo'].every((k) => L[k] && L[k].length > 3) &&

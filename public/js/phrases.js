@@ -1030,8 +1030,8 @@ const UI_EXTRA = {
     info: {
       privacy: { title: 'Privacy', items: [
         'No login and no account.',
-        'Your phone turns your voice into text. This guide never receives or keeps a recording.',
-        'To understand some sentences better, the guide sends the text (never your voice) to our server. Our server does not save it.',
+        "Your phone's own speech service turns your voice into text; it usually needs an internet connection. This guide never receives or keeps a recording.",
+        "To understand some sentences better, the guide sends the text (never your voice) to our server, which may pass it to an AI service. We don't save it.",
         'Our server only notes when something fails (which part, and the type of error), never what you said.',
         'Your trip (airport, terminal, step and chat), your language and the latest rates are saved only on this phone. After 12 hours the guide starts fresh. Clear chat and Start over remove parts of it.',
         'The guide runs no analytics or tracking.'], more: ['Full policy:', 'jestinyguide.com/privacy.html'] },
@@ -1055,8 +1055,8 @@ const UI_EXTRA = {
     info: {
       privacy: { title: 'गोपनीयता', items: [
         'कोई लॉगिन या अकाउंट नहीं।',
-        'आपका फ़ोन आपकी आवाज़ को टेक्स्ट में बदलता है। यह गाइड कभी रिकॉर्डिंग नहीं लेती और न रखती है।',
-        'कुछ वाक्य बेहतर समझने के लिए गाइड उनका टेक्स्ट (आवाज़ कभी नहीं) हमारे सर्वर पर भेजती है। हमारा सर्वर उसे सेव नहीं करता।',
+        'आपके फ़ोन की अपनी स्पीच सर्विस आपकी आवाज़ को टेक्स्ट में बदलती है; इसके लिए आमतौर पर इंटरनेट चाहिए। यह गाइड कभी रिकॉर्डिंग नहीं लेती और न रखती है।',
+        'कुछ वाक्य बेहतर समझने के लिए गाइड उनका टेक्स्ट (आवाज़ कभी नहीं) हमारे सर्वर पर भेजती है, जो उसे किसी AI सर्विस को भेज सकता है। हम उसे सेव नहीं करते।',
         'हमारा सर्वर सिर्फ़ यह नोट करता है कि कुछ फ़ेल हुआ (कौन-सा हिस्सा और गड़बड़ी का प्रकार), कभी यह नहीं कि आपने क्या कहा।',
         'आपकी यात्रा (एयरपोर्ट, टर्मिनल, स्टेप और बातचीत), आपकी भाषा और ताज़ा रेट सिर्फ़ इसी फ़ोन पर सेव होते हैं। 12 घंटे बाद गाइड नए सिरे से शुरू होती है। "बातचीत मिटाइए" और "फिर से शुरू" इनके हिस्से हटाते हैं।',
         'गाइड कोई एनालिटिक्स या ट्रैकिंग नहीं चलाती।'], more: ['पूरी पॉलिसी:', 'jestinyguide.com/privacy.html'] },
@@ -1080,8 +1080,8 @@ const UI_EXTRA = {
     info: {
       privacy: { title: 'గోప్యత', items: [
         'లాగిన్ లేదు, అకౌంట్ లేదు.',
-        'మీ ఫోన్ మీ మాటను టెక్స్ట్‌గా మారుస్తుంది. ఈ గైడ్ ఎప్పుడూ రికార్డింగ్ తీసుకోదు, ఉంచదు.',
-        'కొన్ని వాక్యాలు బాగా అర్థం చేసుకోవడానికి గైడ్ వాటి టెక్స్ట్‌ను (మీ గొంతు ఎప్పుడూ కాదు) మా సర్వర్‌కు పంపుతుంది. మా సర్వర్ దాన్ని సేవ్ చేయదు.',
+        'మీ ఫోన్‌లోని స్పీచ్ సర్వీస్ మీ మాటను టెక్స్ట్‌గా మారుస్తుంది; దీనికి సాధారణంగా ఇంటర్నెట్ కావాలి. ఈ గైడ్ ఎప్పుడూ రికార్డింగ్ తీసుకోదు, ఉంచదు.',
+        'కొన్ని వాక్యాలు బాగా అర్థం చేసుకోవడానికి గైడ్ వాటి టెక్స్ట్‌ను (మీ గొంతు ఎప్పుడూ కాదు) మా సర్వర్‌కు పంపుతుంది, అది దాన్ని ఒక AI సర్వీస్‌కు పంపవచ్చు. మేం దాన్ని సేవ్ చేయం.',
         'ఏదైనా ఫెయిల్ అయినప్పుడు మాత్రమే మా సర్వర్ నోట్ చేస్తుంది (ఏ భాగం, ఏ రకమైన లోపం), మీరు ఏం చెప్పారో ఎప్పుడూ కాదు.',
         'మీ ప్రయాణం (ఎయిర్‌పోర్ట్, టెర్మినల్, స్టెప్, చాట్), మీ భాష, తాజా రేట్లు ఈ ఫోన్‌లో మాత్రమే సేవ్ అవుతాయి. 12 గంటల తర్వాత గైడ్ కొత్తగా మొదలవుతుంది. "చాట్ తుడిచేయండి", "మళ్ళీ మొదలు" వీటిలో భాగాలను తీసేస్తాయి.',
         'గైడ్ ఎలాంటి అనలిటిక్స్ లేదా ట్రాకింగ్ నడపదు.'], more: ['పూర్తి పాలసీ:', 'jestinyguide.com/privacy.html'] },
