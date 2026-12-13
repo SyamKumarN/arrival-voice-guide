@@ -768,7 +768,7 @@ function bind() {
   };
   $('nextBtn').onclick = bottomGuard(() => submit('next', { keepLang: true }));
   $('repeatBtn').onclick = bottomGuard(() => submit('repeat', { keepLang: true }));
-  $('cantBtn').onclick = bottomGuard(() => submit("can't find", { keepLang: true }));
+  $('cantBtn').onclick = () => submit("can't find", { keepLang: true });
   $('staffBtn').onclick = bottomGuard(() => submit('ask staff', { keepLang: true }));
   $('staffSpeak').onclick = () => speakStaff();
   $('staffClose').onclick = () => closeStaffCard();

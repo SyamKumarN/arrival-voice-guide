@@ -353,3 +353,7 @@ body.rail-collapsed { --rail-w: 18px; }
 .rail-ask { width: 44px; height: auto; min-height: 44px; border-radius: 14px; flex-direction: column; gap: 0; padding: 4px 0; background: #fff; display: flex; align-items: center; justify-content: center; }
 .rail-label { font-size: 10px; font-weight: 800; color: var(--brand); line-height: 1.1; }
 .tips-panel { bottom: calc(var(--dock-h) + 8px + env(safe-area-inset-bottom)); }
+
+/* Can't find it: inside the answer box, bottom row, beside the speaker */
+.card.talk .cant { position: absolute; right: 74px; bottom: 15px; background: #fff; border: 2px solid var(--bad); color: var(--bad); min-height: 44px; font-size: 15px; padding: 8px 16px; box-shadow: 0 2px 0 var(--bad-soft); }
+.card.talk .cant:hover:not(:disabled) { background: var(--bad-soft); }

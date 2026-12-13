@@ -1197,13 +1197,16 @@ export async function runSuite(data, rates) {
     const ids = [...new Set([...main.matchAll(/\$\('([A-Za-z0-9]+)'\)/g)].map((m) => m[1]))];
     const missing = ids.filter((id) => !html.includes(`id="${id}"`));
     check('ux', `every element the page script uses exists (${ids.length})`, missing.length === 0, missing.join(', '));
-    const type = html.indexOf('id="typeForm"'), cant = html.indexOf('id="cantBtn"'), status = html.indexOf('id="micStatus"'), mic = html.indexOf('id="micBtn"');
+    const type = html.indexOf('id="typeForm"'), cant = html.indexOf('id="staffBtn"'), status = html.indexOf('id="micStatus"'), mic = html.indexOf('id="micBtn"');
     check('ux', 'type box opens in a panel (not fixed in the bottom area); mic label above the mic', type > 0 && type < cant && status < mic && /id="typePanel"[^>]*hidden/.test(html));
     // UX round 2
     check('ux', 'Save for my trip appears once, under the answer beside Previous chat', (html.match(/id="saveBtn"/g) || []).length === 1 && /id="prevChatBtn"[\s\S]{0,120}id="saveBtn"/.test(html));
     // UX round 3
     const talk = html.slice(html.indexOf('class="card talk"'), html.indexOf('</section>', html.indexOf('class="card talk"')));
     check('ux', 'speaker button sits inside the answer box', talk.includes('id="speakBtn"') && talk.includes('id="reply"'));
+    const dock = html.slice(html.indexOf('<div class="dock">'), html.indexOf('</div>', html.indexOf('class="dock-top"')));
+    check('ux', 'Can\'t find it sits inside the answer box beside the speaker; Ask staff alone at the bottom',
+      /id="cantBtn"><\/button>\s*<button type="button" class="speak-btn" id="speakBtn">/.test(talk) && !dock.includes('id="cantBtn"') && dock.includes('id="staffBtn"') && (html.match(/id="cantBtn"/g) || []).length === 1);
     check('ux', 'top row in flag order: Traps (saffron), Money tips (white), Start over (green)',
       html.indexOf('id="trapsBtn"') < html.indexOf('id="tipsBtn"') && html.indexOf('id="tipsBtn"') < html.indexOf('id="restartBtn"') && /class="btn traps-btn" id="trapsBtn"/.test(html) && /class="btn restart-btn" id="restartBtn"/.test(html));
     check('ux', '"Hands-free · speak slowly" sits just below Previous chat / Save', /id="saveBtn"[\s\S]{0,40}<\/div>\s*<p class="mic-hint" id="micHint">/.test(html));

@@ -54,7 +54,8 @@
     <section class="card talk" aria-live="polite">
       <p class="heard" id="heard" hidden><span class="label" id="youSaidLabel"></span> <span id="heardText"></span></p>
       <p class="reply" id="reply"></p>
-      <!-- Hear the answer again: tap to read aloud, tap again to stop -->
+      <!-- Bottom of the answer box: Can't find it (red outline) and the speaker (tap to read aloud, tap again to stop) -->
+      <button type="button" class="cant" id="cantBtn"></button>
       <button type="button" class="speak-btn" id="speakBtn">🔊</button>
       <details class="history" id="history" hidden><summary id="historyTitle"></summary><ol id="historyList"></ol></details>
       <p class="notice" id="notice" hidden></p>
@@ -141,7 +142,6 @@
 
   <div class="dock">
     <div class="dock-top">
-      <button type="button" class="cant" id="cantBtn"></button>
       <button type="button" class="staff-btn" id="staffBtn"></button>
     </div>
     <button type="button" class="side" id="repeatBtn"></button>
