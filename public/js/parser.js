@@ -184,6 +184,14 @@ const TOPICS = [
     'చిట్కాలు', 'చిట్కా', 'సలహా', 'సలహాలు', 'టిప్స్']],
 ];
 const CARD_WORDS = ['card', 'cards', 'कार्ड', 'కార్డ్', 'కార్డు'];
+// Words that turn "card" into the staff card: staff / help / show (en, Hinglish, Hindi, Telugu; speech spellings too)
+const STAFF_CARD_HINTS = ['staff', 'staf', 'help', 'show', 'dikhao', 'dikhaiye', 'dikha do', 'dikhana', 'chupinchu', 'chupinchandi', 'chupiyandi',
+  'स्टाफ', 'स्टाफ़', 'मदद', 'हेल्प', 'दिखाओ', 'दिखाइए', 'दिखाइये', 'दिखा दो', 'दिखाना', 'दिखाएं', 'दिखाएँ',
+  'స్టాఫ్', 'స్టాప్', 'స్టాఫ్\u200c', 'సిబ్బంది', 'సహాయ', 'హెల్ప్', 'చూపించు', 'చూపించండి', 'చూపియండి', 'చూపండి', 'చూపు', 'చూపిస్తా'];
+// Card as a way to pay: keep the card tips
+const PAY_CARD_WORDS = ['forex', 'card only', 'only card', 'cards only', 'machine', 'केवल कार्ड', 'सिर्फ कार्ड', 'మెషిన్', 'travel card', 'debit', 'credit', 'pay', 'paying', 'payment', 'visa', 'mastercard', 'rupay', 'atm', 'swipe', 'declined',
+  'card number', 'pan card', 'sim', 'फॉरेक्स', 'फ़ॉरेक्स', 'डेबिट', 'क्रेडिट', 'पेमेंट', 'भुगतान', 'पे ', 'एटीएम', 'ట్రావెల్ కార్డ్',
+  'ఫారెక్స్', 'ఫోరెక్స్', 'డెబిట్', 'క్రెడిట్', 'పేమెంట్', 'చెల్లి', 'పే చే', 'ఏటీఎం', 'ట్రావెల్'];
 
 // ---------- Outside the guide's scope: politely point to airport staff ----------
 const OFFTOPIC = [
@@ -682,6 +690,10 @@ export function parse(raw, ctx = {}) {
   if (topic === 'atm' && !hasAny(p, ATM_ADVICE)) topic = 'atmwhere';
   // "Where is my next flight?" / "What time is my flight?": no live flight times ("I have a connecting flight" stays the transit tip)
   if ((!topic || topic === 'transit') && (hasAny(p, FLIGHT_Q) || (hasAny(p, MY_FLIGHT) && (hasAny(p, QUESTION_WORDS) || hasAny(p, WHEN_WORDS))))) topic = 'flightinfo';
+  // "Show the card" / "staff card" / "help card" (any language or script) is the staff card, same as Ask staff.
+  // Card tips only when the sentence is about a forex / travel / debit / credit card or paying by card.
+  if ((!topic || topic === 'cards') && !urgent && command !== 'restart' && hasAny(p, CARD_WORDS) && !hasAny(p, SIM_WORDS) &&
+      hasAny(p, STAFF_CARD_HINTS) && !hasAny(p, PAY_CARD_WORDS)) { command = 'staff'; topic = null; }
   // A plain "card" means card advice, unless it's a SIM card or the staff card.
   if (!topic && command !== 'staff' && !hasAny(p, SIM_WORDS) && hasAny(p, CARD_WORDS)) topic = 'cards';
 

@@ -1135,6 +1135,17 @@ export async function runSuite(data, rates) {
     }
     // Unsure (a place name, one word): keep the current language
     for (const cur of ['hi-IN', 'te-IN']) check('language', `[${cur}] "దుబాయ్" alone keeps the language`, detectLang('దుబాయ్', cur) === cur);
+    // "Show the staff card" opens the staff card in every language and script; card tips only for paying by card
+    for (const [lang, t] of [['te-IN', 'స్టాఫ్ కార్డ్ చూపియండి దీనికి'], ['te-IN', 'స్టాఫ్ కార్డు చూపియండి దీనికి'], ['te-IN', 'స్టాప్ కార్డ్ చూపియండి'],
+      ['te-IN', 'స్టాఫ్ కార్డ్'], ['te-IN', 'కార్డ్ చూపించు'], ['te-IN', 'కార్డ్ చూపియండి'], ['te-IN', 'staff కార్డ్ చూపియండి'],
+      ['en-IN', 'staff card'], ['en-IN', 'show the card'], ['en-IN', 'show staff card'], ['en-IN', 'help card'], ['en-IN', 'card dikhao'],
+      ['hi-IN', 'स्टाफ कार्ड'], ['hi-IN', 'कार्ड दिखाओ'], ['hi-IN', 'स्टाफ़ कार्ड दिखाइए'], ['hi-IN', 'मदद कार्ड']])
+      check('language', `[${lang}] "${t}" opens the staff card`, parse(t, { lang }).command === 'staff', JSON.stringify(parse(t, { lang })));
+    for (const [lang, t] of [['en-IN', 'I have a forex card'], ['en-IN', 'can I pay by card'], ['en-IN', 'debit card'],
+      ['hi-IN', 'कार्ड से पेमेंट कर सकते हैं?'], ['hi-IN', 'मेरे पास फॉरेक्स कार्ड है'], ['te-IN', 'నా దగ్గర ఫారెక్స్ కార్డ్ ఉంది'], ['te-IN', 'క్రెడిట్ కార్డ్ వాడొచ్చా']]) {
+      const p = parse(t, { lang });
+      check('language', `[${lang}] "${t}" still gives card tips`, p.command !== 'staff' && ['cards', 'forex', 'credit', 'debit'].includes(p.topic), JSON.stringify(p));
+    }
     const ph = spokenInOtherScript('క్యా యహా రూపీ బదల్ సక్తే హై');
     check('language', 'phone sentence read as Hinglish words', ph && ph.lang === 'hi-IN' && /kya .*badal sakte hai/.test(ph.text), ph && ph.text);
     // The phone bug, end to end: Hindi chosen at Dubai T3 mid-route, the mic writes Hindi in Telugu letters
