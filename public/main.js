@@ -444,6 +444,7 @@ function setStatus(s) {
   const mic = $('micBtn');
   mic.classList.toggle('listening', s === 'listening');
   mic.classList.toggle('speaking', s === 'speaking');
+  $('micEar').toggleAttribute('hidden', s !== 'listening');   // (an SVG: use the attribute) the ear shows only while listening, and stops with it
   $('micStatus').textContent = { idle: '', listening: L.listening, speaking: L.speaking, thinking: L.thinking }[s];
   mic.setAttribute('aria-label', $('micStatus').textContent || L.micLabel);
   const sp = $('speakBtn');

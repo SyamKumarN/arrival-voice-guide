@@ -1194,6 +1194,15 @@ export async function runSuite(data, rates) {
         check('ux', 'bottom bar background near-black, its text white (AA)', /\.dock \{ background: #16131f;/.test(css) && /\.dock-toggles, \.dock \.mic-status \{ color: #fff; \}/.test(css) && cr('#ffffff', '#16131f') >= 4.5);
         check('ux', 'wide screens (900 px+): wider centred app, side bar on the app edge, dock same width; phone untouched',
           /@media \(min-width: 900px\) \{[\s\S]*?--app-w: 960px;[\s\S]*?\.dock \{ max-width: var\(--app-w\);[\s\S]*?\.rail, \.rail\.collapsed \{ right: max\(4px, calc\(50vw - var\(--app-w\) \/ 2 \+ 4px\)\); \}/.test(css)); }
+      { const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+        check('ux', 'listening: ear with pulsing waves shows only while listening (still under reduce motion)', /<svg class="ear" id="micEar"[^>]*aria-hidden="true" hidden>/.test(html) && /\$\('micEar'\)\.toggleAttribute\('hidden', s !== 'listening'\);/.test(m) && /@keyframes earwave/.test(css) && /prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation: none !important;/.test(css));
+        check('ux', 'glass only where blur is supported; solid colours otherwise; none on the answer text', /@supports \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{[\s\S]*?\.dock \{ background: rgba\(22, 19, 31, \.86\)[\s\S]*?\.mic \{[\s\S]*?\.ap-bar \{/.test(css) && !/\.(reply|step|steps)[^{]*\{[^}]*backdrop-filter/.test(css));
+        // Worst case for glass: the page behind is white. Blend and check AA.
+        const mix = (fg, a, bg = [255, 255, 255]) => '#' + fg.map((c, i) => Math.round(c * a + bg[i] * (1 - a)).toString(16).padStart(2, '0')).join('');
+        const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+        const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        for (const [what, fg, bg, al] of [['bottom bar text', '#ffffff', [22, 19, 31], .86], ['mic icon', '#ffffff', [91, 63, 184], .9], ['airport bar text', '#3f2496', [236, 230, 251], .8]])
+          check('ux', `glass ${what} keeps AA contrast`, cr(fg, mix(bg, al)) >= 4.5, cr(fg, mix(bg, al)).toFixed(2)); }
       check('ux', 'every airport change leaves a line in Previous chat', /if \(out\.state\.airport && out\.state\.airport !== before\.airport\)[\s\S]{0,200}airportChanged/.test(m));
       check('ux', 'footer: Privacy, Terms, About the data, JesTiny Guide (existing pages only)', /href="https:\/\/jestinyguide\.com\/privacy\.html"/.test(html) && /href="https:\/\/jestinyguide\.com\/terms\.html"/.test(html) && /href="https:\/\/jestinyguide\.com"/.test(html) && /id="aboutDataBtn"/.test(html));
       check('ux', 'About the data is exactly the given sentence (no sources listed)', ui('en-IN').aboutDataText === 'Facts come from official airport and operator pages; each one shows the date it was checked.');

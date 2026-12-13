@@ -182,7 +182,15 @@
     </div>
     <button type="button" class="side" id="repeatBtn"></button>
     <div class="mic-wrap">
-      <span class="mic-status" id="micStatus"></span>
+      <span class="mic-status-row">
+        <!-- While listening: an ear with gently pulsing sound waves (still under "reduce motion") -->
+        <svg class="ear" id="micEar" viewBox="0 0 28 24" aria-hidden="true" hidden>
+          <path class="ear-shape" d="M6 9a5 5 0 0 1 10 0c0 3-2 4-2 6.5a3 3 0 0 1-5.5 1.7M9 9a2 2 0 0 1 4 0c0 1.2-1 1.6-1.4 2.4"/>
+          <path class="wave w1" d="M19 7.5a6 6 0 0 1 0 7"/>
+          <path class="wave w2" d="M22 5a10 10 0 0 1 0 12"/>
+        </svg>
+        <span class="mic-status" id="micStatus"></span>
+      </span>
       <button type="button" class="mic" id="micBtn" aria-describedby="micStatus">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"/></svg>
       </button>
