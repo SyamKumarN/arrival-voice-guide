@@ -40,7 +40,7 @@ It also handles the moments that cost travellers money: money tips and traps to 
 - **INR data** (`public/data/inr.json`): the only place "Accepts INR?" answers come from; anything not in it shows ❔.
 - **Offline mode** (`public/sw.js`): everything needed for the trip is saved on the phone.
 - **The staff card** in Arabic, Thai, Hindi, English and Telugu for every topic.
-- **Tests:** 2,965 automated checks (see Testing).
+- **Tests:** 2,993 automated checks (see Testing).
 
 The AI only helps understand hard sentences. It is called only when the rules don't understand a sentence, and it can only fill in the app's own fixed form, choosing from the app's lists. The answer always comes from our own data, so the AI never writes the answer or names a place. With no AI, offline, or no reply within 2.5 seconds, the rules answer, and everything above works without it.
 
@@ -50,7 +50,7 @@ There's no login and no account. Your phone's own speech service turns your voic
 
 ## Testing
 
-`npm test` runs 2,965 checks, all passing, with no keys and no network:
+`npm test` runs 2,993 checks, all passing, with no keys and no network:
 
 | Group | Checks |
 |---|---|
@@ -63,12 +63,12 @@ There's no login and no account. Your phone's own speech service turns your voic
 | Approximate prices: every SIM and taxi route ends with one; price questions at every airport × 3 languages | 71 |
 | "Tax" heard for "taxi": ride words mean taxi; "tax" alone asks Taxi or Tax-free shopping | 16 |
 | London Heathrow: every terminal × money, SIM, taxi × 3 languages; rupees ❔; Bengaluru no longer listed; dropdown order | 50 |
-| Look and layout (contrast, layout, panels, glass, accessibility) | 117 |
+| Look and layout (contrast, layout, panels, glass, accessibility, button colours, tap sizes) | 127 |
 | AI fallback (fixed form only, invented values dropped, no-key behaviour) | 102 |
 | Emergency flow | 28 |
 | Accepts INR? | 19 |
 | Numbers | 18 |
-| Microphone (a simulated phone recogniser that stops early) | 15 |
+| Microphone (a simulated phone recogniser that stops early; 5 s silence stop, 2.5 s end pause, reading wait, 2 silent rounds) | 33 |
 | Tip lists | 15 |
 | Page loads | 13 |
 | First load | 10 |

@@ -520,3 +520,56 @@ html { scroll-padding-top: 80px; }   /* anything scrolled into view lands below 
 .built-on { display: inline-flex; align-items: center; min-height: 44px; }
 .built-on > span { white-space: pre; }   /* keeps the space in "Built on " / " पर बना" */
 @media (min-width: 900px) { .foot-links { font-size: 17px; } }
+
+/* Button colours: black, lavender and white (AA contrast). Primary = navy with white text;
+   secondary = lavender with dark text; cards white. Emergency stays red, Save stays green.
+   The mic is the most visible thing on screen: the biggest button, black with a lavender ring. */
+:root { --brand: #111111; --on-brand: #ffffff; --brand-soft: #e9e2ff; --brand-softer: #f4f0ff; --sun: #111111; --sun-soft: #f1ebff; --navy-hover: #333333; --lav-ink: #0b1220; }
+.btn { background: var(--brand-soft); color: var(--lav-ink); border-color: #b9a8f0; }
+.btn:hover:not(:disabled) { background: #ddd3ff; }
+.btn.primary, .btn.restart-btn { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover:not(:disabled), .btn.restart-btn:hover:not(:disabled) { background: var(--navy-hover); }
+.btn.strong, .btn.traps-btn, .btn.tips-btn { background: var(--brand-soft); border-color: #b9a8f0; color: var(--lav-ink); }
+.btn.strong:hover:not(:disabled), .btn.traps-btn:hover:not(:disabled), .btn.tips-btn:hover:not(:disabled) { background: #ddd3ff; }
+.chip { background: var(--brand-soft); color: var(--lav-ink); border-color: #b9a8f0; }
+.chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.side { background: var(--brand-soft); color: var(--lav-ink); border-color: #b9a8f0; }
+#nextBtn { background: var(--brand); color: #fff; border-color: var(--brand); }
+.choices button, .try { background: var(--brand-soft); color: var(--lav-ink); border-color: #b9a8f0; }
+.choices button.primary, .staff-btn, .info-close, .speak-btn { background: var(--brand); color: #fff; border-color: var(--brand); }
+.speak-btn.on { background: #fff; color: var(--brand); }
+.top h1 { color: var(--brand); }
+.top .sub, .reply .tagline { color: #2a2f4a; }
+.dock .mic { width: 168px; height: 76px; background: var(--brand); border: 0;
+  box-shadow: 0 0 0 5px #c9b8ff, 0 8px 22px rgba(11, 18, 32, .45); }
+.dock .mic svg { width: 44px; height: 44px; fill: #fff; }
+.dock .mic.speaking { background: var(--navy-hover); }
+.dock .mic.listening { background: var(--bad); box-shadow: 0 0 0 5px #ffd0cb; }
+.rail-btn, .rail-ask { background: var(--brand); border-color: var(--brand); }
+.rail-btn svg { fill: #fff; }
+.rail-btn[aria-expanded="true"] { background: #c9b8ff; border-color: var(--brand); box-shadow: none; }
+.rail-btn[aria-expanded="true"] svg { fill: var(--lav-ink); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dock .mic { background: var(--brand); box-shadow: 0 0 0 5px #c9b8ff, 0 8px 22px rgba(11, 18, 32, .45); }
+  .dock .mic.speaking { background: var(--navy-hover); }
+  .dock .mic.listening { background: var(--bad); }
+  .rail-btn, .rail-ask { background: rgba(17, 17, 17, .92); }
+  .rail-btn[aria-expanded="true"] { background: #c9b8ff; box-shadow: 0 0 0 2px var(--brand); }
+}
+/* Save: black too (every button black, lavender or white); Emergency stays red for safety */
+.btn.save-btn, .quick .save-btn { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.save-btn:hover:not(:disabled) { background: var(--navy-hover); }
+.dock-toggles input[type="checkbox"]:checked { background: var(--brand); }
+.top .logo, .logo { background: var(--brand); }
+/* Easier to reach and tap: at least 52 px tall, more room between buttons, bigger side-bar icons */
+.btn, .chip, .choices button, .try, .staff-btn, .more-tips, .clear-chat, .cant { min-height: 52px; padding-left: 18px; padding-right: 18px; }
+.choices, .quick, .langs, #langs, .tries { gap: 10px; }
+.side { min-height: 58px; min-width: 80px; font-size: 17px; }
+@media (max-width: 420px) { .dock .mic { width: 148px; } }
+.rail-toggle { height: 40px; }
+:root { --rail-w: 60px; }
+body.rail-collapsed { --rail-w: 18px; }
+.rail-btn { width: 48px; height: 48px; }
+.rail-btn svg { width: 24px; height: 24px; }
+.rail-ask { width: 52px; min-height: 52px; }
+.info-close, .type-close { width: 48px; height: 48px; }

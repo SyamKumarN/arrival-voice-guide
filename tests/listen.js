@@ -1,7 +1,7 @@
 // listen.js tests — a fake recogniser that behaves like Chrome on Android:
 // it stops after short silences, throws "no-speech" / "aborted", and repeats earlier words.
 
-import { createListener, mergeSpeech, FIRST_WORD_MS, SILENCE_MS, QUICK_SILENCE_MS } from '../public/js/listen.js';
+import { createListener, mergeSpeech, FIRST_WORD_MS, SILENCE_MS, QUICK_SILENCE_MS, readingTimeMs, relistenDelayMs, listenAgainAfterSilence, RELISTEN_WAIT_MS, MAX_SILENT_ROUNDS } from '../public/js/listen.js';
 
 /** A tiny clock: setTimeout / clearTimeout that we advance by hand. */
 function fakeClock() {
@@ -81,10 +81,10 @@ export const LISTEN_CASES = [
     check: (l) => l.done && l.done[0] === 'దుబాయ్ టెర్మినల్ మూడ్' && l.engines >= 2 && l.doneAt >= 2300 + 600 + SILENCE_MS,
   },
   {
-    name: 'Waits up to 8 s for the first word, restarting after "no-speech"',
-    runs: [[{ at: 5000, error: 'no-speech' }, { at: 5000, end: true }],
-           [{ at: 2000, say: 'help', final: true }, { at: 2500, end: true }]],
-    check: (l) => l.done && l.done[0] === 'help' && l.doneAt > 7000,
+    name: 'Waits up to 5 s for the first word, restarting after "no-speech"',
+    runs: [[{ at: 2000, error: 'no-speech' }, { at: 2000, end: true }],
+           [{ at: 2500, say: 'help', final: true }, { at: 3000, end: true }]],
+    check: (l) => l.done && l.done[0] === 'help' && l.doneAt >= 4500 + SILENCE_MS,
   },
   {
     name: 'Restarts after an "aborted" error',
@@ -103,9 +103,24 @@ export const LISTEN_CASES = [
     check: (l) => l.done && l.done[0] === 'dubai terminal 3' && l.doneAt >= 1000 + SILENCE_MS,
   },
   {
-    name: 'A complete request ("i need a taxi") stops after 1 s of quiet, not 2 s',
+    name: 'A complete-looking request ("i need a taxi") still waits the full 2.5 s of quiet',
     runs: [[{ at: 1000, say: 'i need a taxi', final: true }]], isComplete: (t) => /taxi/.test(t),
-    check: (l) => l.done && l.done[0] === 'i need a taxi' && l.doneAt >= 1000 + QUICK_SILENCE_MS && l.doneAt < 1000 + SILENCE_MS,
+    check: (l) => l.done && l.done[0] === 'i need a taxi' && QUICK_SILENCE_MS === 2500 && l.doneAt >= 1000 + 2500,
+  },
+  {
+    name: '5 s silence stop: nobody speaks, the mic stops quietly at 5 s with nothing',
+    runs: [[{ at: 3000, error: 'no-speech' }, { at: 3000, end: true }]],
+    check: (l) => FIRST_WORD_MS === 5000 && l.done === null && !(l.info && l.info.error) && l.doneAt >= 5000 && l.doneAt < 5000 + 1500,
+  },
+  {
+    name: '2.5 s end pause: a 2.2 s pause mid-sentence does not cut the person off',
+    runs: [[{ at: 1000, say: 'i need', final: true }, { at: 3200, say: 'a taxi', final: true }]],
+    check: (l) => SILENCE_MS === 2500 && l.done && l.done[0] === 'i need a taxi' && l.doneAt >= 3200 + 2500,
+  },
+  {
+    name: '2.5 s end pause: the sentence ends 2.5 s after the last word (not before)',
+    runs: [[{ at: 1000, say: 'dubai terminal 3', final: true }]],
+    check: (l) => l.done && l.doneAt >= 3500 && l.doneAt < 3500 + 1500,
   },
   {
     name: 'Half a sentence ("i need a") still waits the full 2 s',
@@ -149,6 +164,18 @@ export function runListen() {
     catch (e) { detail = e.message; }
     out.push({ group: 'mic', name: c.name, ok, detail });
   }
+  // Hands-free reading wait and the "2 silent rounds → stop" rule
+  const words = (n) => Array(n).fill('word').join(' ');
+  const timing = [
+    ['reading wait: long answer read aloud in 10 s (90 words = 6 s to read) → 3 s after the voice ends', relistenDelayMs(words(90), 10000) === 3000 && RELISTEN_WAIT_MS === 3000],
+    ['reading wait: short answer read aloud in 2 s → the rest of the 4 s reading time (2 s), then 3 s', relistenDelayMs(words(10), 2000) === 5000],
+    ['reading wait: speaker off, short answer → at least 4 s, then 3 s more', readingTimeMs(words(10)) === 4000 && relistenDelayMs(words(10), 0) === 7000],
+    ['reading wait: speaker off, 90 words → about 1 s per 15 words (6 s), then 3 s more', readingTimeMs(words(90)) === 6000 && relistenDelayMs(words(90), 0) === 9000],
+    ['reading wait: Hindi and Telugu words count the same way', readingTimeMs('यह '.repeat(75)) === 5000 && readingTimeMs('ఇది '.repeat(75)) === 5000],
+    ['2 silent rounds: after 1 silent round hands-free listens once more', listenAgainAfterSilence(1) === true],
+    ['2 silent rounds: after 2 silent rounds in a row it stops and waits for a tap', MAX_SILENT_ROUNDS === 2 && listenAgainAfterSilence(2) === false && listenAgainAfterSilence(3) === false],
+  ];
+  for (const [name, ok] of timing) out.push({ group: 'mic', name, ok: !!ok, detail: '' });
   const merges = [
     ['dubai', 'dubai terminal 3', 'dubai terminal 3'],
     ['dubai terminal 3', 'terminal 3', 'dubai terminal 3'],

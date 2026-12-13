@@ -6,7 +6,7 @@ import { parse, score } from './js/parser.js';
 import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList, spokenName } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
 import { pick, short } from './js/text.js';
-import { createListener } from './js/listen.js';
+import { createListener, relistenDelayMs, listenAgainAfterSilence, MAX_SILENT_ROUNDS } from './js/listen.js';
 import { formToParsed, buildContext } from './js/understand.js';
 import { buildRoute } from './js/decide.js';
 import { inrLines, inrShortLabel } from './js/inr.js';
@@ -102,7 +102,7 @@ async function speak(text, lang, { keepNotice = false } = {}) {
   const token = ++speakToken;
   text = spokenName(text, lang);   // "JesTiny" is said "Jes-tiny"; the screen keeps the real spelling
   setStatus('speaking');
-  const done = () => { if (token === speakToken) { setStatus('idle'); afterSpeaking(); } };
+  const done = () => { if (token === speakToken) { setStatus('idle'); afterSpeaking(text, true); } };
 
   // Optional upgrade: natural voice from the server, if its key is set.
   if (app.config.naturalVoice) {
@@ -130,7 +130,8 @@ async function speak(text, lang, { keepNotice = false } = {}) {
   if (!synth || !voice) {
     showNotice(ui(lang).noVoiceOut);
     setStatus('idle');
-    return;                         // text is on screen; don't auto-listen without the voice
+    afterSpeaking(text, false);     // no voice: hands-free waits the reading time (1 s per 15 words, at least 4 s) + 3 s
+    return;
   }
   if (!keepNotice) showNotice('');
   const parts = text.split(/(?<=[.!?।])\s+/).filter(Boolean);
@@ -198,7 +199,7 @@ function closeTypePanel() { $('typePanel').hidden = true; $('railKeys').setAttri
 let railTapAt = 0;
 const bottomGuard = (fn) => (e) => { if (Date.now() - railTapAt < 700) { e.preventDefault(); return; } fn(e); };
 
-function startListening() {
+function startListening(auto = false) {
   if (!Recognition) { showNotice(ui(app.state.lang).noVoiceIn); return; }
   if (navigator.onLine === false) { voiceOffline(); return; }
   stopSpeaking();                 // a tap on the mic interrupts the guide
@@ -217,11 +218,22 @@ function startListening() {
       if (rec === l) rec = null;
       if (info && info.error === 'denied') showNotice(ui(app.state.lang).noVoiceIn);
       if (info && info.error === 'network') { setTimeout(voiceOffline, 0); return; }
-      if (alts) submit(bestAlternative(alts));
+      if (alts) { app.silentRounds = 0; submit(bestAlternative(alts)); return; }   // heard: the answer shows as soon as it's ready
+      if (info && info.error) return;
+      // Heard nothing: stop quietly (never the help card). Hands-free tries one more round, then waits for a tap.
+      app.silentRounds = (app.silentRounds || 0) + 1;
+      if (auto && $('handsFree').checked && listenAgainAfterSilence(app.silentRounds)) { relisten(400); return; }
+      showNotice(ui(app.state.lang).micAgain);
     },
   });
   rec = l;
   l.start();
+}
+
+/** Hands-free: open the mic by itself after ms (a tap anywhere cancels the wait). */
+function relisten(ms) {
+  clearTimeout(relistenTimer);
+  relistenTimer = setTimeout(() => { if (app.status === 'idle' && !rec) startListening(true); }, ms);
 }
 
 /** Second tap: stop now and keep what was heard. */
@@ -250,7 +262,7 @@ function bestAlternative(alts) {
 }
 
 /** Hands-free: after the guide finishes talking, listen for "next / repeat / can't find". */
-function afterSpeaking() {
+function afterSpeaking(text = '', readAloud = true) {
   if (!$('staffCard').hidden) return;      // the card is open: someone is reading it, don't listen
   if (app.listenAfter) {                   // "What's happening?" after the emergency card: the mic is ready
     app.listenAfter = false;
@@ -264,9 +276,9 @@ function afterSpeaking() {
   if (navigator.onLine === false) return;  // offline: no hands-free mic (it would only hit the offline warning)
   const waiting = ['route', 'ask', 'lost', 'confirm', 'tips'].includes(app.state.mode);
   if (!($('handsFree').checked && waiting && Recognition && app.micUsed)) return;
-  // Short pause so the speaker's last syllable isn't picked up by the mic.
-  clearTimeout(relistenTimer);
-  relistenTimer = setTimeout(() => { if (app.status === 'idle' && !rec) startListening(); }, 400);
+  if ((app.silentRounds || 0) >= MAX_SILENT_ROUNDS) return;   // 2 silent rounds in a row: wait for a tap
+  // Reading time: 3 s after the answer is read (or after its reading time when there is no voice)
+  relisten(relistenDelayMs(text, readAloud ? Date.now() - (app.shownAt || 0) : 0));
 }
 
 // ---------- Keep the trip on the phone, so a refresh carries on (start over clears it) ----------
@@ -289,6 +301,7 @@ function rulesUnderstood(out, text = '') {
 }
 
 async function submit(text, opts = {}) {
+  app.silentRounds = 0;                                       // the person is back: hands-free may listen again
   text = String(text || '').trim();
   if (!text) return;
   // Still loading: keep the sentence, show "Getting ready…", answer it as soon as the data is ready
@@ -356,6 +369,7 @@ async function submit(text, opts = {}) {
   if (out.parsed && out.parsed.command === 'restart') app.lastPrice = null;
 
   render();
+  app.shownAt = Date.now();                                   // the reading time counts from here
   if (app.lastReply.staff) {
     // "ask staff": read the card out. A "not available here" answer: speak it, card opens quietly.
     openStaffCard(app.lastReply.staff, app.lastReply.kind === 'staff');
@@ -857,6 +871,9 @@ function bind() {
     };
   });
 
+  // Any tap on the screen (or a key) cancels the wait before the mic opens by itself
+  document.addEventListener('pointerdown', () => clearTimeout(relistenTimer), true);
+  document.addEventListener('keydown', () => clearTimeout(relistenTimer), true);
   $('micBtn').onclick = (e) => {
     if (e && e.isTrusted && Date.now() - railTapAt < 700) return;   // a stray tap right after a side-bar tap
     app.micUsed = true;
