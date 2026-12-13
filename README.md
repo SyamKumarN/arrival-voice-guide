@@ -20,7 +20,7 @@ You land tired, with a bag in each hand. The first exchange counter you see, oft
 - **A voice guide for the first hour after landing.** It confirms where you are ("Dubai, Terminal 3. Is that right?"), asks what you need first, then speaks one step at a time and highlights the same step on screen. Hands-free mode listens again after each step.
 - **5 airports:** Dubai (DXB), London Heathrow (LHR), Delhi (DEL), Singapore (SIN) and Bangkok (BKK).
   - **Exchange routes at all 5.** At London Heathrow each terminal (T2–T5) has a counter before Customs and one after, with opening hours.
-  - **Full SIM and taxi routes at Dubai** (Terminals 1–3) **and London Heathrow** (Terminals 2–5): where the SIM kiosk or shop is, and the official black cab rank with the metered fare, card payment and where app cars pick up. At the other airports it gives a short, safe answer and a staff card instead of inventing directions.
+  - **SIM and taxi routes at all 5 airports:** where the SIM counters are before and after Customs, with prices where the operator lists them, and the official taxi stand with the metered fare, surcharges and where app cars (Uber, Grab and others) pick up. Each route ends with an approximate price (checked 13 Dec 2026); the meter or counter price is final. Ask "how much is a taxi?" and it takes you to the stand first, with the price at the last step. Anything the official pages don't confirm shows ❔ with "check at the counter".
 - **Accepts INR?** Exchange counter cards at Dubai, London Heathrow, Singapore and Bangkok show whether the counter takes Indian rupees: ✅ yes, ⚠️ one way only, ❌ no, or ❔ not confirmed yet, each with the date it was checked. In Delhi it says rupees are the local money.
 - **Fair-rate check, 7 currencies** (AED, EUR, GBP, INR, SGD, THB, USD). Say "500 dollar ke satrah sau dirham de rahe hain" and it compares the offer with the live mid-market rate, says how far below it is and how much you should get, and reminds you to ask for the final amount before you pay.
 - **Automatic language detection.** The reply follows the language you speak, whatever letters the mic used: Hindi in Telugu letters, Telugu in English letters, and mixed sentences such as "నాకు taxi కావాలి".
@@ -40,7 +40,7 @@ It also handles the moments that cost travellers money: money tips and traps to 
 - **INR data** (`public/data/inr.json`): the only place "Accepts INR?" answers come from; anything not in it shows ❔.
 - **Offline mode** (`public/sw.js`): everything needed for the trip is saved on the phone.
 - **The staff card** in Arabic, Thai, Hindi, English and Telugu for every topic.
-- **Tests:** 2,793 automated checks (see Testing).
+- **Tests:** 2,961 automated checks (see Testing).
 
 The AI only helps understand hard sentences. It is called only when the rules don't understand a sentence, and it can only fill in the app's own fixed form, choosing from the app's lists. The answer always comes from our own data, so the AI never writes the answer or names a place. With no AI, offline, or no reply within 2.5 seconds, the rules answer, and everything above works without it.
 
@@ -50,7 +50,7 @@ There's no login and no account. Your phone's own speech service turns your voic
 
 ## Testing
 
-`npm test` runs 2,793 checks, all passing, with no keys and no network:
+`npm test` runs 2,961 checks, all passing, with no keys and no network:
 
 | Group | Checks |
 |---|---|
@@ -59,6 +59,9 @@ There's no login and no account. Your phone's own speech service turns your voic
 | Parser (sentences in English, Hindi, Hinglish and Telugu) | 301 |
 | Language (detection, scripts, greeting, FAQs, two-button questions, staff-card requests) | 277 |
 | Conversation flows | 127 |
+| SIM and taxi at Bangkok, Singapore and Delhi: every route × 3 languages; ❔ on every unconfirmed fact; Dubai and London unchanged | 81 |
+| Approximate prices: every SIM and taxi route ends with one; price questions at every airport × 3 languages | 71 |
+| "Tax" heard for "taxi": ride words mean taxi; "tax" alone asks Taxi or Tax-free shopping | 16 |
 | London Heathrow: every terminal × money, SIM, taxi × 3 languages; rupees ❔; Bengaluru no longer listed; dropdown order | 50 |
 | Look and layout (contrast, layout, panels, glass, accessibility) | 114 |
 | AI fallback (fixed form only, invented values dropped, no-key behaviour) | 102 |
@@ -79,7 +82,7 @@ Offline support was also checked in a headless browser: the server was stopped m
 
 ## Honest limits
 
-- **SIM and taxi routes only at Dubai and London Heathrow.** Elsewhere you get a short answer and a staff card, not step-by-step directions.
+- **Some SIM and taxi facts aren't confirmed yet** and show ❔: for example taxi fares to the city in Bangkok and Delhi, whether taxis take cards in Bangkok and Singapore, and where exactly the Airtel store and the prepaid taxi booth are in Delhi.
 - **At London Heathrow, some details aren't confirmed yet** and show ❔: whether Global Exchange takes rupees, and Sim Local's exact opening hours.
 - **"Accepts INR?" covers Dubai, Singapore and Bangkok only,** and some counters are still ❔ not confirmed.
 - **Voice input needs Chrome and a connection.** Offline, the buttons still work.

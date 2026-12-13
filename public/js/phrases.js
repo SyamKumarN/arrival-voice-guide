@@ -839,6 +839,18 @@ const RAIL_SHORT = {
   te: { mic: 'మైక్', keys: 'టైప్', quick: 'బటన్లు', tips: 'చిట్కాలు' },
 };
 for (const l of Object.keys(RAIL_SHORT)) { T[l].railShort = RAIL_SHORT[l]; }
+// "tax" alone: taxi, or tax-free shopping? And a price question: the route first, the approximate price at the last step
+const TAX_ASK = {
+  en: { ask: 'Did you mean a taxi, or tax-free shopping?', taxi: 'Taxi', taxFree: 'Tax-free shopping' },
+  hi: { ask: 'आपका मतलब टैक्सी है, या टैक्स-फ़्री शॉपिंग?', taxi: 'टैक्सी', taxFree: 'टैक्स-फ़्री शॉपिंग' },
+  te: { ask: 'మీకు టాక్సీ కావాలా, లేక ట్యాక్స్-ఫ్రీ షాపింగా?', taxi: 'టాక్సీ', taxFree: 'ట్యాక్స్-ఫ్రీ షాపింగ్' },
+};
+const PRICE_FIRST = {
+  en: { taxi: "I'll take you to the taxi stand first. The approximate price comes at the last step.", sim: "I'll take you to the SIM counter first. The approximate price comes at the last step." },
+  hi: { taxi: 'पहले मैं आपको टैक्सी स्टैंड तक ले चलती हूँ। अनुमानित दाम आख़िरी कदम पर बताऊँगी।', sim: 'पहले मैं आपको सिम काउंटर तक ले चलती हूँ। अनुमानित दाम आख़िरी कदम पर बताऊँगी।' },
+  te: { taxi: 'ముందు మిమ్మల్ని టాక్సీ స్టాండ్‌కి తీసుకెళ్తాను. సుమారు ధర చివరి అడుగులో చెప్తాను.', sim: 'ముందు మిమ్మల్ని సిమ్ కౌంటర్‌కి తీసుకెళ్తాను. సుమారు ధర చివరి అడుగులో చెప్తాను.' },
+};
+for (const l of Object.keys(TAX_ASK)) { T[l].taxAsk = TAX_ASK[l].ask; T[l].taxChoice = TAX_ASK[l]; T[l].priceFirst = PRICE_FIRST[l]; }
 for (const l of Object.keys(CLARIFY)) { const c = CLARIFY[l]; T[l].cardAsk = c.cardAsk; T[l].taxiAsk = c.taxiAsk; T[l].changeAsk = c.changeAsk; T[l].clarifyChoice = c.choice; }
 // Doesn't know the airport
 const AIRPORT_UNSURE = {
@@ -1038,7 +1050,7 @@ const UI_EXTRA = {
       what: { title: 'What is this?', items: [
         "A voice guide for Indian travellers' first hour after landing abroad.",
         'Speak or type in Telugu, Hindi or English; it detects which.',
-        'Step-by-step routes: money exchange at all 5 airports; SIM and taxi at Dubai and London Heathrow.',
+        'Step-by-step routes for money exchange, SIM card and taxi at all 5 airports.',
         'Checks if an exchange offer is fair (live rates), and which counters take Indian rupees.',
         'A staff card in the local language; emergencies come first.',
         'Works offline after "Save for my trip" (voice needs internet).',
@@ -1071,7 +1083,7 @@ const UI_EXTRA = {
       what: { title: 'यह क्या है?', items: [
         'विदेश में उतरने के बाद पहले घंटे के लिए भारतीय यात्रियों की वॉइस गाइड।',
         'तेलुगु, हिंदी या अंग्रेज़ी में बोलिए या लिखिए; गाइड खुद पहचान लेती है कि कौन-सी भाषा है।',
-        'कदम-दर-कदम रास्ता: पैसे बदलने के लिए सभी 5 एयरपोर्ट पर; सिम और टैक्सी के लिए दुबई और लंदन हीथ्रो में।',
+        'कदम-दर-कदम रास्ता: पैसे बदलने, सिम कार्ड और टैक्सी के लिए, सभी 5 एयरपोर्ट पर।',
         'जाँचती है कि एक्सचेंज का ऑफ़र सही है या नहीं (लाइव रेट से), और कौन-से काउंटर भारतीय रुपये लेते हैं।',
         'स्थानीय भाषा में स्टाफ़ कार्ड; इमरजेंसी सबसे पहले।',
         '"यात्रा के लिए सेव करें" के बाद ऑफ़लाइन चलती है (आवाज़ के लिए इंटरनेट चाहिए)।',
@@ -1104,7 +1116,7 @@ const UI_EXTRA = {
       what: { title: 'ఇది ఏమిటి?', items: [
         'విదేశంలో దిగిన తర్వాత మొదటి గంటలో భారతీయ ప్రయాణికుల కోసం వాయిస్ గైడ్.',
         'తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో మాట్లాడండి లేదా టైప్ చేయండి; ఏ భాషో గైడ్ గుర్తిస్తుంది.',
-        'దశలవారీ దారి: డబ్బు మార్పిడికి 5 ఎయిర్‌పోర్ట్‌లలోనూ; సిమ్, టాక్సీకి దుబాయ్, లండన్ హీత్రోలో.',
+        'దశలవారీ దారి: డబ్బు మార్పిడి, సిమ్ కార్డ్, టాక్సీ కోసం, 5 ఎయిర్‌పోర్ట్‌లలోనూ.',
         'ఎక్స్ఛేంజ్ ఆఫర్ న్యాయమైనదా అని (లైవ్ రేట్లతో) చెక్ చేస్తుంది, ఏ కౌంటర్లు భారత రూపాయలు తీసుకుంటాయో చెబుతుంది.',
         'స్థానిక భాషలో స్టాఫ్ కార్డ్; అత్యవసర పరిస్థితులకు మొదటి ప్రాధాన్యం.',
         '"ప్రయాణం కోసం సేవ్ చేయి" తర్వాత ఆఫ్‌లైన్‌లో పనిచేస్తుంది (వాయిస్‌కు ఇంటర్నెట్ కావాలి).',

@@ -766,6 +766,11 @@ function renderChoices() {
       else openTypePanel();
     };
     box.append(other);
+  } else if (state.expecting === 'taxchoice') {
+    // "tax": a taxi, or tax-free shopping?
+    const C = say(state.lang, 'taxChoice');
+    add(C.taxi, 'taxi', true);
+    add(C.taxFree, 'tax free shopping');
   } else if (['cardchoice', 'taxichoice', 'changechoice'].includes(state.expecting)) {
     // "Which did you mean?" — two buttons in the chosen language
     const C = say(state.lang, 'clarifyChoice');

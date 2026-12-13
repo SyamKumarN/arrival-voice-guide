@@ -20,6 +20,12 @@ export function rankCounters(airport, terminal) {
       ((a.side === 'landside' ? 0 : 1) - (b.side === 'landside' ? 0 : 1)));
 }
 
+/** "Approximate price (checked …): … The meter or counter price is final." for a SIM card or taxi, or null */
+export function approxLine(data, code, dest, lang) {
+  const t = data && data.approxPrices && data.approxPrices[code] && data.approxPrices[code][dest];
+  return t ? (t[String(lang || 'en').slice(0, 2)] || t.en) : null;
+}
+
 /** Does this airport have a step-by-step route for the destination? */
 export function hasRoute(data, code, dest = 'exchange') {
   const a = data.airports[code];
@@ -52,7 +58,9 @@ export function buildRoute(data, code, terminal, dest = 'exchange') {
     counter: ranked[0] || null,
     avoid: ranked.filter((c) => c.quality === 'pricey'),
     steps: ids.map((id) => ({ id, text: airport.steps[id], stage: airport.steps[id].stage }))
-      .concat(dest === 'exit' ? [{ id: 'exit_hall', text: EXIT_STEP, stage: 'arrivals' }] : []),
+      .concat(dest === 'exit' ? [{ id: 'exit_hall', text: EXIT_STEP, stage: 'arrivals' }] : [])
+      // SIM and taxi routes end with the approximate price
+      .concat(['sim', 'taxi'].includes(dest) && approxLine(data, code, dest, 'en') ? [{ id: 'approx_price', text: data.approxPrices[code][dest], stage: 'arrivals' }] : []),
     // Where the route finishes: at a counter (default) or at an ATM (a terminal with no listed counter)
     endsAt: dest === 'exit' ? 'exit' : airport.steps[ids[ids.length - 1]].endsAt || 'counter',
     warnings: dest === 'exchange' ? (airport.warnings || []) : [],

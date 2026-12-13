@@ -415,12 +415,23 @@ const tAfter = (tok) => (/^[1-5]$/.test(tok || '') ? Number(tok) : T_NUMBER_WORD
 // Filler words dropped before understanding ("umm", "uh", "like", "matlab", "ante"); the traveller's own words are still shown
 const FILLERS = new Set(['um', 'umm', 'ummm', 'uh', 'uhh', 'uhm', 'hmm', 'erm', 'like', 'matlab', 'मतलब', 'ante', 'అంటే']);
 // Words never merged when said twice: "help help" is an emergency; "100 100" stays as said
+// "tax" / "taxes" / "text" heard for "taxi": with a ride word ("which tax I want to book") it is a taxi; tax-free shopping stays
+const TAX_HEARD = / (tax|taxes|text|टैक्स|టాక్స్|ట్యాక్స్)(?= )/;
+const TAX_HEARD_ALL = /( )(tax|taxes|text|टैक्स|టాక్స్|ట్యాక్స్)(?= )/g;
+const TAXI_IN = { 'टैक्स': 'टैक्सी', 'టాక్స్': 'టాక్సీ', 'ట్యాక్స్': 'టాక్సీ' };
+const RIDE_CUE = / (book|booking|take|need|get|cab|ride|go|going|where|stand|rate|price|fare|बुक|लेनी|लेना|चाहिए|कैब|राइड|जाना|कहाँ|कहां|कहा|स्टैंड|रेट|दाम|किराया|कीमत|బుక్|తీసుకోవాలి|కావాలి|క్యాబ్|రైడ్|వెళ్ళాలి|ఎక్కడ|స్టాండ్|రేట్|రేటు|ధర|ఛార్జీ)(?= )/;
+const TAX_FREE_CUE = / (free|refund|vat|duty|shop|shopping|फ्री|फ़्री|रिफंड|ఫ్రీ|రీఫండ్)(?= )/;
+// Price words: "taxi price", "SIM kitne ka", "what is the approximate rate for taxi"
+const PRICE_WORDS = ['rate', 'rates', 'price', 'prices', 'fare', 'fares', 'cost', 'costs', 'how much', 'charge', 'charges', 'approximate', 'approx',
+  'kitna', 'kitne', 'kiraya', 'entha', 'enta', 'कितना', 'कितने', 'किराया', 'दाम', 'कीमत', 'क़ीमत', 'रेट', 'भाड़ा',
+  'ఎంత', 'ధర', 'రేటు', 'రేట్', 'ఛార్జీ', 'ఖర్చు', 'కిరాయి'];
 const KEEP_REPEAT = new Set(['help', 'madad', 'मदद', 'సహాయం', 'bachao', 'बचाओ']);
 export function fixSpeech(text) {
   const words = text.split(' ').filter((w) => w && !FILLERS.has(w))
     .filter((w, i, a) => i === 0 || w !== a[i - 1] || KEEP_REPEAT.has(w) || /\d/.test(w));   // "I I want want" → "I want"
   let t = ' ' + words.join(' ') + ' ';
   for (const [re, to] of SPEECH_FIXES) t = t.replace(re, to);
+  if (TAX_HEARD.test(t) && RIDE_CUE.test(t) && !TAX_FREE_CUE.test(t)) t = t.replace(TAX_HEARD_ALL, (m, a, w) => a + (TAXI_IN[w] || 'taxi'));
   return t.trim().replace(/\s+/g, ' ');
 }
 
@@ -798,11 +809,14 @@ export function parse(raw, ctx = {}) {
       (hasAny(p, GO_WORDS) || tokens.length <= 3 || hasAny(p, ['how', 'kaise', 'कैसे', 'ఎలా']))) {
     topic = hasAny(p, FAR_PLACES) ? 'onward' : 'destination'; intent = null;
   }
-  // "taxi to hotel how much": a fare question (we have no fares), not a route
-  if (intent === 'taxi' && !topic && hasAny(p, ['how much', 'fare', 'cost', 'price', 'kitne', 'kitna', 'कितना', 'कितने', 'किराया', 'ఎంత', 'ఛార్జీ']) &&
-      !findNumbers(tokens, (t) => !!currencyOf(t)).length) { topic = 'taxicost'; intent = null; }
+  // Price questions about a taxi or SIM ("taxi to hotel how much", "SIM card price"): the route first, the approximate
+  // price at its last step. Currency words mean an exchange price check instead.
+  const noMoney = !tokens.some((t) => !!currencyOf(t));
+  if (topic === 'taxicost' && noMoney) { topic = null; intent = 'taxi'; }
+  const priceQ = noMoney && hasAny(p, PRICE_WORDS);
   // Single words
   if (tokens.length === 1 && !intent && !topic && !command) {
+    if (['tax', 'taxes', 'टैक्स', 'టాక్స్', 'ట్యాక్స్'].includes(tokens[0])) topic = 'taxask';   // taxi, or tax-free shopping? Ask
     if (hasAny(p, ['exit', 'bahar', 'बाहर', 'బయటకు', 'బయటికి'])) intent = 'exit';
     else if (hasAny(p, ['help', 'madad', 'मदद', 'సహాయం'])) topic = 'helpword';
   }
@@ -927,6 +941,7 @@ export function parse(raw, ctx = {}) {
     offtopic,
     yesno,
     price: price && price.given ? { given: price.given, received: price.received } : null,
+    priceQ: !urgent && priceQ,
     fee,
     total,
     immAsk,

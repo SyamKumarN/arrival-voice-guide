@@ -9,6 +9,8 @@ import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor, ad
 import { say, ui, spokenName } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { buildRoute, approxLine } from '../public/js/decide.js';
 import { createReadyGate } from '../public/js/ready.js';
 const assets = JSON.parse(readFileSync(new URL('../public/assets.json', import.meta.url), 'utf8'));
 
@@ -584,10 +586,10 @@ export const FLOW_CASES = [
     turns: [['Bangkok, need to change money', { kind: 'confirm', has: 'Bangkok Suvarnabhumi. Is that right?' }], ['yes', { kind: 'step', mode: 'route', has: 'Basement' }]],
   },
   {
-    name: 'Lost after a Bangkok taxi answer, then corrects the airport to Dubai',
+    name: 'Lost after a Bangkok train answer (no route), then corrects the airport to Dubai',
     lang: 'en-IN',
     turns: [
-      ['Bangkok, taxi to my hotel', { kind: 'info', mode: 'info', has: 'ignore people offering rides' }],
+      ['Bangkok, train to my hotel', { kind: 'info', mode: 'info' }],
       ["I'm lost", { kind: 'confirm' }],
       ['Dubai', { kind: 'ask', expecting: 'terminal' }],
       ['1', { kind: 'confirm' }],
@@ -1119,6 +1121,102 @@ export async function runSuite(data, rates) {
         check('london', `[${lang}] the airport question names London Heathrow, not Bengaluru`, /London Heathrow|लंदन हीथ्रो|లండన్ హీత్రో/.test(q) && !/Bengaluru|बेंगलुरु|బెంగళూరు/.test(q), q.slice(0, 140));
       }
     }
+    // ---- SIM and taxi routes at Bangkok, Singapore and Delhi; approximate prices at all 5 airports ----
+    {
+      const AP = { DXB: { 'en-IN': 'Dubai', 'hi-IN': 'दुबई', 'te-IN': 'దుబాయ్' }, LHR: { 'en-IN': 'London', 'hi-IN': 'लंदन', 'te-IN': 'లండన్' },
+        BKK: { 'en-IN': 'Bangkok', 'hi-IN': 'बैंकॉक', 'te-IN': 'బ్యాంకాక్' }, SIN: { 'en-IN': 'Singapore', 'hi-IN': 'सिंगापुर', 'te-IN': 'సింగపూర్' }, DEL: { 'en-IN': 'Delhi', 'hi-IN': 'दिल्ली', 'te-IN': 'ఢిల్లీ' } };
+      const TW = { 'en-IN': 'terminal', 'hi-IN': 'टर्मिनल', 'te-IN': 'టెర్మినల్' };
+      const NEED = { sim: { 'en-IN': 'I need a SIM', 'hi-IN': 'सिम चाहिए', 'te-IN': 'సిమ్ కావాలి' }, taxi: { 'en-IN': 'I need a taxi', 'hi-IN': 'टैक्सी चाहिए', 'te-IN': 'టాక్సీ కావాలి' } };
+      const YES = { 'en-IN': 'yes', 'hi-IN': 'हाँ', 'te-IN': 'అవును' };
+      const where = (code, t, lang) => (t === 'MAIN' ? AP[code][lang] : `${AP[code][lang]} ${TW[lang]} ${t.slice(1)}`);
+      const start = (lang, code, t, words) => { const c = handle(initialState(lang), `${where(code, t, lang)} ${words}`, data, rates); return { c, r: c.reply.kind === 'confirm' ? handle(c.state, YES[lang], data, rates) : c }; };
+      // Facts from the checked data that must appear in each route, approximate price included
+      const MUST = {
+        'BKK sim': ['AIS', 'TRUE', 'DTAC', '49', '399', '699', 'eSIM', '❔'], 'BKK taxi': ['35', '40', '50', 'Grab', '❔'],
+        'SIN sim': ['S$12', '100GB', 'eSIM', '❔'], 'SIN taxi': ['S$25', '45', 'S$6', '50%', '25%', 'S$70', 'S$75', 'Grab', '❔'],
+        'DEL sim': ['Airtel', '24', '❔'], 'DEL taxi T3': ['Uber', 'Ola', 'Evera EV', '0', '24/7', '❔'], 'DEL taxi T1': ['Uber', 'Ola', 'Rapido', '24/7', '❔'],
+      };
+      const T_MUST = { 'SIN taxi T1': ['12'], 'SIN taxi T2': ['6'], 'SIN taxi T4': ['4', '8'] };
+      for (const lang of Object.keys(YES)) for (const code of ['BKK', 'SIN', 'DEL']) for (const dest of ['sim', 'taxi']) for (const t of data.airports[code].terminals) {
+        if (!data.airports[code][dest].routes[t]) continue;
+        const { c, r } = start(lang, code, t, NEED[dest][lang]);
+        const st = r.state;
+        const ok = st.mode === 'route' && st.airport === code && st.terminal === t && st.dest === dest && r.reply.kind === 'step';
+        const text = buildRoute(data, code, t, dest).steps.map((s) => s.text[lang.slice(0, 2)]).join(' ');
+        const must = (MUST[`${code} ${dest} ${t}`] || MUST[`${code} ${dest}`]).concat(T_MUST[`${code} ${dest} ${t}`] || []);
+        const missing = must.filter((w) => !text.includes(w));
+        check('sim taxi', `[${lang}] ${code} ${t} ${dest}: confirm → step-by-step route with the checked facts`, c.reply.kind === 'confirm' && ok && missing.length === 0, `${c.reply.kind} ${st.mode} ${st.airport} ${st.terminal} ${st.dest} missing: ${missing.join(', ')}`);
+      }
+      check('sim taxi', 'Singapore SIM shops: StarHub at T1–T3, not at T4', ['t1', 't2', 't3'].every((k) => data.airports.SIN.steps['sin_sim_after_' + k].en.includes('StarHub')) && !data.airports.SIN.steps.sin_sim_after_t4.en.includes('StarHub'));
+      // Every unconfirmed field shows ❔ with "check at the counter" (or where to ask), in all 3 languages
+      const ASK = { counter: { en: 'check at the counter', hi: 'काउंटर पर पूछें', te: 'కౌంటర్ వద్ద అడగండి' }, desk: { en: 'ask the information desk', hi: 'इन्फ़ॉर्मेशन डेस्क से पूछें', te: 'ఇన్ఫర్మేషన్ డెస్క్‌ని అడగండి' }, infoCounter: { en: 'check at the information counter', hi: 'इन्फ़ॉर्मेशन काउंटर पर पूछें', te: 'ఇన్ఫర్మేషన్ కౌంటర్ వద్ద అడగండి' } };
+      const STEP = (code, id) => data.airports[code].steps[id];
+      const PRICE = (code, dest) => data.approxPrices[code][dest];
+      const UNCONFIRMED = [
+        ['BKK SIM: TRUE/DTAC prices, AIS baggage-claim hours, passport', STEP('BKK', 'bkk_sim_check'), 'counter'], ['BKK taxi: card payment', STEP('BKK', 'bkk_taxi_tip'), 'counter'],
+        ['BKK taxi: total to the city', PRICE('BKK', 'taxi'), 'counter'],
+        ['SIN SIM: opening hours', STEP('SIN', 'sin_sim_check'), 'counter'], ['SIN taxi: card payment', STEP('SIN', 'sin_taxi_tip'), 'counter'],
+        ['DEL SIM: Airtel store spot', STEP('DEL', 'del_sim_where'), 'desk'], ['DEL SIM price line: Airtel store spot', PRICE('DEL', 'sim'), 'desk'],
+        ['DEL taxi: prepaid booth spot', STEP('DEL', 'del_taxi_prepaid'), 'infoCounter'], ['DEL taxi: typical fare', PRICE('DEL', 'taxi'), 'counter'],
+        ['DXB SIM: paid plan prices', PRICE('DXB', 'sim'), 'counter'], ['LHR SIM: free eSIM allowance', PRICE('LHR', 'sim'), 'counter'],
+      ];
+      for (const [what, obj, ask] of UNCONFIRMED) for (const l of ['en', 'hi', 'te']) {
+        check('sim taxi', `[${l}] ${what}: ❔ not confirmed, ${ASK[ask].en}`, obj[l].includes('❔') && obj[l].includes(ASK[ask][l]), obj[l]);
+      }
+      check('sim taxi', 'Bangkok SIM tip: three unconfirmed facts, three ❔', (STEP('BKK', 'bkk_sim_check').en.match(/❔/g) || []).length === 3);
+      check('sim taxi', 'Delhi SIM route: Airtel then the Indian SIM tip; prepaid booth on the T3 taxi route only', data.airports.DEL.sim.routes.T3.at(-1) === 'del_sim_tip' && data.airports.DEL.taxi.routes.T3.includes('del_taxi_prepaid') && !data.airports.DEL.taxi.routes.T1.includes('del_taxi_prepaid'));
+      // Dubai and London: their own data byte-for-byte as before (the price line is added at the end of the route, not in their steps)
+      const h = (o) => createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 16);
+      check('sim taxi', 'Dubai data unchanged', h(data.airports.DXB) === '020c4f0cbaaf6336', h(data.airports.DXB));
+      check('sim taxi', 'London Heathrow data unchanged', h(data.airports.LHR) === 'eccc60e14c18b5b4', h(data.airports.LHR));
+      // Every SIM and taxi route at every airport ends with the approximate price, in the agreed wording, in 3 languages
+      const WRAP = { en: ['Approximate price (checked 13 Dec 2026): ', ' Prices change often. The meter or counter price is final.'],
+        hi: ['अनुमानित दाम (13 दिसंबर 2026 को जाँचा): ', ' दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।'],
+        te: ['సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): ', ' ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్.'] };
+      for (const code of Object.keys(data.airports)) for (const dest of ['sim', 'taxi']) {
+        const bad = [];
+        for (const t of data.airports[code].terminals) {
+          const r = buildRoute(data, code, t, dest); const last = r && r.steps.at(-1);
+          for (const l of ['en', 'hi', 'te']) if (!last || last.id !== 'approx_price' || !last.text[l].startsWith(WRAP[l][0]) || !last.text[l].endsWith(WRAP[l][1])) bad.push(t + ' ' + l);
+        }
+        check('prices', `${code} ${dest}: every terminal's route ends with "Approximate price (checked 13 Dec 2026) … the meter or counter price is final" (3 languages)`, bad.length === 0, bad.join(', '));
+      }
+      // Exchange routes don't get a price line
+      check('prices', 'Money exchange routes have no approximate price line', Object.entries(data.airports).every(([code, a]) => a.terminals.every((t) => { const r = buildRoute(data, code, t, 'exchange'); return !r || r.steps.every((s) => s.id !== 'approx_price'); })));
+      // A price question at each airport: "I'll take you there first…", then the route; the approximate price at the last step; asked again on the way, at once
+      const PQ = { taxi: { 'en-IN': 'how much is a taxi', 'hi-IN': 'टैक्सी का किराया कितना है', 'te-IN': 'టాక్సీకి ఎంత' }, sim: { 'en-IN': 'SIM card price', 'hi-IN': 'सिम कार्ड कितने का है', 'te-IN': 'సిమ్ కార్డ్ ధర ఎంత' } };
+      for (const lang of Object.keys(YES)) for (const code of Object.keys(data.airports)) for (const dest of ['taxi', 'sim']) {
+        const t = data.airports[code].terminals.includes('T3') ? 'T3' : data.airports[code].terminals[0];
+        const { r } = start(lang, code, t, PQ[dest][lang]);
+        const first = say(lang, 'priceFirst')[dest];
+        const line = approxLine(data, code, dest, lang);
+        // Asked again on the way: the approximate price at once, still on the same step
+        const mid = handle(r.state, PQ[dest][lang], data, rates, { keepLang: true });
+        let s = r; const n = buildRoute(data, code, t, dest).steps.length;
+        for (let i = 1; i < n; i++) s = handle(s.state, 'next', data, rates, { keepLang: true });
+        const after = handle(s.state, PQ[dest][lang], data, rates, { keepLang: true });
+        check('prices', `[${lang}] ${code} ${t} "${PQ[dest][lang]}": route opens with "the approximate price comes at the last step"; the last step is the approximate price`,
+          r.reply.kind === 'step' && r.state.dest === dest && r.reply.text.startsWith(first) && s.state.step === n - 1 && s.reply.text.includes(line), `${r.reply.kind} ${r.state.dest} | ${r.reply.text.slice(0, 90)} | last: ${s.reply.text.slice(-120)}`);
+        check('prices', `[${lang}] ${code} ${dest}: price asked mid-route or after it → the approximate price at once, the route stays`,
+          mid.reply.text === line && mid.state.mode === 'route' && mid.state.step === r.state.step && after.reply.text === line && after.state.step === n - 1, mid.reply.text.slice(0, 80));
+      }
+      // "tax" heard for "taxi": with a ride word it's a taxi; alone, two buttons; never the duty-free card
+      const TAXQ = { 'en-IN': ['which tax I want to book', 'where is the tax stand', 'tax price'], 'hi-IN': ['टैक्स बुक करनी है', 'टैक्स कहाँ है'], 'te-IN': ['టాక్స్ బుక్ చేయాలి', 'టాక్స్ ఎక్కడ'] };
+      for (const lang of Object.keys(TAXQ)) for (const q of TAXQ[lang]) {
+        const o = handle(initialState(lang), q, data, rates);
+        check('tax', `[${lang}] "${q}" → taxi, not the duty-free card`, parse(q).intent === 'taxi' && o.reply.topic !== 'shop' && !/duty|ड्यूटी|డ్యూటీ/i.test(o.reply.text), `${parse(q).intent} ${o.reply.kind} ${o.reply.text.slice(0, 80)}`);
+      }
+      for (const [lang, q] of [['en-IN', 'tax'], ['en-IN', 'taxes'], ['hi-IN', 'टैक्स'], ['te-IN', 'టాక్స్']]) {
+        const o = handle(initialState(lang), q, data, rates);
+        check('tax', `[${lang}] "${q}" alone → "Taxi" / "Tax-free shopping" buttons`, o.reply.kind === 'ask' && o.state.expecting === 'taxchoice' && o.reply.text === say(lang, 'taxAsk') && say(lang, 'taxChoice').taxi && say(lang, 'taxChoice').taxFree, o.reply.text);
+        const taxi = handle(o.state, 'taxi', data, rates, { keepLang: true }), shop = handle(o.state, 'tax free shopping', data, rates, { keepLang: true });
+        check('tax', `[${lang}] the two buttons: "Taxi" → taxi, "Tax-free shopping" → the shops card`, taxi.state.dest === 'taxi' && shop.reply.topic !== 'clarify' && parse('tax free shopping').offtopic === 'shop', `${taxi.state.dest} ${shop.reply.kind}`);
+      }
+      check('tax', 'Tax-free shopping and tax refunds still go to shopping, not taxi', parse('tax free shopping').offtopic === 'shop' && parse('where is tax refund').intent !== 'taxi' && parse('tax free').intent !== 'taxi');
+      // Staff card button still works on a new route
+      { const { r } = start('en-IN', 'BKK', 'MAIN', 'I need a taxi'); const s = handle(r.state, 'ask staff', data, rates);
+        check('sim taxi', 'Staff card still opens on a new taxi route (Bangkok)', s.reply.kind === 'staff' && s.reply.staff && s.reply.staff.intent === 'taxi' && s.reply.staff.airport === 'BKK', s.reply.kind); }
+    }
     check('accepts inr', 'Delhi cards: no INR line (rupees are local)', inrLines(inr, 'DEL', data.airports.DEL.counters[0]).length === 0);
     check('accepts inr', 'no file → nothing claimed', inrLines(null, 'BKK', counter('BKK', 'bkk-basement')).length === 0);
     for (const l of ['en', 'hi', 'te']) check('accepts inr', `labels in ${l}: ✅ ⚠️ ❌ ❔`, ['yes', 'one_way', 'no', 'unconfirmed'].every((k) => inrLabel(inr, k, l).text.length > 3));
@@ -1180,7 +1278,7 @@ export async function runSuite(data, rates) {
       const hasRouteFor = (d) => !!(a.routes && Object.values(a.routes).some((r) => r && (r.dest === d || (r[d] !== undefined))));
       check('language', `[${lang}] ${code} ${t}: every FAQ shown gets a real answer (${shown.length} shown)`, bad.length === 0 && shown.length >= 6, bad.join(' | '));
       const sim = say(lang, 'faq').q[3], taxi = say(lang, 'faq').q[4];
-      check('language', `[${lang}] ${code} ${t}: SIM and taxi FAQs shown only where there is a route`, ['DXB', 'LHR'].includes(code) === shown.includes(sim) && ['DXB', 'LHR'].includes(code) === shown.includes(taxi), shown.join(' | '));
+      check('language', `[${lang}] ${code} ${t}: SIM and taxi FAQs shown only where there is a route`, !!(a.sim && a.sim.routes[t]) === shown.includes(sim) && !!(a.taxi && a.taxi.routes[t]) === shown.includes(taxi), shown.join(' | '));
     }
     // The first message's greeting, exact in all 3 languages; spoken as "Jes-tiny", shown unchanged
     for (const [l, want] of [['en-IN', 'Hello! Welcome to JesTiny Arrival Guide.'], ['hi-IN', 'नमस्ते! JesTiny Arrival Guide में आपका स्वागत है।'], ['te-IN', 'నమస్కారం! JesTiny Arrival Guide కి స్వాగతం.']]) {

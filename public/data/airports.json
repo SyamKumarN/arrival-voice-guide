@@ -891,6 +891,48 @@
           "hi": "टर्मिनल 1 अराइवल्स में सिर्फ़ पंजाब नेशनल बैंक का एक्सचेंज काउंटर है।",
           "te": "టెర్మినల్ 1 అరైవల్స్‌లో పంజాబ్ నేషనల్ బ్యాంక్ ఒక్కటే ఎక్స్ఛేంజ్ కౌంటర్.",
           "stage": "arrivals"
+        },
+        "del_sim_where": {
+          "en": "Airtel has a store at Delhi Airport, open 24 hours, for new SIMs and prepaid or postpaid connections. The exact spot is not confirmed ❔, ask the information desk.",
+          "hi": "दिल्ली एयरपोर्ट पर Airtel का स्टोर है, 24 घंटे खुला, नया सिम और प्रीपेड या पोस्टपेड कनेक्शन के लिए। सही जगह पक्की नहीं है ❔, इन्फ़ॉर्मेशन डेस्क से पूछें।",
+          "te": "ఢిల్లీ ఎయిర్‌పోర్ట్‌లో Airtel స్టోర్ ఉంది, 24 గంటలు తెరిచి ఉంటుంది, కొత్త సిమ్, ప్రీపెయిడ్ లేదా పోస్ట్‌పెయిడ్ కనెక్షన్ కోసం. సరిగ్గా ఎక్కడ అన్నది నిర్ధారించలేదు ❔, ఇన్ఫర్మేషన్ డెస్క్‌ని అడగండి.",
+          "stage": "arrivals"
+        },
+        "del_sim_tip": {
+          "en": "If you have an Indian SIM, you can keep using it here.",
+          "hi": "आपके पास भारतीय सिम है तो यहाँ वही चलाते रहिए।",
+          "te": "మీ దగ్గర ఇండియన్ సిమ్ ఉంటే, ఇక్కడ అదే వాడుకోవచ్చు.",
+          "stage": "arrivals"
+        },
+        "del_taxi_safe": {
+          "en": "Book only at the official prepaid booth or in a cab app. Ignore people offering rides inside the Arrivals hall.",
+          "hi": "सिर्फ़ आधिकारिक प्रीपेड बूथ पर या कैब ऐप में बुक कीजिए। अराइवल्स हॉल के अंदर सवारी ऑफ़र करने वालों को नज़रअंदाज़ कीजिए।",
+          "te": "అధికారిక ప్రీపెయిడ్ బూత్‌లో లేదా క్యాబ్ యాప్‌లో మాత్రమే బుక్ చేయండి. అరైవల్స్ హాల్ లోపల రైడ్ ఆఫర్ చేసేవాళ్ళను పట్టించుకోకండి.",
+          "stage": "arrivals"
+        },
+        "del_taxi_safe_t1": {
+          "en": "Ignore people offering rides inside the Arrivals hall.",
+          "hi": "अराइवल्स हॉल के अंदर सवारी ऑफ़र करने वालों को नज़रअंदाज़ कीजिए।",
+          "te": "అరైవల్స్ హాల్ లోపల రైడ్ ఆఫర్ చేసేవాళ్ళను పట్టించుకోకండి.",
+          "stage": "arrivals"
+        },
+        "del_taxi_prepaid": {
+          "en": "Delhi Traffic Police runs a prepaid taxi booth at Terminal 3. Pay at the booth and keep the receipt. The exact booth spot is not confirmed ❔, check at the information counter.",
+          "hi": "टर्मिनल 3 पर दिल्ली ट्रैफ़िक पुलिस का प्रीपेड टैक्सी बूथ है। बूथ पर पैसे दीजिए और रसीद संभालकर रखिए। बूथ की सही जगह पक्की नहीं है ❔, इन्फ़ॉर्मेशन काउंटर पर पूछें।",
+          "te": "టెర్మినల్ 3లో ఢిల్లీ ట్రాఫిక్ పోలీస్ ప్రీపెయిడ్ టాక్సీ బూత్ ఉంది. బూత్‌లో డబ్బు కట్టి, రసీదు దాచుకోండి. బూత్ సరిగ్గా ఎక్కడ అన్నది నిర్ధారించలేదు ❔, ఇన్ఫర్మేషన్ కౌంటర్ వద్ద అడగండి.",
+          "stage": "arrivals"
+        },
+        "del_taxi_t3": {
+          "en": "Taxis and app cabs (Uber, Ola, Evera EV) are at the Multi-Level Car Park, Level 0. Walk out of Arrivals and follow the signs to the Multi-Level Car Park. Open 24/7.",
+          "hi": "टैक्सी और ऐप कैब (Uber, Ola, Evera EV) मल्टी-लेवल कार पार्क, लेवल 0 पर हैं। अराइवल्स से बाहर निकलकर मल्टी-लेवल कार पार्क के बोर्ड देखते हुए जाइए। 24/7 खुला।",
+          "te": "టాక్సీలు, యాప్ క్యాబ్‌లు (Uber, Ola, Evera EV) మల్టీ-లెవల్ కార్ పార్క్, లెవల్ 0లో ఉంటాయి. అరైవల్స్ నుంచి బయటికి వచ్చి మల్టీ-లెవల్ కార్ పార్క్ బోర్డులు చూస్తూ వెళ్ళండి. 24/7 తెరిచి ఉంటుంది.",
+          "stage": "arrivals"
+        },
+        "del_taxi_t1": {
+          "en": "Taxis and app cabs (Uber, Ola, Rapido) are outside the Arrivals zone. Open 24/7.",
+          "hi": "टैक्सी और ऐप कैब (Uber, Ola, Rapido) अराइवल्स ज़ोन के बाहर हैं। 24/7 खुला।",
+          "te": "టాక్సీలు, యాప్ క్యాబ్‌లు (Uber, Ola, Rapido) అరైవల్స్ జోన్ బయట ఉంటాయి. 24/7 తెరిచి ఉంటుంది.",
+          "stage": "arrivals"
         }
       },
       "routes": {
@@ -941,6 +983,53 @@
           "en": "In Terminal 3 International Arrivals, there is an ATM next to the EbixCash counter, near the Coca-Cola vending machine.",
           "hi": "टर्मिनल 3 इंटरनेशनल अराइवल्स में एबिक्सकैश काउंटर के पास, कोका-कोला वेंडिंग मशीन के पास एटीएम है।",
           "te": "టెర్మినల్ 3 ఇంటర్నేషనల్ అరైవల్స్‌లో ఎబిక్స్‌క్యాష్ కౌంటర్ పక్కన, కోకా-కోలా వెండింగ్ మెషీన్ దగ్గర ఏటీఎం ఉంది."
+        }
+      },
+      "sim": {
+        "routes": {
+          "T1": [
+            "t1_bags",
+            "t1_exit",
+            "del_sim_where",
+            "del_sim_tip"
+          ],
+          "T3": [
+            "immigration",
+            "dutyfree",
+            "bags",
+            "customs",
+            "del_sim_where",
+            "del_sim_tip"
+          ]
+        },
+        "fallback": {
+          "en": "Ask any airport staff member or the info desk for the SIM card counter. Say \"ask staff\" and I will show you a card to show them.",
+          "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से सिम कार्ड काउंटर पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+          "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను సిమ్ కార్డ్ కౌంటర్ ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
+        }
+      },
+      "taxi": {
+        "routes": {
+          "T1": [
+            "t1_bags",
+            "t1_exit",
+            "del_taxi_safe_t1",
+            "del_taxi_t1"
+          ],
+          "T3": [
+            "immigration",
+            "dutyfree",
+            "bags",
+            "customs",
+            "del_taxi_safe",
+            "del_taxi_prepaid",
+            "del_taxi_t3"
+          ]
+        },
+        "fallback": {
+          "en": "Ask any airport staff member or the info desk for the taxi stand. Say \"ask staff\" and I will show you a card to show them.",
+          "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से टैक्सी स्टैंड पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+          "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను టాక్సీ స్టాండ్ ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
         }
       }
     },
@@ -1106,6 +1195,108 @@
           "hi": "जितने पैसे बदलने हैं बताइए, और पैसे देने से पहले सिंगापुर डॉलर में फ़ाइनल अमाउंट पूछिए। काउंटर पर ही पैसे गिनिए और रसीद माँगिए।",
           "te": "ఎంత మార్చాలో చెప్పండి. డబ్బు ఇచ్చే ముందు సింగపూర్ డాలర్లలో ఫైనల్ మొత్తం ఎంతో అడగండి. కౌంటర్ దగ్గరే డబ్బు లెక్కపెట్టుకుని, రసీదు అడగండి.",
           "stage": "arrivals"
+        },
+        "sin_sim_before": {
+          "en": "Before Customs: no SIM counter is listed in the arrival area. Buy after Customs.",
+          "hi": "कस्टम्स से पहले: अराइवल एरिया में कोई सिम काउंटर नहीं है। कस्टम्स के बाद लीजिए।",
+          "te": "కస్టమ్స్‌కు ముందు: అరైవల్ ఏరియాలో సిమ్ కౌంటర్ ఏదీ లేదు. కస్టమ్స్ తర్వాత కొనండి.",
+          "stage": "baggage"
+        },
+        "sin_sim_after_t1": {
+          "en": "After Customs: in the Level 1 Arrival Hall, at Changi Recommends, Cheers, Money Changers or StarHub.",
+          "hi": "कस्टम्स के बाद: लेवल 1 के अराइवल हॉल में, चांगी रिकमेंड्स, चियर्स, मनी चेंजर्स या स्टारहब पर।",
+          "te": "కస్టమ్స్ తర్వాత: లెవల్ 1 అరైవల్ హాల్‌లో, చాంగి రికమెండ్స్, చీర్స్, మనీ ఛేంజర్స్ లేదా స్టార్‌హబ్ దగ్గర.",
+          "stage": "arrivals"
+        },
+        "sin_sim_after_t2": {
+          "en": "After Customs: in the Level 1 Arrival Hall, at Changi Recommends, Cheers, Money Changers or StarHub.",
+          "hi": "कस्टम्स के बाद: लेवल 1 के अराइवल हॉल में, चांगी रिकमेंड्स, चियर्स, मनी चेंजर्स या स्टारहब पर।",
+          "te": "కస్టమ్స్ తర్వాత: లెవల్ 1 అరైవల్ హాల్‌లో, చాంగి రికమెండ్స్, చీర్స్, మనీ ఛేంజర్స్ లేదా స్టార్‌హబ్ దగ్గర.",
+          "stage": "arrivals"
+        },
+        "sin_sim_after_t3": {
+          "en": "After Customs: in the Level 1 Arrival Hall, at Changi Recommends, Cheers, Money Changers or StarHub.",
+          "hi": "कस्टम्स के बाद: लेवल 1 के अराइवल हॉल में, चांगी रिकमेंड्स, चियर्स, मनी चेंजर्स या स्टारहब पर।",
+          "te": "కస్టమ్స్ తర్వాత: లెవల్ 1 అరైవల్ హాల్‌లో, చాంగి రికమెండ్స్, చీర్స్, మనీ ఛేంజర్స్ లేదా స్టార్‌హబ్ దగ్గర.",
+          "stage": "arrivals"
+        },
+        "sin_sim_after_t4": {
+          "en": "After Customs: in the Level 1 Arrival Hall, at Changi Recommends, Cheers or Money Changers.",
+          "hi": "कस्टम्स के बाद: लेवल 1 के अराइवल हॉल में, चांगी रिकमेंड्स, चियर्स या मनी चेंजर्स पर।",
+          "te": "కస్టమ్స్ తర్వాత: లెవల్ 1 అరైవల్ హాల్‌లో, చాంగి రికమెండ్స్, చీర్స్ లేదా మనీ ఛేంజర్స్ దగ్గర.",
+          "stage": "arrivals"
+        },
+        "sin_sim_check": {
+          "en": "eSIM is available from Singtel, StarHub and M1. Pay in Singapore dollar cash or by credit or debit card, including international cards. Bring your passport: SIM registration is mandatory in Singapore. Opening hours are not confirmed ❔, check at the counter. Check the price and data before you pay.",
+          "hi": "सिंगटेल, स्टारहब और M1, तीनों में eSIM मिलता है। सिंगापुर डॉलर कैश या क्रेडिट/डेबिट कार्ड से पेमेंट कीजिए, इंटरनेशनल कार्ड भी चलते हैं। पासपोर्ट साथ रखिए: सिंगापुर में सिम रजिस्ट्रेशन ज़रूरी है। खुलने का समय पक्का नहीं है ❔, काउंटर पर पूछें। पैसे देने से पहले दाम और डेटा पूछ लीजिए।",
+          "te": "సింగ్‌టెల్, స్టార్‌హబ్, M1 మూడింటిలోనూ eSIM దొరుకుతుంది. సింగపూర్ డాలర్ క్యాష్‌తో లేదా క్రెడిట్/డెబిట్ కార్డ్‌తో కట్టొచ్చు, ఇంటర్నేషనల్ కార్డ్‌లు కూడా. పాస్‌పోర్ట్ తీసుకెళ్ళండి: సింగపూర్‌లో సిమ్ రిజిస్ట్రేషన్ తప్పనిసరి. తెరిచే సమయాలు నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి. డబ్బు ఇచ్చే ముందు ధర, డేటా అడగండి.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_stand_t1": {
+          "en": "Follow the Taxi signs from the Arrival Hall down to Basement 1, where the taxi stand is.",
+          "hi": "अराइवल हॉल से Taxi के बोर्ड देखते हुए नीचे बेसमेंट 1 पर जाइए, वहीं टैक्सी स्टैंड है।",
+          "te": "అరైవల్ హాల్ నుంచి Taxi బోర్డులు చూస్తూ కింద బేస్‌మెంట్ 1కి వెళ్ళండి, అక్కడే టాక్సీ స్టాండ్ ఉంది.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_stand": {
+          "en": "Follow the Taxi signs from the Arrival Hall to the taxi stand in the Arrival area.",
+          "hi": "अराइवल हॉल से Taxi के बोर्ड देखते हुए अराइवल एरिया के टैक्सी स्टैंड तक जाइए।",
+          "te": "అరైవల్ హాల్ నుంచి Taxi బోర్డులు చూస్తూ అరైవల్ ఏరియాలోని టాక్సీ స్టాండ్‌కి వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_app_t1": {
+          "en": "Using Grab, Gojek, Zig, Tada, Ryde or Geolah? Pick-up: Basement 1, Doors 1 to 12. Follow the pick-up signs.",
+          "hi": "Grab, Gojek, Zig, Tada, Ryde or Geolah इस्तेमाल कर रहे हैं? पिक-अप: बेसमेंट 1, डोर 1 से 12। पिक-अप के बोर्ड देखिए।",
+          "te": "Grab, Gojek, Zig, Tada, Ryde or Geolah వాడుతున్నారా? పిక్-అప్: బేస్‌మెంట్ 1, డోర్ 1 నుంచి 12. పిక్-అప్ బోర్డులు చూడండి.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_fixed_t1": {
+          "en": "Want a fixed price? The Ground Transport Concierge goes anywhere in Singapore for about S$70 (4 seats) or S$75 (6 seats). In this terminal it is at Arrival Pick-up, Basement.",
+          "hi": "तय किराया चाहिए? Ground Transport Concierge सिंगापुर में कहीं भी लगभग S$70 (4 सीट) या S$75 (6 सीट) में ले जाता है। इस टर्मिनल में यह Arrival Pick-up, बेसमेंट में है।",
+          "te": "ఫిక్స్‌డ్ ధర కావాలా? Ground Transport Concierge సింగపూర్‌లో ఎక్కడికైనా సుమారు S$70 (4 సీట్లు) లేదా S$75 (6 సీట్లు)కి తీసుకెళ్తుంది. ఈ టెర్మినల్‌లో అది Arrival Pick-up, బేస్‌మెంట్‌లో ఉంది.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_app_t2": {
+          "en": "Using Grab, Gojek, Zig, Tada, Ryde or Geolah? Pick-up: Level 1, Arrival Pick-up. Follow the Arrival Pick-up signs.",
+          "hi": "Grab, Gojek, Zig, Tada, Ryde or Geolah इस्तेमाल कर रहे हैं? पिक-अप: लेवल 1, Arrival Pick-up। Arrival Pick-up के बोर्ड देखिए।",
+          "te": "Grab, Gojek, Zig, Tada, Ryde or Geolah వాడుతున్నారా? పిక్-అప్: లెవల్ 1, Arrival Pick-up. Arrival Pick-up బోర్డులు చూడండి.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_fixed_t2": {
+          "en": "Want a fixed price? The Ground Transport Concierge goes anywhere in Singapore for about S$70 (4 seats) or S$75 (6 seats). In this terminal it is in the Arrival Hall, Level 1, Door 6.",
+          "hi": "तय किराया चाहिए? Ground Transport Concierge सिंगापुर में कहीं भी लगभग S$70 (4 सीट) या S$75 (6 सीट) में ले जाता है। इस टर्मिनल में यह अराइवल हॉल, लेवल 1, डोर 6 पर है।",
+          "te": "ఫిక్స్‌డ్ ధర కావాలా? Ground Transport Concierge సింగపూర్‌లో ఎక్కడికైనా సుమారు S$70 (4 సీట్లు) లేదా S$75 (6 సీట్లు)కి తీసుకెళ్తుంది. ఈ టెర్మినల్‌లో అది అరైవల్ హాల్, లెవల్ 1, డోర్ 6 దగ్గర ఉంది.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_app_t3": {
+          "en": "Using Grab, Gojek, Zig, Tada, Ryde or Geolah? Pick-up: Basement 1, Arrival Pick-up. Follow the Arrival Pick-up signs.",
+          "hi": "Grab, Gojek, Zig, Tada, Ryde or Geolah इस्तेमाल कर रहे हैं? पिक-अप: बेसमेंट 1, Arrival Pick-up। Arrival Pick-up के बोर्ड देखिए।",
+          "te": "Grab, Gojek, Zig, Tada, Ryde or Geolah వాడుతున్నారా? పిక్-అప్: బేస్‌మెంట్ 1, Arrival Pick-up. Arrival Pick-up బోర్డులు చూడండి.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_fixed_t3": {
+          "en": "Want a fixed price? The Ground Transport Concierge goes anywhere in Singapore for about S$70 (4 seats) or S$75 (6 seats). In this terminal it is in the Arrival Hall, Level 1, next to the information counter.",
+          "hi": "तय किराया चाहिए? Ground Transport Concierge सिंगापुर में कहीं भी लगभग S$70 (4 सीट) या S$75 (6 सीट) में ले जाता है। इस टर्मिनल में यह अराइवल हॉल, लेवल 1 में, इन्फ़ॉर्मेशन काउंटर के पास है।",
+          "te": "ఫిక్స్‌డ్ ధర కావాలా? Ground Transport Concierge సింగపూర్‌లో ఎక్కడికైనా సుమారు S$70 (4 సీట్లు) లేదా S$75 (6 సీట్లు)కి తీసుకెళ్తుంది. ఈ టెర్మినల్‌లో అది అరైవల్ హాల్, లెవల్ 1లో, ఇన్ఫర్మేషన్ కౌంటర్ పక్కన ఉంది.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_app_t4": {
+          "en": "Using Grab, Gojek, Zig, Tada, Ryde or Geolah? Pick-up: Level 1, Ride-Hailing Pick-up, Doors 4 to 8.",
+          "hi": "Grab, Gojek, Zig, Tada, Ryde or Geolah इस्तेमाल कर रहे हैं? पिक-अप: लेवल 1, Ride-Hailing Pick-up, डोर 4 से 8।",
+          "te": "Grab, Gojek, Zig, Tada, Ryde or Geolah వాడుతున్నారా? పిక్-అప్: లెవల్ 1, Ride-Hailing Pick-up, డోర్ 4 నుంచి 8.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_fixed_t4": {
+          "en": "Want a fixed price? The Ground Transport Concierge goes anywhere in Singapore for about S$70 (4 seats) or S$75 (6 seats). In this terminal it is in the Arrival Hall, Level 1, next to the information counter.",
+          "hi": "तय किराया चाहिए? Ground Transport Concierge सिंगापुर में कहीं भी लगभग S$70 (4 सीट) या S$75 (6 सीट) में ले जाता है। इस टर्मिनल में यह अराइवल हॉल, लेवल 1 में, इन्फ़ॉर्मेशन काउंटर के पास है।",
+          "te": "ఫిక్స్‌డ్ ధర కావాలా? Ground Transport Concierge సింగపూర్‌లో ఎక్కడికైనా సుమారు S$70 (4 సీట్లు) లేదా S$75 (6 సీట్లు)కి తీసుకెళ్తుంది. ఈ టెర్మినల్‌లో అది అరైవల్ హాల్, లెవల్ 1లో, ఇన్ఫర్మేషన్ కౌంటర్ పక్కన ఉంది.",
+          "stage": "arrivals"
+        },
+        "sin_taxi_tip": {
+          "en": "The airport surcharge is higher from 5 PM to 11:59 PM. Fares are 50% more from midnight to 5:59 AM, or 25% more at peak hours. Card payment is not confirmed ❔, check at the counter or with the driver.",
+          "hi": "शाम 5 बजे से रात 11:59 तक एयरपोर्ट सरचार्ज ज़्यादा है। आधी रात से सुबह 5:59 तक किराया 50% ज़्यादा, या पीक घंटों में 25% ज़्यादा। कार्ड से पेमेंट पक्का नहीं है ❔, काउंटर पर पूछें, या ड्राइवर से।",
+          "te": "సాయంత్రం 5 నుంచి రాత్రి 11:59 వరకు ఎయిర్‌పోర్ట్ సర్‌ఛార్జ్ ఎక్కువ. అర్ధరాత్రి నుంచి ఉదయం 5:59 వరకు ఛార్జీ 50% ఎక్కువ, లేదా పీక్ అవర్స్‌లో 25% ఎక్కువ. కార్డ్ చెల్లింపు నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి, లేదా డ్రైవర్‌ని.",
+          "stage": "arrivals"
         }
       },
       "routes": {
@@ -1167,6 +1358,92 @@
           "en": "Terminal 4 has no Skytrain. Take the free 24-hour shuttle bus to T1, T2 or T3, and allow 15 to 20 extra minutes.",
           "hi": "टर्मिनल 4 में स्काईट्रेन नहीं है। T1, T2 या T3 के लिए 24 घंटे चलने वाली मुफ़्त शटल बस लीजिए, और 15 से 20 मिनट ज़्यादा रखिए।",
           "te": "టెర్మినల్ 4లో స్కైట్రైన్ లేదు. T1, T2 లేదా T3కి 24 గంటలూ నడిచే ఉచిత షటిల్ బస్ ఎక్కండి, 15 నుంచి 20 నిమిషాలు ఎక్కువ పడుతుంది."
+        }
+      },
+      "sim": {
+        "routes": {
+          "T1": [
+            "immigration",
+            "bags",
+            "sin_sim_before",
+            "customs",
+            "sin_sim_after_t1",
+            "sin_sim_check"
+          ],
+          "T2": [
+            "immigration",
+            "bags",
+            "sin_sim_before",
+            "customs",
+            "sin_sim_after_t2",
+            "sin_sim_check"
+          ],
+          "T3": [
+            "immigration",
+            "bags",
+            "sin_sim_before",
+            "customs",
+            "sin_sim_after_t3",
+            "sin_sim_check"
+          ],
+          "T4": [
+            "immigration",
+            "bags",
+            "sin_sim_before",
+            "customs",
+            "sin_sim_after_t4",
+            "sin_sim_check"
+          ]
+        },
+        "fallback": {
+          "en": "Ask any airport staff member or the info desk for the SIM card counter. Say \"ask staff\" and I will show you a card to show them.",
+          "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से सिम कार्ड काउंटर पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+          "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను సిమ్ కార్డ్ కౌంటర్ ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
+        }
+      },
+      "taxi": {
+        "routes": {
+          "T1": [
+            "immigration",
+            "bags",
+            "customs",
+            "sin_taxi_stand_t1",
+            "sin_taxi_app_t1",
+            "sin_taxi_fixed_t1",
+            "sin_taxi_tip"
+          ],
+          "T2": [
+            "immigration",
+            "bags",
+            "customs",
+            "sin_taxi_stand",
+            "sin_taxi_app_t2",
+            "sin_taxi_fixed_t2",
+            "sin_taxi_tip"
+          ],
+          "T3": [
+            "immigration",
+            "bags",
+            "customs",
+            "sin_taxi_stand",
+            "sin_taxi_app_t3",
+            "sin_taxi_fixed_t3",
+            "sin_taxi_tip"
+          ],
+          "T4": [
+            "immigration",
+            "bags",
+            "customs",
+            "sin_taxi_stand",
+            "sin_taxi_app_t4",
+            "sin_taxi_fixed_t4",
+            "sin_taxi_tip"
+          ]
+        },
+        "fallback": {
+          "en": "Ask any airport staff member or the info desk for the taxi stand. Say \"ask staff\" and I will show you a card to show them.",
+          "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से टैक्सी स्टैंड पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+          "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను టాక్సీ స్టాండ్ ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
         }
       }
     },
@@ -1256,6 +1533,48 @@
           "hi": "जितने पैसे बदलने हैं बताइए, और पैसे देने से पहले बाट में फ़ाइनल अमाउंट पूछिए। काउंटर पर ही पैसे गिनिए और रसीद माँगिए।",
           "te": "ఎంత మార్చాలో చెప్పండి. డబ్బు ఇచ్చే ముందు బాట్‌లో ఫైనల్ మొత్తం ఎంతో అడగండి. కౌంటర్ దగ్గరే డబ్బు లెక్కపెట్టుకుని, రసీదు అడగండి.",
           "stage": "arrivals"
+        },
+        "bkk_sim_before": {
+          "en": "Before Customs: SIM counters are on Floor 2 at the baggage claim belts. AIS: belts 8, 10, 11, 12, 16, 17, 19 and 20. TRUE: belts 7, 11, 17 and 19. DTAC: belts 7, 10 and 19.",
+          "hi": "कस्टम्स से पहले: सिम काउंटर फ़्लोर 2 पर बैगेज क्लेम बेल्ट के पास हैं। AIS: बेल्ट 8, 10, 11, 12, 16, 17, 19 और 20। TRUE: बेल्ट 7, 11, 17 और 19। DTAC: बेल्ट 7, 10 और 19।",
+          "te": "కస్టమ్స్‌కు ముందు: సిమ్ కౌంటర్లు ఫ్లోర్ 2లో బ్యాగేజ్ క్లెయిమ్ బెల్ట్‌ల దగ్గర ఉన్నాయి. AIS: బెల్ట్‌లు 8, 10, 11, 12, 16, 17, 19, 20. TRUE: బెల్ట్‌లు 7, 11, 17, 19. DTAC: బెల్ట్‌లు 7, 10, 19.",
+          "stage": "baggage"
+        },
+        "bkk_sim_after": {
+          "en": "After Customs: in the Floor 2 Arrival hall. AIS: Entrances 7 and 9 (also Floor 1, Entrance 9). TRUE: Entrances 4, 5, 6 and 10. DTAC: Entrances 7 and 9.",
+          "hi": "कस्टम्स के बाद: फ़्लोर 2 के अराइवल हॉल में। AIS: एंट्रेंस 7 और 9 (फ़्लोर 1, एंट्रेंस 9 पर भी)। TRUE: एंट्रेंस 4, 5, 6 और 10। DTAC: एंट्रेंस 7 और 9।",
+          "te": "కస్టమ్స్ తర్వాత: ఫ్లోర్ 2 అరైవల్ హాల్‌లో. AIS: ఎంట్రెన్స్ 7, 9 (ఫ్లోర్ 1, ఎంట్రెన్స్ 9లో కూడా). TRUE: ఎంట్రెన్స్ 4, 5, 6, 10. DTAC: ఎంట్రెన్స్ 7, 9.",
+          "stage": "arrivals"
+        },
+        "bkk_sim_check": {
+          "en": "AIS eSIM: yes, for 1, 8, 15 and 30 day plans. TRUE and DTAC prices are not confirmed ❔, check at the counter. Counters are listed as open 24 hours, but the AIS baggage-claim hours are not confirmed ❔, check at the counter. Whether you need your passport is not confirmed ❔, check at the counter. Check the price and data before you pay.",
+          "hi": "AIS eSIM: हाँ, 1, 8, 15 और 30 दिन के प्लान के लिए। TRUE और DTAC के दाम पक्के नहीं हैं ❔, काउंटर पर पूछें। काउंटर 24 घंटे खुले बताए गए हैं, पर बैगेज क्लेम वाले AIS काउंटर का समय पक्का नहीं है ❔, काउंटर पर पूछें। पासपोर्ट चाहिए या नहीं, पक्का नहीं है ❔, काउंटर पर पूछें। पैसे देने से पहले दाम और डेटा पूछ लीजिए।",
+          "te": "AIS eSIM: ఉంది, 1, 8, 15, 30 రోజుల ప్లాన్‌లకు. TRUE, DTAC ధరలు నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి. కౌంటర్లు 24 గంటలు తెరిచి ఉంటాయని ఉంది, కానీ బ్యాగేజ్ క్లెయిమ్ దగ్గర AIS సమయాలు నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి. పాస్‌పోర్ట్ కావాలా అన్నది నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి. డబ్బు ఇచ్చే ముందు ధర, డేటా అడగండి.",
+          "stage": "arrivals"
+        },
+        "bkk_taxi_safe": {
+          "en": "Use only the public taxi stand with a queue ticket, or a Grab you booked.",
+          "hi": "सिर्फ़ क्यू टिकट वाला पब्लिक टैक्सी स्टैंड इस्तेमाल कीजिए, या अपनी बुक की हुई Grab।",
+          "te": "క్యూ టికెట్ ఉన్న పబ్లిక్ టాక్సీ స్టాండ్ మాత్రమే వాడండి, లేదా మీరు బుక్ చేసిన Grab.",
+          "stage": "arrivals"
+        },
+        "bkk_taxi_stand": {
+          "en": "Follow the Public Taxi signs down to Floor 1. The public taxi stand is between Gate 4 and Gate 7, on the inner curb, open 24 hours. Take a queue ticket from the automatic machine, then follow the staff to your taxi.",
+          "hi": "Public Taxi के बोर्ड देखते हुए नीचे फ़्लोर 1 पर जाइए। पब्लिक टैक्सी स्टैंड गेट 4 और गेट 7 के बीच, अंदर वाले कर्ब पर है, 24 घंटे खुला। ऑटोमैटिक मशीन से क्यू टिकट लीजिए, फिर स्टाफ़ के साथ अपनी टैक्सी तक जाइए।",
+          "te": "Public Taxi బోర్డులు చూస్తూ కింద ఫ్లోర్ 1కి వెళ్ళండి. పబ్లిక్ టాక్సీ స్టాండ్ గేట్ 4, గేట్ 7 మధ్య, లోపలి కర్బ్ దగ్గర ఉంది, 24 గంటలు తెరిచి ఉంటుంది. ఆటోమేటిక్ మెషీన్ నుంచి క్యూ టికెట్ తీసుకుని, స్టాఫ్ వెంట మీ టాక్సీ దగ్గరికి వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "bkk_taxi_grab": {
+          "en": "Booked a Grab? The pickup point is Floor 1, Gate 4, outer curb, open 24 hours.",
+          "hi": "Grab बुक की है? पिकअप पॉइंट फ़्लोर 1, गेट 4, बाहर वाला कर्ब है, 24 घंटे।",
+          "te": "Grab బుక్ చేశారా? పికప్ పాయింట్ ఫ్లోర్ 1, గేట్ 4, బయటి కర్బ్, 24 గంటలు.",
+          "stage": "arrivals"
+        },
+        "bkk_taxi_tip": {
+          "en": "Baggage fees may apply. Card payment is not confirmed ❔, check at the counter.",
+          "hi": "सामान का चार्ज लग सकता है। कार्ड से पेमेंट पक्का नहीं है ❔, काउंटर पर पूछें।",
+          "te": "లగేజ్ ఛార్జీ పడొచ్చు. కార్డ్ చెల్లింపు నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి.",
+          "stage": "arrivals"
         }
       },
       "routes": {
@@ -1292,7 +1611,105 @@
         "te": "ఎయిర్‌పోర్ట్ సిబ్బందిని ఎయిర్‌పోర్ట్ రైల్ లింక్ ఎక్కడ అని అడగండి. ఎక్స్ఛేంజ్ కౌంటర్లు అదే లెవల్‌లో ఉంటాయి. దొరకకపోతే ఏటీఎం నుంచి కొంచెం తీసుకుని, మిగతాది నగరంలో మార్చండి."
       },
       "staffLanguage": "th",
-      "lastChecked": "2026-10"
+      "lastChecked": "2026-10",
+      "sim": {
+        "routes": {
+          "MAIN": [
+            "immigration",
+            "bags",
+            "bkk_sim_before",
+            "customs",
+            "bkk_sim_after",
+            "bkk_sim_check"
+          ]
+        },
+        "fallback": {
+          "en": "Ask any airport staff member or the info desk for the SIM card counter. Say \"ask staff\" and I will show you a card to show them.",
+          "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से सिम कार्ड काउंटर पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+          "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను సిమ్ కార్డ్ కౌంటర్ ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
+        }
+      },
+      "taxi": {
+        "routes": {
+          "MAIN": [
+            "immigration",
+            "bags",
+            "customs",
+            "bkk_taxi_safe",
+            "bkk_taxi_stand",
+            "bkk_taxi_grab",
+            "bkk_taxi_tip"
+          ]
+        },
+        "fallback": {
+          "en": "Ask any airport staff member or the info desk for the taxi stand. Say \"ask staff\" and I will show you a card to show them.",
+          "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से टैक्सी स्टैंड पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+          "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను టాక్సీ స్టాండ్ ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
+        }
+      }
+    }
+  },
+  "approxPrices": {
+    "checked": "2026-12-13",
+    "DXB": {
+      "sim": {
+        "en": "Approximate price (checked 13 Dec 2026): du gives a free tourist SIM at the immigration counters. Paid plan prices are not confirmed ❔, check at the counter. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): du इमिग्रेशन काउंटर पर मुफ़्त टूरिस्ट सिम देता है। पैसे वाले प्लान के दाम पक्के नहीं हैं ❔, काउंटर पर पूछें। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): du ఇమ్మిగ్రేషన్ కౌంటర్ల దగ్గర ఉచిత టూరిస్ట్ సిమ్ ఇస్తుంది. డబ్బు కట్టే ప్లాన్ ధరలు నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      },
+      "taxi": {
+        "en": "Approximate price (checked 13 Dec 2026): Airport taxi meter starts at about AED 20 to 25, then about AED 2.6 per km. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): एयरपोर्ट टैक्सी का मीटर लगभग AED 20 से 25 से शुरू होता है, फिर लगभग AED 2.6 प्रति किलोमीटर। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): ఎయిర్‌పోర్ట్ టాక్సీ మీటర్ సుమారు AED 20 నుంచి 25తో మొదలవుతుంది, తర్వాత కిలోమీటర్‌కు సుమారు AED 2.6. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      }
+    },
+    "LHR": {
+      "sim": {
+        "en": "Approximate price (checked 13 Dec 2026): Heathrow offers a free eSIM from Sim Local (the data allowance is not confirmed ❔, check at the counter). Paid UK eSIMs are from about US$13 (25GB, 30 days) online; shop prices may differ. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): हीथ्रो पर सिम लोकल का मुफ़्त eSIM मिलता है (कितना डेटा मिलेगा, पक्का नहीं है ❔, काउंटर पर पूछें)। पैसे वाले UK eSIM ऑनलाइन लगभग US$13 (25GB, 30 दिन) से; दुकान पर दाम अलग हो सकते हैं। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): హీత్రోలో సిమ్ లోకల్ ఉచిత eSIM ఇస్తుంది (ఎంత డేటా అన్నది నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి). డబ్బు కట్టే UK eSIMలు ఆన్‌లైన్‌లో సుమారు US$13 (25GB, 30 రోజులు) నుంచి; షాప్‌లో ధరలు వేరుగా ఉండొచ్చు. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      },
+      "taxi": {
+        "en": "Approximate price (checked 13 Dec 2026): About £70 to 120 to Central London by meter, 30 to 60 minutes, plus £1.60 from the rank. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): सेंट्रल लंदन तक मीटर से लगभग £70 से 120, 30 से 60 मिनट, और रैंक से £1.60 अलग। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): సెంట్రల్ లండన్‌కు మీటర్ ప్రకారం సుమారు £70 నుంచి 120, 30 నుంచి 60 నిమిషాలు, ర్యాంక్ నుంచి అయితే £1.60 అదనం. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      }
+    },
+    "BKK": {
+      "sim": {
+        "en": "Approximate price (checked 13 Dec 2026): AIS tourist SIM: 49 Baht (1 day, 1GB), 399 Baht (5 days), 499 Baht (8 days), 699 Baht (15 days); 5 days and longer have unlimited data. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): AIS टूरिस्ट सिम: 49 बाट (1 दिन, 1GB), 399 बाट (5 दिन), 499 बाट (8 दिन), 699 बाट (15 दिन); 5 दिन और उससे लंबे प्लान में अनलिमिटेड डेटा। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): AIS టూరిస్ట్ సిమ్: 49 బాట్ (1 రోజు, 1GB), 399 బాట్ (5 రోజులు), 499 బాట్ (8 రోజులు), 699 బాట్ (15 రోజులు); 5 రోజులు, అంతకంటే ఎక్కువ ప్లాన్‌లలో అన్‌లిమిటెడ్ డేటా. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      },
+      "taxi": {
+        "en": "Approximate price (checked 13 Dec 2026): The meter starts at 35 or 40 Baht, plus a 50 Baht airport fee paid to the driver, plus expressway tolls. The total to the city is not confirmed ❔, check at the counter. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): मीटर 35 या 40 बाट से शुरू होता है, ऊपर से 50 बाट एयरपोर्ट फ़ीस ड्राइवर को, और एक्सप्रेसवे टोल। शहर तक कुल कितना होगा, पक्का नहीं है ❔, काउंटर पर पूछें। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): మీటర్ 35 లేదా 40 బాట్‌తో మొదలవుతుంది, అదనంగా డ్రైవర్‌కి 50 బాట్ ఎయిర్‌పోర్ట్ ఫీజు, ఎక్స్‌ప్రెస్‌వే టోల్స్. సిటీకి మొత్తం ఎంత అన్నది నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      }
+    },
+    "SIN": {
+      "sim": {
+        "en": "Approximate price (checked 13 Dec 2026): From about S$12 for 100GB (10 to 15 days). Passport needed. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): लगभग S$12 से, 100GB (10 से 15 दिन)। पासपोर्ट ज़रूरी है। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): సుమారు S$12 నుంచి, 100GB (10 నుంచి 15 రోజులు). పాస్‌పోర్ట్ తప్పనిసరి. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      },
+      "taxi": {
+        "en": "Approximate price (checked 13 Dec 2026): About S$25 to 45 to the city by meter, about 30 minutes, plus an airport surcharge of S$6 to 8. More at night and peak hours. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): शहर तक मीटर से लगभग S$25 से 45, करीब 30 मिनट, ऊपर से S$6 से 8 एयरपोर्ट सरचार्ज। रात और पीक घंटों में ज़्यादा। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): సిటీకి మీటర్ ప్రకారం సుమారు S$25 నుంచి 45, దాదాపు 30 నిమిషాలు, అదనంగా S$6 నుంచి 8 ఎయిర్‌పోర్ట్ సర్‌ఛార్జ్. రాత్రి, పీక్ అవర్స్‌లో ఎక్కువ. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      }
+    },
+    "DEL": {
+      "sim": {
+        "en": "Approximate price (checked 13 Dec 2026): Keep using your Indian SIM. Airtel has a 24-hour store at the airport (the exact spot is not confirmed ❔, ask the information desk). Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): अपना भारतीय सिम ही चलाते रहिए। एयरपोर्ट पर Airtel का 24 घंटे वाला स्टोर है (सही जगह पक्की नहीं है ❔, इन्फ़ॉर्मेशन डेस्क से पूछें)। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): మీ ఇండియన్ సిమ్‌నే వాడుకోండి. ఎయిర్‌పోర్ట్‌లో Airtel 24 గంటల స్టోర్ ఉంది (సరిగ్గా ఎక్కడ అన్నది నిర్ధారించలేదు ❔, ఇన్ఫర్మేషన్ డెస్క్‌ని అడగండి). ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      },
+      "taxi": {
+        "en": "Approximate price (checked 13 Dec 2026): At the prepaid booth you pay a fixed price before the ride. Keep the receipt. The typical fare is not confirmed ❔, check at the counter. Prices change often. The meter or counter price is final.",
+        "hi": "अनुमानित दाम (13 दिसंबर 2026 को जाँचा): प्रीपेड बूथ पर सवारी से पहले तय किराया देते हैं। रसीद संभालकर रखिए। आम तौर पर किराया कितना है, पक्का नहीं है ❔, काउंटर पर पूछें। दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।",
+        "te": "సుమారు ధర (13 డిసెంబర్ 2026న చెక్ చేశాం): ప్రీపెయిడ్ బూత్‌లో ప్రయాణానికి ముందే ఫిక్స్‌డ్ ధర కడతారు. రసీదు దాచుకోండి. సాధారణంగా ఛార్జీ ఎంత అన్నది నిర్ధారించలేదు ❔, కౌంటర్ వద్ద అడగండి. ధరలు తరచుగా మారుతుంటాయి. మీటర్ లేదా కౌంటర్ ధరే ఫైనల్."
+      }
     }
   }
 }

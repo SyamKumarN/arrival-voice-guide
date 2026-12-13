@@ -11,7 +11,7 @@
 // state.tipsGiven : the money tips were already offered after the exchange route
 
 import { parse } from './parser.js';
-import { buildRoute, terminalsOf, hasRoute, stepForStage, rankCounters } from './decide.js';
+import { buildRoute, terminalsOf, hasRoute, stepForStage, rankCounters, approxLine } from './decide.js';
 import { comparePrice, midRate, roundMoney } from './price.js';
 import { say, terminalLabel, tipList, currencyName } from './phrases.js';
 import { pick, detectLang } from './text.js';
@@ -228,7 +228,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   if (!opts.keepLang) state.lang = detectLang(sentence, state.lang);
   const lang = state.lang;
   const choiceWas = state.expecting;
-  if (['helpchoice', 'emergchoice', 'cardchoice', 'taxichoice', 'changechoice'].includes(state.expecting)) state.expecting = null;   // the choice buttons are for one turn
+  if (['helpchoice', 'emergchoice', 'cardchoice', 'taxichoice', 'changechoice', 'taxchoice'].includes(state.expecting)) state.expecting = null;   // the choice buttons are for one turn
   // Answers to our "which did you mean?" buttons
   const BUTTON = { cardchoice: { 'card tips': 'card' }, taxichoice: { 'taxi help': 'taxi driver' } }[choiceWas];
   if (BUTTON && BUTTON[String(sentence).trim().toLowerCase()]) return handleTurn(state, BUTTON[String(sentence).trim().toLowerCase()], data, rates, { keepLang: true, noAsk: true });
@@ -268,6 +268,19 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
 
   // 0b. OTP, PIN, CVV, card or passport number, bank account: never share it (and never read it back)
   if (p.topic === 'personal') return out(state, reply('info', say(lang, 'personal'), { topic: 'personal' }));
+
+  // 0b2. A taxi or SIM price question. On the route (or at its end): the approximate price at once, the route stays.
+  // Otherwise the route as usual, opening with "I'll take you there first; the approximate price comes at the last step".
+  const priceDest = p.priceQ ? (['sim', 'taxi'].includes(p.intent) ? p.intent : (!p.intent && ['sim', 'taxi'].includes(state.dest) ? state.dest : null)) : null;
+  if (priceDest && state.mode === 'route' && state.airport) {
+    const line = approxLine(data, state.airport, priceDest, lang);
+    if (line) return out(state, reply('info', line, { topic: 'approx' }));
+  }
+  if (priceDest) state.priceAsk = priceDest;
+  else if (p.intent) state.priceAsk = null;
+
+  // "tax" alone: a taxi, or tax-free shopping? Two buttons, never the duty-free card on a guess
+  if (p.topic === 'taxask') { state.expecting = 'taxchoice'; return out(state, reply('ask', say(lang, 'taxAsk'), { topic: 'clarify' })); }
 
   // 0c. A short sentence that could mean two things: ask with two buttons instead of guessing
   if (!opts.noAsk && !p.urgent && p.command !== 'staff' && p.command !== 'restart') {
@@ -877,7 +890,8 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   // SIM / taxi / metro where we have no step-by-step route: short safe answer + staff card
   if (state.dest && !hasRoute(data, state.airport, state.dest)) {
     Object.assign(state, { mode: 'info', expecting: null });
-    return out(state, reply('info', say(lang, 'noRouteDest')(state.dest, name), { staff: { intent: state.dest, airport: state.airport } }));
+    const approx = approxLine(data, state.airport, state.dest, lang);
+    return out(state, reply('info', say(lang, 'noRouteDest')(state.dest, name) + (approx ? ' ' + approx : ''), { staff: { intent: state.dest, airport: state.airport } }));
   }
 
   const terms = terminalsOf(data, state.airport);
@@ -932,7 +946,10 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     state.startStage = null;
   }
   const safety = state.dest === 'taxi' ? ' ' + say(lang, 'taxiSafety') : '';
-  return out(state, reply('step', intro + safety + found + ' ' + stepText(state, r), { intro }));
+  // Asked for the price: the route first, the approximate price at its last step
+  const priceFirst = state.priceAsk && state.priceAsk === state.dest ? say(lang, 'priceFirst')[state.dest] + ' ' : '';
+  state.priceAsk = null;
+  return out(state, reply('step', priceFirst + intro + safety + found + ' ' + stepText(state, r), { intro }));
 }
 
 export { terminalLabel };
@@ -979,7 +996,7 @@ export function faqFor(state, questions, data, rates) {
   return questions.filter((q) => {
     const o = handle({ ...state, expecting: null, mode: state.mode === 'tips' ? 'info' : state.mode }, q, data, rates, { keepLang: true });
     const noDirections = o.reply.kind === 'info' && o.reply.staff && ['sim', 'taxi'].includes(o.reply.staff.intent) && o.state.mode !== 'route' &&
-      o.reply.text === say(o.state.lang, 'noRouteDest')(o.reply.staff.intent, pick(data.airports[state.airport].name, o.state.lang));
+      o.reply.text.startsWith(say(o.state.lang, 'noRouteDest')(o.reply.staff.intent, pick(data.airports[state.airport].name, o.state.lang)));
     return !['unknown', 'offtopic'].includes(o.reply.kind) && !noDirections;
   });
 }
