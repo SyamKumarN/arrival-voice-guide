@@ -581,13 +581,17 @@ function render() {
   }
   place.hidden = !state.airport;
   // The airport dropdown: "Select the airport" until one is chosen, then the chosen one
-  const sel = $('apSelect'); sel.innerHTML = '';
-  sel.setAttribute('aria-label', L.selectAirport);
-  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = L.selectAirport; o0.disabled = !!state.airport; sel.append(o0);
-  for (const [code, a] of Object.entries(data.airports)) {
-    const o = document.createElement('option'); o.value = code; o.textContent = pick(a.name, lang) + ' (' + code + ')'; sel.append(o);
+  // (an in-app list: lavender rows, the current airport marked)
+  const apName = (code) => pick(data.airports[code].name, lang) + ' (' + code + ')';
+  $('apBtnText').textContent = state.airport ? apName(state.airport) : L.selectAirport;
+  $('apBtn').setAttribute('aria-label', L.selectAirport + (state.airport ? ': ' + apName(state.airport) : ''));
+  $('apListbox').setAttribute('aria-label', L.selectAirport);
+  const lb = $('apListbox'); lb.innerHTML = '';
+  for (const code of Object.keys(data.airports)) {
+    const li = document.createElement('li'); li.role = 'option'; li.setAttribute('role', 'option'); li.id = 'ap-' + code; li.dataset.code = code; li.tabIndex = -1;
+    li.className = 'ap-opt' + (code === state.airport ? ' current' : ''); li.setAttribute('aria-selected', String(code === state.airport));
+    li.textContent = apName(code); lb.append(li);
   }
-  sel.value = state.airport || '';
   $('apYes').textContent = L.yes; $('apNo').textContent = L.no;
   // Footer
   $('privacyLink').textContent = L.privacy; $('termsLink').textContent = L.terms;
@@ -861,11 +865,25 @@ function bind() {
   // Airport dropdown: choosing one works exactly like saying its name; mid-task a different airport asks first
   let apPending = null;
   const switchAirport = (code) => submit(app.data.airports[code].name.en, { keepLang: true });
-  $('apSelect').onchange = () => {
-    const code = $('apSelect').value, s = app.state;
-    if (!code || code === s.airport) { $('apSelect').value = s.airport || ''; return; }   // same airport: nothing happens
+  const apOpen = (open) => {
+    $('apListbox').hidden = !open; $('apBtn').setAttribute('aria-expanded', String(open));
+    if (open) { const f = $('apListbox').querySelector('.current') || $('apListbox').firstElementChild; if (f) f.focus(); }
+  };
+  $('apBtn').onclick = () => apOpen($('apListbox').hidden);   // tap the bar again: closes
+  document.addEventListener('pointerdown', (e) => { if (!$('apListbox').hidden && !$('apDrop').contains(e.target)) apOpen(false); });   // tap outside: closes
+  $('apListbox').onclick = (e) => { const li = e.target.closest('.ap-opt'); if (li) { apOpen(false); $('apBtn').focus(); chooseAirport(li.dataset.code); } };
+  $('apListbox').onkeydown = (e) => {
+    const opts = [...$('apListbox').children], i = opts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); opts[(i + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length].focus(); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); opts[e.key === 'Home' ? 0 : opts.length - 1].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (opts[i]) opts[i].click(); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { apOpen(false); $('apBtn').focus(); }
+  };
+  const chooseAirport = (code) => {
+    const s = app.state;
+    if (!code || code === s.airport) return;   // same airport: nothing happens
     if (s.airport && ['route', 'confirm', 'lost', 'tips'].includes(s.mode)) {   // a route (or its start), lost help or a tips list
-      apPending = code; $('apSelect').value = s.airport;
+      apPending = code;
       $('apAsk').textContent = ui(s.lang).changeAirportAsk(pick(app.data.airports[code].name, s.lang));
       $('apConfirm').hidden = false; $('apYes').focus();
       return;
@@ -873,7 +891,7 @@ function bind() {
     switchAirport(code);
   };
   $('apYes').onclick = () => { $('apConfirm').hidden = true; const c = apPending; apPending = null; if (c) switchAirport(c); };
-  $('apNo').onclick = () => { $('apConfirm').hidden = true; apPending = null; $('apSelect').value = app.state.airport || ''; };
+  $('apNo').onclick = () => { $('apConfirm').hidden = true; apPending = null; };
   // Footer: "About the data" shows one sentence
   $('aboutDataBtn').onclick = () => { const p = $('aboutData'); p.hidden = !p.hidden; $('aboutDataBtn').setAttribute('aria-expanded', String(!p.hidden)); };
   $('historyClose').onclick = () => { $('history').open = false; render(); $('prevChatBtn').focus(); };

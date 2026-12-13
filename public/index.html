@@ -53,7 +53,10 @@
 
     <section class="card talk" aria-live="polite">
       <!-- The airport: one dropdown; mid-task a different airport asks first -->
-      <select class="ap-select" id="apSelect"></select>
+      <div class="ap-drop" id="apDrop">
+        <button type="button" class="ap-bar" id="apBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="apListbox"><span id="apBtnText"></span><span class="ap-arrow" aria-hidden="true">▼</span></button>
+        <ul class="ap-listbox" id="apListbox" role="listbox" hidden></ul>
+      </div>
       <div class="confirm ap-confirm" id="apConfirm" role="alertdialog" aria-labelledby="apAsk" hidden>
         <p id="apAsk"></p>
         <div class="confirm-actions">

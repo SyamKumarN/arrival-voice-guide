@@ -410,8 +410,18 @@ body.rail-collapsed { --rail-w: 18px; }
 .reply .greeting { display: block; }
 
 /* Airport dropdown at the top of the answer box */
-.ap-select { display: block; width: 100%; height: 46px; margin: 0 0 10px; border: 2px solid var(--brand); border-radius: 12px; padding: 0 12px;
-  background: #fff; color: var(--brand); font: inherit; font-size: 16px; font-weight: 700; }
+.ap-drop { margin: 0 0 10px; }
+.ap-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 46px; padding: 8px 14px;
+  border: 2px solid var(--brand); border-radius: 12px; background: #ece6fb; color: #3f2496; font: inherit; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer; }
+.ap-bar[aria-expanded="true"] { border-radius: 12px 12px 0 0; }
+.ap-bar[aria-expanded="true"] .ap-arrow { transform: rotate(180deg); }
+.ap-listbox { list-style: none; margin: 0; padding: 4px; border: 2px solid var(--brand); border-top: 0; border-radius: 0 0 12px 12px; background: #fff; }
+.ap-listbox[hidden] { display: none; }
+.ap-opt { min-height: 44px; display: flex; align-items: center; padding: 8px 12px; margin: 0 0 4px; border-radius: 10px; background: #f5f1fe; color: #3f2496; font-size: 16px; font-weight: 600; cursor: pointer; }
+.ap-opt:last-child { margin-bottom: 0; }
+.ap-opt.current { font-weight: 800; box-shadow: inset 0 0 0 2px var(--brand); }
+.ap-opt.current::after { content: '✓'; margin-left: auto; padding-left: 8px; }
+.ap-opt:hover, .ap-opt:focus, .ap-opt:active { background: var(--brand); color: #fff; outline: none; }
 .ap-confirm { margin: 0 0 10px; }
 .history .note { margin: 0; font-size: 13px; font-weight: 700; color: var(--brand); }
 .place[hidden] { display: none; }
