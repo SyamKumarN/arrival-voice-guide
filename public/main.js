@@ -1,7 +1,7 @@
 // main.js — the screen, the microphone ("Hear") and the voice ("Speak back").
 // The thinking lives in js/dialog.js; this file only wires it to the page.
 
-import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from './js/dialog.js';
+import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor, addToHistory, clearHistory, HISTORY_EARLIER, findAirport } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
 import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList, spokenName } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
@@ -572,7 +572,20 @@ function render() {
   if (state.airport) {
     pill(pick(data.airports[state.airport].name, lang) + ' · ' + state.airport);
     if (state.terminal) pill(terminalLabel(state.terminal, lang));
-  } else pill(L.noAirport, true);
+  }
+  // No airport yet: the wide picker instead of "Airport not set"; it folds away once one is chosen
+  place.hidden = !state.airport;
+  $('apPicker').hidden = !!state.airport;
+  $('apTitle').textContent = L.pickAirport;
+  const apList = $('apList'); apList.innerHTML = '';
+  if (!state.airport) for (const [code, a] of Object.entries(data.airports)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ap-btn';
+    b.textContent = pick(a.name, lang) + ' ' + code;
+    b.onclick = () => submit(a.name.en, { keepLang: true });   // same as saying or typing the airport
+    apList.append(b);
+  }
+  $('apSearchInput').placeholder = L.changeAirport; $('apSearchInput').setAttribute('aria-label', L.changeAirport);
+  $('apSearchGo').setAttribute('aria-label', L.changeAirport);
 
   // Reply
   // First message: the greeting, then the usual first instructions on the next line
@@ -839,6 +852,16 @@ function bind() {
   };
   $('prevChatBtn').onclick = () => { const h = $('history'); h.open = !h.open; render(); if (h.open) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   // ▲ at the top right of the open panel closes it
+  // "Change airport…": a name or code in any language switches airport, exactly like saying it
+  $('apSearch').onsubmit = (e) => {
+    e.preventDefault();
+    const inp = $('apSearchInput'); const code = findAirport(inp.value, app.data, app.rates);
+    $('apMiss').hidden = !!code; $('apMiss').textContent = code ? '' : ui(app.state.lang).apNotFound;
+    if (!code) return;
+    inp.value = ''; inp.blur();
+    if (code === app.state.airport) return;   // already here: nothing to switch
+    submit(app.data.airports[code].name.en, { keepLang: true });
+  };
   $('historyClose').onclick = () => { $('history').open = false; render(); $('prevChatBtn').focus(); };
   // Read the current answer aloud again (the phone's own voice works offline); tap again to stop
   $('speakBtn').onclick = () => {

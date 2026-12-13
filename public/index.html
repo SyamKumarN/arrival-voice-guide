@@ -49,7 +49,15 @@
       </div>
     </div>
 
+    <!-- Change airport: type a name or code in any language -->
+    <form class="ap-search" id="apSearch" role="search" autocomplete="off">
+      <input type="search" id="apSearchInput" enterkeyhint="go">
+      <button type="submit" class="btn" id="apSearchGo">→</button>
+    </form>
+    <p class="ap-miss" id="apMiss" hidden></p>
     <section class="place" id="place" aria-live="polite"></section>
+    <!-- No airport yet: one wide button per airport -->
+    <section class="ap-picker" id="apPicker" hidden><p class="ap-title" id="apTitle"></p><div id="apList"></div></section>
 
     <section class="card talk" aria-live="polite">
       <p class="mic-hint" id="micHint"></p>

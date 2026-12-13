@@ -5,7 +5,7 @@ import { parse } from '../public/js/parser.js';
 import { findNumbers, splitJoined } from '../public/js/numbers.js';
 import { normalise, detectLang, spokenInOtherScript } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
-import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from '../public/js/dialog.js';
+import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor, addToHistory, clearHistory, HISTORY_EARLIER, findAirport } from '../public/js/dialog.js';
 import { say, ui, spokenName } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync, existsSync } from 'node:fs';
@@ -1176,6 +1176,24 @@ export async function runSuite(data, rates) {
       check('language', `[${l}] greeting is spoken "Jes-tiny" (shown text unchanged)`, !/JesTiny/.test(spokenName(want, l)) && /Jes-tiny|जेस-टाइनी|జెస్-టైనీ/.test(spokenName(want, l)) && say(l, 'greeting') === want);
     }
     check('language', 'first message = greeting, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(app\.lastReply \? app\.lastReply\.text : say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
+    // Airport picker and "Change airport…" box: same airports, same wiring as saying the name
+    { const want = { dubai: 'DXB', DXB: 'DXB', 'दुबई': 'DXB', 'దుబాయ్': 'DXB', bengaluru: 'BLR', blr: 'BLR', 'बेंगलुरु': 'BLR', 'బెంగళూరు': 'BLR', delhi: 'DEL', DEL: 'DEL', 'दिल्ली': 'DEL', 'ఢిల్లీ': 'DEL',
+        singapore: 'SIN', changi: 'SIN', SIN: 'SIN', 'सिंगापुर': 'SIN', 'సింగపూర్': 'SIN', bangkok: 'BKK', BKK: 'BKK', 'बैंकॉक': 'BKK', 'బ్యాంకాక్': 'BKK', Dub: 'DXB' };
+      for (const [q, code] of Object.entries(want)) check('ux', `Change airport finds "${q}" → ${code}`, findAirport(q, data, rates) === code, findAirport(q, data, rates));
+      for (const q of ['', 'london', 'xyz']) check('ux', `Change airport: "${q}" is not one of ours`, findAirport(q, data, rates) === null, findAirport(q, data, rates));
+      // Tapping a picker button / searching sends the airport's English name: the same as typing it, and it switches mid-route
+      for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
+        let s = handle(initialState(l), 'dubai terminal 3', data, rates, { keepLang: true }).state;
+        s = handle(s, 'change money', data, rates, { keepLang: true }).state;
+        const o = handle(s, data.airports.BLR.name.en, data, rates, { keepLang: true });
+        check('ux', `[${l}] picker/search switches airport like the existing change (asks for the terminal)`, o.state.airport === 'BLR' && !o.state.terminal && o.state.lang === l);
+        check('ux', `[${l}] picker and search labels`, ['pickAirport', 'changeAirport', 'apNotFound'].every((k) => ui(l)[k] && ui(l)[k].length > 3));
+      }
+      const m = mainSrc2();
+      check('ux', 'no airport: wide picker replaces "Airport not set"; it folds once one is chosen', !/pill\(L\.noAirport/.test(m) && /\$\('apPicker'\)\.hidden = !!state\.airport;/.test(m) && /b\.onclick = \(\) => submit\(a\.name\.en, \{ keepLang: true \}\)/.test(m));
+      check('ux', 'Change airport to the airport you are already at changes nothing', /if \(code === app\.state\.airport\) return;/.test(m));
+      check('ux', 'Change airport box sits at the very top, before the airport chips', /<form class="ap-search" id="apSearch"[\s\S]*<section class="place" id="place"/.test(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')));
+    }
     // Previous chat: Start over keeps it; up to 30 earlier lines; only Clear chat empties it
     { let h = [];
       for (let i = 0; i < 50; i++) h = addToHistory(h, { you: 'q' + i, guide: 'a' + i });

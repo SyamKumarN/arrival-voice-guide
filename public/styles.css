@@ -408,3 +408,15 @@ body.rail-collapsed { --rail-w: 18px; }
 
 /* First message: the greeting on its own line */
 .reply .greeting { display: block; }
+
+/* Change airport box (top) and the wide airport picker (no airport yet) */
+.ap-search { display: flex; gap: 6px; margin: 0 0 8px; }
+.ap-search input { flex: 1; min-width: 0; height: 40px; border: 2px solid var(--brand); border-radius: 12px; padding: 0 12px; font: inherit; font-size: 15px; background: #fff; }
+.ap-search .btn { height: 40px; min-width: 44px; padding: 0 12px; }
+.ap-miss { margin: -2px 0 8px; font-size: 14px; color: var(--bad); }
+.ap-picker { margin: 0 0 10px; }
+.ap-title { margin: 0 0 6px; font-weight: 700; }
+.ap-btn { display: block; width: 100%; min-height: 48px; margin: 0 0 6px; border: 2px solid var(--brand); border-radius: 12px;
+  background: #fff; color: var(--brand); font: inherit; font-size: 17px; font-weight: 700; text-align: left; padding: 8px 14px; cursor: pointer; }
+.ap-btn:active { background: var(--brand); color: #fff; }
+.place[hidden], .ap-picker[hidden], .ap-miss[hidden] { display: none; }
