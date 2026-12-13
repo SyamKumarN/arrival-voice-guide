@@ -822,11 +822,18 @@ export const GREETING = {
   te: 'నమస్కారం! JesTiny Arrival Guide కి స్వాగతం.',
 };
 for (const l of Object.keys(GREETING)) { T[l].greeting = GREETING[l]; }
-// One line under the greeting: what the guide is for
+// Line 2 of the greeting: what the traveller needs (names the chosen airport)
+export const GREET_ASK = {
+  en: { at: (a) => `What do you need at ${a}?`, none: 'Which airport are you at, and what do you need?' },
+  hi: { at: (a) => `${a} में आपको क्या चाहिए?`, none: 'आप किस एयरपोर्ट पर हैं, और आपको क्या चाहिए?' },
+  te: { at: (a) => `${a} లో మీకు ఏమి కావాలి?`, none: 'మీరు ఏ విమానాశ్రయంలో ఉన్నారు, మీకు ఏమి కావాలి?' },
+};
+for (const l of Object.keys(GREET_ASK)) { T[l].greetAsk = GREET_ASK[l]; }
+// Line 3, the smaller line under the greeting: in an emergency, tap Emergency or find staff
 export const TAGLINE = {
-  en: 'Your voice guide for the first hour after landing: money exchange, SIM, taxi and help, in Telugu, Hindi or English.',
-  hi: 'उतरने के बाद पहले घंटे के लिए आपकी वॉइस गाइड: पैसे बदलना, सिम, टैक्सी और मदद, तेलुगु, हिंदी या अंग्रेज़ी में।',
-  te: 'దిగిన తర్వాత మొదటి గంటకు మీ వాయిస్ గైడ్: డబ్బు మార్పిడి, సిమ్, టాక్సీ, సహాయం, తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో.',
+  en: "Don't worry if anything goes wrong. In an emergency, don't hesitate: tap Emergency or go to the nearest airport staff.",
+  hi: 'कोई भी परेशानी हो तो चिंता न करें। इमरजेंसी में बिना झिझक Emergency बटन दबाएँ या पास के एयरपोर्ट स्टाफ से मिलें।',
+  te: 'ఏదైనా సమస్య వస్తే కంగారు పడకండి. అత్యవసరమైతే సంకోచించకుండా Emergency బటన్ నొక్కండి లేదా దగ్గరలోని విమానాశ్రయ సిబ్బందిని కలవండి.',
 };
 for (const l of Object.keys(TAGLINE)) { T[l].tagline = TAGLINE[l]; }
 // Spoken text only: phone voices say "Jes-tiny" (the shown text never changes)

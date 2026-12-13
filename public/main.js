@@ -303,6 +303,7 @@ async function submit(text, opts = {}) {
   app.heard = text;
   showHeard(text, false);
   const before = app.state;
+  const greetShown = !app.lastReply || !!app.lastReply.greet;
   const keepLang = !!opts.keepLang;                           // a button press keeps the language; speech or typing sets it
   let out = handle(before, text, app.data, app.rates, { keepLang });   // the rules: always ready, also offline
 
@@ -348,6 +349,8 @@ async function submit(text, opts = {}) {
   }
   // After Start over, the greeting shows again above the reply
   if (out.parsed && out.parsed.command === 'restart') app.lastReply = { ...out.reply, greet: true };
+  // Choosing an airport while the greeting shows keeps it, and line 2 names the new airport
+  else if (greetShown && out.state.airport && out.state.airport !== before.airport && out.state.mode === 'ask') app.lastReply = { ...out.reply, greet: true };
   rememberTrip();
   if (out.reply.kind === 'price') app.lastPrice = out.reply.price;
   if (out.parsed && out.parsed.command === 'restart') app.lastPrice = null;
@@ -617,7 +620,7 @@ function render() {
   // First message: the greeting, then the usual first instructions on the next line
   // (and again after Start over, above its reply)
   if (app.lastReply && !app.lastReply.greet) $('reply').textContent = app.lastReply.text;
-  else { $('reply').textContent = ''; const g = document.createElement('span'); g.className = 'greeting'; g.textContent = say(lang, 'greeting'); const tl = document.createElement('span'); tl.className = 'tagline'; tl.textContent = ' ' + say(lang, 'tagline'); g.append(tl);
+  else { $('reply').textContent = ''; const g = document.createElement('span'); g.className = 'greeting'; g.textContent = say(lang, 'greeting'); const ask = say(lang, 'greetAsk'); const q = document.createElement('span'); q.className = 'greetq'; q.textContent = ' ' + (state.airport ? ask.at(pick(data.airports[state.airport].name, lang)) : ask.none); const tl = document.createElement('span'); tl.className = 'tagline'; tl.textContent = ' ' + say(lang, 'tagline'); g.append(q, tl);
     $('reply').append(g, document.createTextNode(app.lastReply ? app.lastReply.text : say(lang, 'hello'))); }
 
   // Route

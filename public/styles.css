@@ -408,6 +408,7 @@ body.rail-collapsed { --rail-w: 18px; }
 
 /* First message: the greeting on its own line */
 .reply .greeting { display: block; }
+.reply .greetq { display: block; }
 
 /* Airport dropdown at the top of the answer box */
 .ap-drop { margin: 0 0 10px; }

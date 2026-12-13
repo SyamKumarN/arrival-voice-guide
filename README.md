@@ -40,7 +40,7 @@ It also handles the moments that cost travellers money: money tips and traps to 
 - **INR data** (`public/data/inr.json`): the only place "Accepts INR?" answers come from; anything not in it shows ❔.
 - **Offline mode** (`public/sw.js`): everything needed for the trip is saved on the phone.
 - **The staff card** in Arabic, Thai, Hindi, English and Telugu for every topic.
-- **Tests:** 2,961 automated checks (see Testing).
+- **Tests:** 2,965 automated checks (see Testing).
 
 The AI only helps understand hard sentences. It is called only when the rules don't understand a sentence, and it can only fill in the app's own fixed form, choosing from the app's lists. The answer always comes from our own data, so the AI never writes the answer or names a place. With no AI, offline, or no reply within 2.5 seconds, the rules answer, and everything above works without it.
 
@@ -50,20 +50,20 @@ There's no login and no account. Your phone's own speech service turns your voic
 
 ## Testing
 
-`npm test` runs 2,961 checks, all passing, with no keys and no network:
+`npm test` runs 2,965 checks, all passing, with no keys and no network:
 
 | Group | Checks |
 |---|---|
 | Golden set: 230 traveller questions × English, Hindi and Telugu, end to end | 690 |
 | Scenario matrix: 5 airports × 4 language styles × 49 scenarios | 980 |
 | Parser (sentences in English, Hindi, Hinglish and Telugu) | 301 |
-| Language (detection, scripts, greeting, FAQs, two-button questions, staff-card requests) | 277 |
+| Language (detection, scripts, greeting, FAQs, two-button questions, staff-card requests) | 278 |
 | Conversation flows | 127 |
 | SIM and taxi at Bangkok, Singapore and Delhi: every route × 3 languages; ❔ on every unconfirmed fact; Dubai and London unchanged | 81 |
 | Approximate prices: every SIM and taxi route ends with one; price questions at every airport × 3 languages | 71 |
 | "Tax" heard for "taxi": ride words mean taxi; "tax" alone asks Taxi or Tax-free shopping | 16 |
 | London Heathrow: every terminal × money, SIM, taxi × 3 languages; rupees ❔; Bengaluru no longer listed; dropdown order | 50 |
-| Look and layout (contrast, layout, panels, glass, accessibility) | 114 |
+| Look and layout (contrast, layout, panels, glass, accessibility) | 117 |
 | AI fallback (fixed form only, invented values dropped, no-key behaviour) | 102 |
 | Emergency flow | 28 |
 | Accepts INR? | 19 |
