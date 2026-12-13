@@ -1188,6 +1188,12 @@ export async function runSuite(data, rates) {
     { const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
       const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
       for (const [what, fg, bg] of [['bar', '#3f2496', '#ece6fb'], ['row', '#3f2496', '#f5f1fe'], ['tapped row', '#ffffff', '#5b3fb8']]) check('ux', `airport list ${what} meets AA contrast`, cr(fg, bg) >= 4.5, cr(fg, bg).toFixed(2)); }
+      { const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+        const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+        const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        check('ux', 'bottom bar background near-black, its text white (AA)', /\.dock \{ background: #16131f;/.test(css) && /\.dock-toggles, \.dock \.mic-status \{ color: #fff; \}/.test(css) && cr('#ffffff', '#16131f') >= 4.5);
+        check('ux', 'wide screens (900 px+): wider centred app, side bar on the app edge, dock same width; phone untouched',
+          /@media \(min-width: 900px\) \{[\s\S]*?--app-w: 960px;[\s\S]*?\.dock \{ max-width: var\(--app-w\);[\s\S]*?\.rail, \.rail\.collapsed \{ right: max\(4px, calc\(50vw - var\(--app-w\) \/ 2 \+ 4px\)\); \}/.test(css)); }
       check('ux', 'every airport change leaves a line in Previous chat', /if \(out\.state\.airport && out\.state\.airport !== before\.airport\)[\s\S]{0,200}airportChanged/.test(m));
       check('ux', 'footer: Privacy, Terms, About the data, JesTiny Guide (existing pages only)', /href="https:\/\/jestinyguide\.com\/privacy\.html"/.test(html) && /href="https:\/\/jestinyguide\.com\/terms\.html"/.test(html) && /href="https:\/\/jestinyguide\.com"/.test(html) && /id="aboutDataBtn"/.test(html));
       check('ux', 'About the data is exactly the given sentence (no sources listed)', ui('en-IN').aboutDataText === 'Facts come from official airport and operator pages; each one shows the date it was checked.');

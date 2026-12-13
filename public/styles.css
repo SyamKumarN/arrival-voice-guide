@@ -429,3 +429,20 @@ body.rail-collapsed { --rail-w: 18px; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
 .foot-links a, .foot-links .link-btn { color: var(--brand); text-decoration: underline; background: none; border: 0; padding: 4px 0; font: inherit; cursor: pointer; }
 .about-data { font-size: 13px; color: var(--ink, #222); }
+
+/* Bottom bar: near-black behind the buttons (the buttons keep their colours); its text in white */
+.dock { background: #16131f; border-top-color: #16131f; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.dock-toggles, .dock .mic-status { color: #fff; }
+.dock-toggles input[type="checkbox"]:focus-visible { outline-color: #fff; }
+
+/* Laptops and wide screens: a wider centred app with larger text; the side bar stays on the app's right edge.
+   The phone layout (under 900 px) is unchanged. */
+@media (min-width: 900px) {
+  :root { --app-w: 960px; }
+  .app { max-width: calc(var(--app-w) / 1.15); zoom: 1.15; }
+  .dock { max-width: var(--app-w); border-color: #16131f; }
+  .rail, .rail.collapsed { right: max(4px, calc(50vw - var(--app-w) / 2 + 4px)); }
+  .type-panel, .quick-panel { max-width: calc(var(--app-w) - var(--rail-w) - 24px); }
+  .dock .side { width: 100%; max-width: 240px; }   /* Repeat / Next: not stretched */
+  #repeatBtn { justify-self: end; } #nextBtn { justify-self: start; }
+}
