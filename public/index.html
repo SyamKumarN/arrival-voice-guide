@@ -49,17 +49,18 @@
       </div>
     </div>
 
-    <!-- Change airport: type a name or code in any language -->
-    <form class="ap-search" id="apSearch" role="search" autocomplete="off">
-      <input type="search" id="apSearchInput" enterkeyhint="go">
-      <button type="submit" class="btn" id="apSearchGo">→</button>
-    </form>
-    <p class="ap-miss" id="apMiss" hidden></p>
     <section class="place" id="place" aria-live="polite"></section>
-    <!-- No airport yet: one wide button per airport -->
-    <section class="ap-picker" id="apPicker" hidden><p class="ap-title" id="apTitle"></p><div id="apList"></div></section>
 
     <section class="card talk" aria-live="polite">
+      <!-- The airport: one dropdown; mid-task a different airport asks first -->
+      <select class="ap-select" id="apSelect"></select>
+      <div class="confirm ap-confirm" id="apConfirm" role="alertdialog" aria-labelledby="apAsk" hidden>
+        <p id="apAsk"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn primary" id="apYes"></button>
+          <button type="button" class="btn" id="apNo"></button>
+        </div>
+      </div>
       <p class="mic-hint" id="micHint"></p>
       <p class="heard" id="heard" hidden><span class="label" id="youSaidLabel"></span> <span id="heardText"></span></p>
       <p class="reply" id="reply"></p>
@@ -125,6 +126,13 @@
       <p id="ratesInfo"></p>
       <p id="upgrades" hidden></p>
       <p id="build" class="build"></p>
+      <nav class="foot-links">
+        <a id="privacyLink" href="https://jestinyguide.com/privacy.html" target="_blank" rel="noopener"></a>
+        <a id="termsLink" href="https://jestinyguide.com/terms.html" target="_blank" rel="noopener"></a>
+        <button type="button" class="link-btn" id="aboutDataBtn" aria-expanded="false" aria-controls="aboutData"></button>
+        <a id="siteLink" href="https://jestinyguide.com" target="_blank" rel="noopener">JesTiny Guide</a>
+      </nav>
+      <p id="aboutData" class="about-data" hidden></p>
     </footer>
   </div>
 

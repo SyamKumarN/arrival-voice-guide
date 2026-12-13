@@ -1,7 +1,7 @@
 // main.js — the screen, the microphone ("Hear") and the voice ("Speak back").
 // The thinking lives in js/dialog.js; this file only wires it to the page.
 
-import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor, addToHistory, clearHistory, HISTORY_EARLIER, findAirport } from './js/dialog.js';
+import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
 import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList, spokenName } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
@@ -341,6 +341,11 @@ async function submit(text, opts = {}) {
   // The conversation, kept for a refresh (last 20 turns)
   // The conversation, kept for a refresh: up to 30 earlier lines. Start over keeps it (only Clear chat empties it).
   app.history = addToHistory(app.history, { you: text, guide: out.reply.text });
+  // Every airport change (dropdown, voice or typed) leaves a short line in Previous chat
+  if (out.state.airport && out.state.airport !== before.airport) {
+    const a = app.data.airports[out.state.airport], last = app.history[app.history.length - 1];
+    app.history = addToHistory(app.history.slice(0, -1), { note: ui(out.state.lang).airportChanged(pick(a.name, out.state.lang), out.state.airport) }).concat(last);
+  }
   // After Start over, the greeting shows again above the reply
   if (out.parsed && out.parsed.command === 'restart') app.lastReply = { ...out.reply, greet: true };
   rememberTrip();
@@ -474,6 +479,7 @@ function render() {
   hl.innerHTML = '';
   for (const h of hist) {
     const li = document.createElement('li');
+    if (h.note) { const n = document.createElement('p'); n.className = 'note'; n.textContent = h.note; li.append(n); hl.append(li); continue; }   // e.g. "Airport changed to Dubai (DXB)"
     const you = document.createElement('p'); you.className = 'you'; you.textContent = h.you;
     const guide = document.createElement('p'); guide.className = 'guide'; guide.textContent = h.guide;
     li.append(you, guide); hl.append(li);
@@ -573,19 +579,19 @@ function render() {
     pill(pick(data.airports[state.airport].name, lang) + ' · ' + state.airport);
     if (state.terminal) pill(terminalLabel(state.terminal, lang));
   }
-  // No airport yet: the wide picker instead of "Airport not set"; it folds away once one is chosen
   place.hidden = !state.airport;
-  $('apPicker').hidden = !!state.airport;
-  $('apTitle').textContent = L.pickAirport;
-  const apList = $('apList'); apList.innerHTML = '';
-  if (!state.airport) for (const [code, a] of Object.entries(data.airports)) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'ap-btn';
-    b.textContent = pick(a.name, lang) + ' ' + code;
-    b.onclick = () => submit(a.name.en, { keepLang: true });   // same as saying or typing the airport
-    apList.append(b);
+  // The airport dropdown: "Select the airport" until one is chosen, then the chosen one
+  const sel = $('apSelect'); sel.innerHTML = '';
+  sel.setAttribute('aria-label', L.selectAirport);
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = L.selectAirport; o0.disabled = !!state.airport; sel.append(o0);
+  for (const [code, a] of Object.entries(data.airports)) {
+    const o = document.createElement('option'); o.value = code; o.textContent = pick(a.name, lang) + ' (' + code + ')'; sel.append(o);
   }
-  $('apSearchInput').placeholder = L.changeAirport; $('apSearchInput').setAttribute('aria-label', L.changeAirport);
-  $('apSearchGo').setAttribute('aria-label', L.changeAirport);
+  sel.value = state.airport || '';
+  $('apYes').textContent = L.yes; $('apNo').textContent = L.no;
+  // Footer
+  $('privacyLink').textContent = L.privacy; $('termsLink').textContent = L.terms;
+  $('aboutDataBtn').textContent = L.aboutData; $('aboutData').textContent = L.aboutDataText;
 
   // Reply
   // First message: the greeting, then the usual first instructions on the next line
@@ -852,16 +858,24 @@ function bind() {
   };
   $('prevChatBtn').onclick = () => { const h = $('history'); h.open = !h.open; render(); if (h.open) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   // ▲ at the top right of the open panel closes it
-  // "Change airport…": a name or code in any language switches airport, exactly like saying it
-  $('apSearch').onsubmit = (e) => {
-    e.preventDefault();
-    const inp = $('apSearchInput'); const code = findAirport(inp.value, app.data, app.rates);
-    $('apMiss').hidden = !!code; $('apMiss').textContent = code ? '' : ui(app.state.lang).apNotFound;
-    if (!code) return;
-    inp.value = ''; inp.blur();
-    if (code === app.state.airport) return;   // already here: nothing to switch
-    submit(app.data.airports[code].name.en, { keepLang: true });
+  // Airport dropdown: choosing one works exactly like saying its name; mid-task a different airport asks first
+  let apPending = null;
+  const switchAirport = (code) => submit(app.data.airports[code].name.en, { keepLang: true });
+  $('apSelect').onchange = () => {
+    const code = $('apSelect').value, s = app.state;
+    if (!code || code === s.airport) { $('apSelect').value = s.airport || ''; return; }   // same airport: nothing happens
+    if (s.airport && ['route', 'confirm', 'lost', 'tips'].includes(s.mode)) {   // a route (or its start), lost help or a tips list
+      apPending = code; $('apSelect').value = s.airport;
+      $('apAsk').textContent = ui(s.lang).changeAirportAsk(pick(app.data.airports[code].name, s.lang));
+      $('apConfirm').hidden = false; $('apYes').focus();
+      return;
+    }
+    switchAirport(code);
   };
+  $('apYes').onclick = () => { $('apConfirm').hidden = true; const c = apPending; apPending = null; if (c) switchAirport(c); };
+  $('apNo').onclick = () => { $('apConfirm').hidden = true; apPending = null; $('apSelect').value = app.state.airport || ''; };
+  // Footer: "About the data" shows one sentence
+  $('aboutDataBtn').onclick = () => { const p = $('aboutData'); p.hidden = !p.hidden; $('aboutDataBtn').setAttribute('aria-expanded', String(!p.hidden)); };
   $('historyClose').onclick = () => { $('history').open = false; render(); $('prevChatBtn').focus(); };
   // Read the current answer aloud again (the phone's own voice works offline); tap again to stop
   $('speakBtn').onclick = () => {

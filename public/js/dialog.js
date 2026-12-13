@@ -990,17 +990,3 @@ export const HISTORY_EARLIER = 30;
 export const addToHistory = (history, entry) => (history || []).concat(entry).slice(-(HISTORY_EARLIER + 1));
 export const clearHistory = (history) => (history || []).slice(-1);   // keeps only the answer on screen now
 
-// ---------- Airport picker / "Change airport…" box ----------
-// Finds one of our airports from a typed name or code in any of the 3 languages ("dubai", "DXB", "दुबई", "దుబాయ్").
-// Falls back to the guide's own understanding, so every spelling it already knows works here too.
-export function findAirport(query, data, rates) {
-  const q = String(query || '').trim().toLowerCase();
-  if (!q) return null;
-  for (const code of Object.keys(data.airports)) if (q === code.toLowerCase()) return code;
-  for (const [code, a] of Object.entries(data.airports)) {
-    const names = Object.values(a.name).map((n) => String(n).toLowerCase());
-    if (names.some((n) => n === q || (q.length >= 3 && n.split(/\s+/).some((w) => w.startsWith(q))))) return code;
-  }
-  const o = handle(initialState('en-IN'), q, data, rates, { keepLang: true, noAsk: true });
-  return ['unknown', 'offtopic'].includes(o.reply.kind) ? null : o.state.airport || null;
-}

@@ -5,7 +5,7 @@ import { parse } from '../public/js/parser.js';
 import { findNumbers, splitJoined } from '../public/js/numbers.js';
 import { normalise, detectLang, spokenInOtherScript } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
-import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor, addToHistory, clearHistory, HISTORY_EARLIER, findAirport } from '../public/js/dialog.js';
+import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from '../public/js/dialog.js';
 import { say, ui, spokenName } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync, existsSync } from 'node:fs';
@@ -1176,23 +1176,26 @@ export async function runSuite(data, rates) {
       check('language', `[${l}] greeting is spoken "Jes-tiny" (shown text unchanged)`, !/JesTiny/.test(spokenName(want, l)) && /Jes-tiny|जेस-टाइनी|జెస్-టైనీ/.test(spokenName(want, l)) && say(l, 'greeting') === want);
     }
     check('language', 'first message = greeting, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(app\.lastReply \? app\.lastReply\.text : say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
-    // Airport picker and "Change airport…" box: same airports, same wiring as saying the name
-    { const want = { dubai: 'DXB', DXB: 'DXB', 'दुबई': 'DXB', 'దుబాయ్': 'DXB', bengaluru: 'BLR', blr: 'BLR', 'बेंगलुरु': 'BLR', 'బెంగళూరు': 'BLR', delhi: 'DEL', DEL: 'DEL', 'दिल्ली': 'DEL', 'ఢిల్లీ': 'DEL',
-        singapore: 'SIN', changi: 'SIN', SIN: 'SIN', 'सिंगापुर': 'SIN', 'సింగపూర్': 'SIN', bangkok: 'BKK', BKK: 'BKK', 'बैंकॉक': 'BKK', 'బ్యాంకాక్': 'BKK', Dub: 'DXB' };
-      for (const [q, code] of Object.entries(want)) check('ux', `Change airport finds "${q}" → ${code}`, findAirport(q, data, rates) === code, findAirport(q, data, rates));
-      for (const q of ['', 'london', 'xyz']) check('ux', `Change airport: "${q}" is not one of ours`, findAirport(q, data, rates) === null, findAirport(q, data, rates));
-      // Tapping a picker button / searching sends the airport's English name: the same as typing it, and it switches mid-route
+    // Airport dropdown, change question, Previous chat line and footer
+    { const m = mainSrc2(), html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+      check('ux', 'one airport dropdown at the top of the answer box; old picker and search box gone',
+        /<section class="card talk"[^>]*>\s*<!--[^>]*-->\s*<select class="ap-select" id="apSelect">/.test(html) && !/apSearch|apPicker|Change airport/.test(html) && !/apSearch|apPicker/.test(m));
+      check('ux', 'choosing an airport = saying its name; same airport does nothing; mid-task asks first',
+        /const switchAirport = \(code\) => submit\(app\.data\.airports\[code\]\.name\.en, \{ keepLang: true \}\)/.test(m) && /if \(!code \|\| code === s\.airport\)[^\n]*return; \}/.test(m) &&
+        /if \(s\.airport && \['route', 'confirm', 'lost', 'tips'\]\.includes\(s\.mode\)\) \{[^\n]*\n\s*apPending = code;/.test(m) && /\$\('apNo'\)\.onclick = \(\) => \{ \$\('apConfirm'\)\.hidden = true; apPending = null;/.test(m));
+      check('ux', 'every airport change leaves a line in Previous chat', /if \(out\.state\.airport && out\.state\.airport !== before\.airport\)[\s\S]{0,200}airportChanged/.test(m));
+      check('ux', 'footer: Privacy, Terms, About the data, JesTiny Guide (existing pages only)', /href="https:\/\/jestinyguide\.com\/privacy\.html"/.test(html) && /href="https:\/\/jestinyguide\.com\/terms\.html"/.test(html) && /href="https:\/\/jestinyguide\.com"/.test(html) && /id="aboutDataBtn"/.test(html));
+      check('ux', 'About the data is exactly the given sentence (no sources listed)', ui('en-IN').aboutDataText === 'Facts come from official airport and operator pages; each one shows the date it was checked.');
       for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
-        let s = handle(initialState(l), 'dubai terminal 3', data, rates, { keepLang: true }).state;
-        s = handle(s, 'change money', data, rates, { keepLang: true }).state;
-        const o = handle(s, data.airports.BLR.name.en, data, rates, { keepLang: true });
-        check('ux', `[${l}] picker/search switches airport like the existing change (asks for the terminal)`, o.state.airport === 'BLR' && !o.state.terminal && o.state.lang === l);
-        check('ux', `[${l}] picker and search labels`, ['pickAirport', 'changeAirport', 'apNotFound'].every((k) => ui(l)[k] && ui(l)[k].length > 3));
+        const L = ui(l);
+        check('ux', `[${l}] dropdown, question, history line and footer labels`, ['selectAirport', 'privacy', 'terms', 'aboutData', 'aboutDataText'].every((k) => L[k] && L[k].length > 3) &&
+          L.changeAirportAsk('X').includes('X') && L.airportChanged('Dubai', 'DXB').includes('Dubai') && L.airportChanged('Dubai', 'DXB').includes('(DXB)'));
+        let st = handle(initialState(l), 'dubai terminal 3', data, rates, { keepLang: true }).state;
+        st = handle(st, 'change money', data, rates, { keepLang: true }).state;
+        const o = handle(st, data.airports.BLR.name.en, data, rates, { keepLang: true });
+        check('ux', `[${l}] Yes switches airport like the existing change (asks for the terminal)`, o.state.airport === 'BLR' && !o.state.terminal && o.state.lang === l);
       }
-      const m = mainSrc2();
-      check('ux', 'no airport: wide picker replaces "Airport not set"; it folds once one is chosen', !/pill\(L\.noAirport/.test(m) && /\$\('apPicker'\)\.hidden = !!state\.airport;/.test(m) && /b\.onclick = \(\) => submit\(a\.name\.en, \{ keepLang: true \}\)/.test(m));
-      check('ux', 'Change airport to the airport you are already at changes nothing', /if \(code === app\.state\.airport\) return;/.test(m));
-      check('ux', 'Change airport box sits at the very top, before the airport chips', /<form class="ap-search" id="apSearch"[\s\S]*<section class="place" id="place"/.test(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')));
+      check('ux', 'English airport question reads as given', ui('en-IN').changeAirportAsk('Dubai') === 'Do you want to change the airport to Dubai?' && ui('en-IN').airportChanged('Dubai', 'DXB') === 'Airport changed to Dubai (DXB)' && ui('en-IN').selectAirport === 'Select the airport');
     }
     // Previous chat: Start over keeps it; up to 30 earlier lines; only Clear chat empties it
     { let h = [];
@@ -1306,7 +1309,7 @@ export async function runSuite(data, rates) {
       /id="cantBtn"><\/button>\s*<button type="button" class="speak-btn" id="speakBtn">/.test(talk) && !dock.includes('id="cantBtn"') && dock.includes('id="staffBtn"') && (html.match(/id="cantBtn"/g) || []).length === 1);
     check('ux', 'top row in flag order: Traps (saffron), Money tips (white), Start over (green)',
       html.indexOf('id="trapsBtn"') < html.indexOf('id="tipsBtn"') && html.indexOf('id="tipsBtn"') < html.indexOf('id="restartBtn"') && /class="btn traps-btn" id="trapsBtn"/.test(html) && /class="btn restart-btn" id="restartBtn"/.test(html));
-    check('ux', '"Hands-free · please speak slowly" sits at the top of the answer box', /<section class="card talk"[^>]*>\s*<p class="mic-hint" id="micHint">/.test(html) && (html.match(/id="micHint"/g) || []).length === 1);
+    check('ux', '"Hands-free · please speak slowly" sits at the top of the answer box (under the airport dropdown)', /<section class="card talk"[^>]*>\s*<!--[^>]*-->\s*<select class="ap-select" id="apSelect"><\/select>\s*<div class="confirm ap-confirm"[\s\S]*?<\/div>\s*<\/div>\s*<p class="mic-hint" id="micHint">/.test(html) && (html.match(/id="micHint"/g) || []).length === 1);
     check('ux', 'voice/offline notices sit inside the answer box, just after the answer', /id="reply"><\/p>\s*<p class="notice" id="notice" hidden><\/p>\s*<p class="offline-banner" id="offlineBanner"/.test(html));
     { const dock = html.slice(html.indexOf('<div class="dock">'), html.indexOf('id="repeatBtn"')); const foot = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
       check('ux', 'Hands-free / Speak slower switches sit in the bottom bar above Repeat / mic / Next, not in the footer', /id="staffBtn"[\s\S]*id="handsFree" checked[\s\S]*id="slower"/.test(dock) && !foot.includes('handsFree') && (html.match(/id="handsFree"/g) || []).length === 1 && (html.match(/id="slower"/g) || []).length === 1); }
