@@ -1,12 +1,12 @@
 {
-  "name": "Arrival Guide (Voice)",
-  "short_name": "Arrival Guide",
+  "name": "JesTiny Arrival Guide",
+  "short_name": "JesTiny Arrival",
   "description": "Voice guide to a fair exchange counter, SIM counter or taxi stand after you land.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f3f6f5",
-  "theme_color": "#0b5563",
+  "background_color": "#ffffff",
+  "theme_color": "#5b3fb8",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -9,7 +9,7 @@ import { pick, short } from './js/text.js';
 import { createListener } from './js/listen.js';
 import { formToParsed, buildContext } from './js/understand.js';
 import { buildRoute } from './js/decide.js';
-import { inrLines, inrLabel } from './js/inr.js';
+import { inrLines, inrShortLabel } from './js/inr.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -387,7 +387,7 @@ function setStatus(s) {
   const mic = $('micBtn');
   mic.classList.toggle('listening', s === 'listening');
   mic.classList.toggle('speaking', s === 'speaking');
-  $('micStatus').textContent = { idle: L.tap, listening: L.listening, speaking: L.speaking, thinking: L.thinking }[s];
+  $('micStatus').textContent = { idle: L.micLabel || L.tap, listening: L.listening, speaking: L.speaking, thinking: L.thinking }[s];
   mic.setAttribute('aria-label', $('micStatus').textContent);
 }
 
@@ -430,6 +430,12 @@ function render() {
 
   // Static labels
   $('restartBtn').textContent = L.restart;
+  $('restartAsk').textContent = L.restartAsk;
+  $('restartYes').textContent = L.yes;
+  $('restartNo').textContent = L.no;
+  $('prevChatBtn').textContent = L.previousChat + (hist.length ? ' (' + hist.length + ')' : '');
+  $('prevChatBtn').disabled = !hist.length;
+  $('saveBtn2').textContent = L.saveBtn;
   $('repeatBtn').textContent = L.repeat;
   $('nextBtn').textContent = L.next;
   $('cantBtn').textContent = L.cantFind;
@@ -486,8 +492,9 @@ function render() {
       b.append(loc);
       if (unmeasured) { const n = document.createElement('span'); n.textContent = L.notMeasured; b.append(n); }
       // Accepts INR? One line per company, from the checked file only (not in the file: ❔), with its source and date
-      for (const ln of inrLines(data.inr, state.airport, route.counter)) {
-        const lab = inrLabel(data.inr, ln.status, lang);
+      const inrList = inrLines(data.inr, state.airport, route.counter);
+      for (const ln of inrList) {
+        const lab = inrShortLabel(data.inr, ln.status, lang);
         const row = document.createElement('span');
         row.className = 'inr inr-' + ln.status;
         row.textContent = `${lab.icon} ${ln.name ? pick(ln.name, lang) + ': ' : ''}${lab.text}` +
@@ -499,6 +506,13 @@ function render() {
           src.textContent = [ln.source, ln.checked ? checkedDate(ln.checked, lang) : ''].filter(Boolean).join(', ');
           b.append(src);
         }
+      }
+      // The "ask at the counter, carry US dollars or a card" advice once per card
+      if (inrList.some((ln) => ln.status === 'unconfirmed')) {
+        const adv = document.createElement('span');
+        adv.className = 'inr-advice';
+        adv.textContent = L.inrAdvice;
+        b.append(adv);
       }
       $('best').append(b);
     }
@@ -558,6 +572,7 @@ function render() {
   $('ratesInfo').textContent = `${r.source === 'live' ? L.ratesLive : r.source === 'saved' ? L.ratesSaved : L.ratesSample} · ${when}`;
   const st = (on) => (on ? L.on : L.keyNotSet);
   $('upgrades').textContent = `${L.natural}: ${st(app.config.naturalVoice)} · ${L.askAny}: ${st(app.config.aiUnderstanding)}`;
+  $('upgrades').hidden = true;   // not useful to travellers
 }
 
 /** Big tap targets for the question just asked, so the guide works without voice (or offline). */
@@ -596,6 +611,14 @@ function renderChoices() {
     add(E.medical, E.medical, 'danger');
     add(E.child, E.child, 'danger');
     add(E.unsafe, E.unsafe, 'danger');
+    // "Something else": their own words. Mic used in this conversation (and online) → listen; otherwise the type box
+    const other = document.createElement('button');
+    other.type = 'button'; other.textContent = E.other; other.className = 'outline-danger';
+    other.onclick = () => {
+      if (app.micUsed && Recognition && navigator.onLine !== false) startListening();
+      else $('typeInput').focus();
+    };
+    box.append(other);
   } else if (state.expecting === 'confirm') {
     add(L.yes, 'yes', true);
     add(L.no, 'no');
@@ -678,7 +701,13 @@ function bind() {
   $('staffSpeak').onclick = () => speakStaff();
   $('staffClose').onclick = () => closeStaffCard();
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('staffCard').hidden) closeStaffCard(); });
-  $('restartBtn').onclick = () => { app.lastPrice = null; submit('start over', { keepLang: true }); };
+  // Start over asks first, so an accidental tap doesn't lose the trip
+  $('restartBtn').onclick = () => { $('restartConfirm').hidden = false; $('restartNo').focus(); };
+  $('restartNo').onclick = () => { $('restartConfirm').hidden = true; $('restartBtn').focus(); };
+  $('restartYes').onclick = () => { $('restartConfirm').hidden = true; app.lastPrice = null; submit('start over', { keepLang: true }); };
+  // Previous chat: open or close the earlier conversation
+  $('prevChatBtn').onclick = () => { const h = $('history'); h.open = !h.open; if (h.open) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  $('saveBtn2').onclick = () => saveTrip();
   $('tipsBtn').onclick = () => submit('tips', { keepLang: true });
   $('trapsBtn').onclick = () => submit('traps', { keepLang: true });
   $('saveBtn').onclick = () => saveTrip();

@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b5563">
+  <meta name="theme-color" content="#5b3fb8">
+  <meta name="apple-mobile-web-app-title" content="JesTiny Arrival Guide">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Arrival Guide (Voice)</title>
   <meta name="description" content="Speak your airport and terminal. Get walked, step by step, to a fair currency exchange counter.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b5563'/%3E%3Crect x='25' y='14' width='14' height='24' rx='7' fill='white'/%3E%3Cpath d='M19 32a13 13 0 0 0 26 0' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 45v6' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%235b3fb8'/%3E%3Crect x='25' y='14' width='14' height='24' rx='7' fill='white'/%3E%3Cpath d='M19 32a13 13 0 0 0 26 0' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 45v6' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
@@ -23,7 +25,6 @@
           <p class="sub">JesTiny Guide · Voice</p>
         </div>
       </div>
-      <button class="ghost small" id="restartBtn" type="button"></button>
     </header>
 
     <nav class="langs" id="langs" aria-label="Language">
@@ -31,6 +32,21 @@
       <button type="button" class="chip" data-lang="hi-IN">हिंदी · Hinglish</button>
       <button type="button" class="chip" data-lang="te-IN">తెలుగు</button>
     </nav>
+
+    <div class="quick" id="quick">
+      <button type="button" class="btn" id="tipsBtn"></button>
+      <button type="button" class="btn" id="trapsBtn"></button>
+      <button type="button" class="btn save-btn" id="saveBtn"></button>
+      <button type="button" class="btn" id="restartBtn"></button>
+    </div>
+
+    <div class="confirm" id="restartConfirm" role="alertdialog" aria-labelledby="restartAsk" hidden>
+      <p id="restartAsk"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn primary" id="restartYes"></button>
+        <button type="button" class="btn" id="restartNo"></button>
+      </div>
+    </div>
 
     <section class="place" id="place" aria-live="polite"></section>
 
@@ -44,16 +60,15 @@
       <div class="choices" id="choices"></div>
     </section>
 
-    <div class="quick" id="quick">
-      <button type="button" class="ghost small" id="tipsBtn"></button>
-      <button type="button" class="ghost small" id="trapsBtn"></button>
-      <button type="button" class="ghost small save-btn" id="saveBtn"></button>
+    <div class="under">
+      <button type="button" class="btn strong" id="prevChatBtn"></button>
+      <button type="button" class="btn strong save-btn" id="saveBtn2"></button>
     </div>
 
     <section class="card save" id="savePanel" hidden aria-live="polite">
       <p id="saveStatus"></p>
       <p class="lang-tip"><strong id="langTipTitle"></strong> <span id="langTip"></span></p>
-      <button type="button" class="ghost small" id="installBtn" hidden></button>
+      <button type="button" class="btn" id="installBtn" hidden></button>
     </section>
 
     <section class="card price" id="priceCard" hidden>
@@ -79,14 +94,9 @@
       <div class="try-list" id="tries"></div>
     </section>
 
-    <form class="type" id="typeForm" autocomplete="off">
-      <input id="typeInput" type="text" enterkeyhint="send" aria-label="Type a message">
-      <button type="submit" class="ghost" id="sendBtn"></button>
-    </form>
-
     <footer class="foot">
       <p id="ratesInfo"></p>
-      <p id="upgrades"></p>
+      <p id="upgrades" hidden></p>
       <p id="build" class="build"></p>
       <div class="toggles">
         <label class="toggle"><input type="checkbox" id="handsFree" checked> <span id="handsFreeLabel"></span></label>
@@ -96,18 +106,22 @@
   </div>
 
   <div class="dock">
-    <button type="button" class="side" id="repeatBtn"></button>
-    <div class="mic-wrap">
-      <button type="button" class="mic" id="micBtn" aria-describedby="micStatus">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"/></svg>
-      </button>
-      <span class="mic-status" id="micStatus"></span>
-    </div>
-    <button type="button" class="side" id="nextBtn"></button>
+    <form class="type" id="typeForm" autocomplete="off">
+      <input id="typeInput" type="text" enterkeyhint="send" aria-label="Type a message">
+      <button type="submit" class="btn primary" id="sendBtn"></button>
+    </form>
     <div class="dock-top">
       <button type="button" class="cant" id="cantBtn"></button>
       <button type="button" class="staff-btn" id="staffBtn"></button>
     </div>
+    <button type="button" class="side" id="repeatBtn"></button>
+    <div class="mic-wrap">
+      <span class="mic-status" id="micStatus"></span>
+      <button type="button" class="mic" id="micBtn" aria-describedby="micStatus">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"/></svg>
+      </button>
+    </div>
+    <button type="button" class="side" id="nextBtn"></button>
   </div>
 
   <!-- Ask-staff card: big, high-contrast, same look in light and dark mode -->

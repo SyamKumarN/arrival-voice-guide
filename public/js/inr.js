@@ -43,6 +43,12 @@ export function inrLines(inr, airport, counter) {
   });
 }
 
+/** The short label for a card line: "❔ Not confirmed yet" (the words before the advice in the file's label). */
+export function inrShortLabel(inr, status, lang) {
+  const l = inrLabel(inr, status, lang);
+  return { icon: l.icon, text: l.text.split(/[:：]/)[0].trim() };
+}
+
 /** The label (icon + words) for a status, in the chosen language. */
 export function inrLabel(inr, status, lang) {
   const l = inr && inr.labels && (inr.labels[status] || inr.labels.unconfirmed);

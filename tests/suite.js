@@ -7,7 +7,7 @@ import { normalise } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
 import { handle, initialState, afterEmergencyCard, snapshot, restore } from '../public/js/dialog.js';
 import { say, ui } from '../public/js/phrases.js';
-import { inrLines, inrLabel } from '../public/js/inr.js';
+import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync } from 'node:fs';
 const assets = JSON.parse(readFileSync(new URL('../public/assets.json', import.meta.url), 'utf8'));
 
@@ -1116,6 +1116,26 @@ export function runSuite(data, rates) {
       const p = parse(q, {});
       check('accepts inr', `"${q}" is not an Accepts INR? question`, p.topic !== 'inrask' && (t === null || p.topic === t), String(p.topic));
     }
+  }
+
+  // UX polish: new labels in all three languages; every element main.js uses exists on the page; install name
+  {
+    for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
+      const L = ui(l);
+      check('ux', `[${l}] Start over confirm, Previous chat, mic label, "Something else", INR advice`,
+        [L.restartAsk, L.previousChat, L.micLabel, L.emergChoice.other, L.inrAdvice, L.yes, L.no].every((x) => typeof x === 'string' && x.length > 1));
+      check('ux', `[${l}] INR card label is short (❔ "Not confirmed yet", no advice in it)`, !inrShortLabel(data.inr, 'unconfirmed', l).text.includes(':') && inrShortLabel(data.inr, 'unconfirmed', l).text.length < 25, inrShortLabel(data.inr, 'unconfirmed', l).text);
+    }
+    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    const main = readFileSync(new URL('../public/main.js', import.meta.url), 'utf8');
+    const ids = [...new Set([...main.matchAll(/\$\('([A-Za-z0-9]+)'\)/g)].map((m) => m[1]))];
+    const missing = ids.filter((id) => !html.includes(`id="${id}"`));
+    check('ux', `every element the page script uses exists (${ids.length})`, missing.length === 0, missing.join(', '));
+    const type = html.indexOf('id="typeForm"'), cant = html.indexOf('id="cantBtn"'), status = html.indexOf('id="micStatus"'), mic = html.indexOf('id="micBtn"');
+    check('ux', 'type box above Can\'t find it / Ask staff; mic label above the mic', type > 0 && type < cant && status < mic);
+    const man = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
+    check('ux', 'installable as "JesTiny Arrival Guide" with icons', man.name === 'JesTiny Arrival Guide' && man.display === 'standalone' && man.icons.some((i) => i.sizes === '512x512') && man.icons.some((i) => i.sizes === '192x192'));
+    check('ux', 'offline list still has the page, styles, data and manifest', ['/index.html', '/styles.css', '/main.js', '/manifest.webmanifest', '/data/inr.json', '/data/airports.json'].every((a) => assets.includes(a)));
   }
 
   // Which rates the phone uses: the server's sample never replaces live rates saved on the phone
