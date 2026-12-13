@@ -1339,6 +1339,65 @@ export async function runSuite(data, rates) {
     check('emergency button', '"I need help, please" in every staff-card language (Arabic, Thai, Hindi, Telugu, English)', ['ar', 'th', 'hi', 'te', 'en'].every((k) => staffLines('needhelp', k, 'en-IN')[0].text.length > 5));
     check('emergency button', 'typed or spoken emergencies ("my child is lost") keep the existing emergency card', handle({ ...initialState('en-IN'), airport: 'DXB' }, 'my child is lost', data, rates, {}).reply.topic === 'emergency');
     check('emergency button', 'tap handler and the three red buttons are wired', /\$\('emergBtn'\)\.onclick = \(\) => showLocal\(emergencyMenu\(app\.state\)\);/.test(mainSrc2()) && /b\.onclick = \(\) => showLocal\(emergencyPick\(app\.state, k\)\);/.test(mainSrc2()));
+    // Staff won't help: info desk / other staff, the staff card, Emergency if unsafe; a running route keeps its step
+    {
+      const NH = { 'en-IN': { text: 'Sorry about that. Try the Information desk or another staff member in uniform. Show them your staff card so they understand quickly. If you feel unsafe, tap Emergency.', card: 'Show staff card',
+          says: ['staff not helping', 'they not help me', 'nobody is helping', 'staff ignored me', 'staff wont help'] },
+        'hi-IN': { text: 'इसके लिए माफ़ कीजिए। इन्फ़ॉर्मेशन डेस्क पर या यूनिफ़ॉर्म में किसी दूसरे स्टाफ से पूछिए। उन्हें अपना स्टाफ कार्ड दिखाइए ताकि वे जल्दी समझ सकें। अगर आपको असुरक्षित लगे, तो इमरजेंसी दबाइए।', card: 'स्टाफ कार्ड दिखाइए',
+          says: ['koi madad nahi kar raha', 'कोई मदद नहीं कर रहा', 'स्टाफ मदद नहीं कर रहा'] },
+        'te-IN': { text: 'అలా జరిగినందుకు క్షమించండి. ఇన్ఫర్మేషన్ డెస్క్‌లో గానీ, యూనిఫామ్‌లో ఉన్న వేరే సిబ్బందిని గానీ అడగండి. వాళ్ళకు త్వరగా అర్థమయ్యేలా మీ స్టాఫ్ కార్డ్ చూపించండి. మీకు సురక్షితంగా అనిపించకపోతే, ఎమర్జెన్సీ నొక్కండి.', card: 'స్టాఫ్ కార్డ్ చూపించండి',
+          says: ['evaru help cheyyatledu', 'ఎవరూ సహాయం చేయట్లేదు', 'ఎవరూ హెల్ప్ చేయట్లేదు'] } };
+      for (const [lang, W] of Object.entries(NH)) {
+        check('staff not helping', `[${lang}] reply text and the two buttons (Show staff card, Emergency)`, say(lang, 'staffNoHelp').text === W.text && say(lang, 'staffNoHelp').card === W.card && /add\(say\(state\.lang, 'staffNoHelp'\)\.card, 'staff card', true\);\s*add\(L\.emergencyBtn, 'emergency', 'danger'\);/.test(mainSrc2()));
+        for (const q of W.says) {
+          const base = { ...initialState(lang), airport: 'DXB', terminal: 'T3' };
+          const r = handle(base, q, data, rates, {});
+          check('staff not helping', `[${lang}] "${q}" → the staff-not-helping reply, staff card + Emergency buttons`, r.reply.topic === 'staffnohelp' && r.reply.text === W.text && r.state.expecting === 'nohelpchoice', r.reply.topic + ' ' + r.reply.text);
+        }
+        // Mid-route: same step after the reply, and Next carries on from it
+        let st = { ...initialState(lang), airport: 'DXB', terminal: 'T3' };
+        for (const q of ['taxi', 'yes', 'next', 'next']) st = handle(st, q, data, rates, {}).state;
+        const step = st.step, mode = st.mode;
+        const r = handle(st, W.says[0], data, rates, {});
+        const after = handle(r.state, 'next', data, rates, {}).state;
+        check('staff not helping', `[${lang}] during a route: reply, route stays at the same step, Next goes on`, mode === 'route' && r.reply.topic === 'staffnohelp' && r.state.mode === 'route' && r.state.step === step && after.step === step + 1, `${mode} ${step} → ${r.state.mode} ${r.state.step} → ${after.step}`);
+        // Tapping the buttons: staff card opens; Emergency is the emergency card
+        const card = handle(r.state, 'staff card', data, rates, {});
+        check('staff not helping', `[${lang}] Show staff card → the staff card`, !!card.reply.staff, card.reply.kind);
+        check('staff not helping', `[${lang}] Emergency → the emergency reply`, handle(r.state, 'emergency', data, rates, {}).reply.topic === 'emergency');
+      }
+      check('staff not helping', 'emergencies still win: "staff not helping, my child is lost" → emergency', handle({ ...initialState('en-IN'), airport: 'DXB' }, 'staff not helping my child is lost', data, rates, {}).reply.topic === 'emergency');
+      check('staff not helping', '"nobody is helping, I feel unsafe" → the unsafe reply, not this one', handle({ ...initialState('en-IN'), airport: 'DXB' }, 'nobody is helping, I feel unsafe', data, rates, {}).reply.topic !== 'staffnohelp');
+      check('staff not helping', 'about the guide itself stays the rude reply ("you are useless", "मदद नहीं कर रहा")', ['you are useless', 'मदद नहीं कर रहा'].every((q) => handle({ ...initialState('en-IN'), airport: 'DXB' }, q, data, rates, {}).reply.topic === 'rude'));
+      check('staff not helping', '"nobody is here" stays the no-staff reply', handle({ ...initialState('en-IN'), airport: 'DXB' }, 'nobody is here', data, rates, {}).reply.topic === 'nostaff');
+      const css2 = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+      check('staff not helping', 'one red Emergency: the bottom one is hidden (space kept) when the answer has its own', /if \(text === 'emergency'\) b\.dataset\.emergency = '1';/.test(mainSrc2()) && /\$\('emergBtn'\)\.classList\.toggle\('in-answer', !!box\.querySelector\('\[data-emergency\]'\)\);/.test(mainSrc2()) && /\.emerg-btn\.in-answer \{ visibility: hidden; \}/.test(css2));
+    }
+    // "Not found" / "can't find": in a route = the Can't find it button; no route = "What can't you find?" + 3 buttons
+    {
+      const CW = { 'en-IN': { ask: "What can't you find?", btn: ['Money exchange', 'SIM card', 'Taxi'], says: ['not found', "can't find", 'cant find it'] },
+        'hi-IN': { ask: 'आपको क्या नहीं मिल रहा?', btn: ['मनी एक्सचेंज', 'सिम कार्ड', 'टैक्सी'], says: ['nahi mila', 'नहीं मिला'] },
+        'te-IN': { ask: 'మీకు ఏం దొరకలేదు?', btn: ['మనీ ఎక్స్ఛేంజ్', 'సిమ్ కార్డ్', 'టాక్సీ'], says: ['dorakaledu', 'దొరకలేదు'] } };
+      for (const [lang, W] of Object.entries(CW)) {
+        check('not found', `[${lang}] question and buttons: Money exchange / SIM card / Taxi`, say(lang, 'cantWhat').ask === W.ask && JSON.stringify(Object.values(say(lang, 'cantWhat').btn)) === JSON.stringify(W.btn));
+        const base = { ...initialState(lang), airport: 'DXB', terminal: 'T3' };
+        let st = base; for (const q of ['taxi', 'yes', 'next']) st = handle(st, q, data, rates, {}).state;
+        const button = handle(st, "can't find", data, rates, {});
+        for (const q of W.says) {
+          const r = handle(base, q, data, rates, {});
+          check('not found', `[${lang}] "${q}" with no route → "${W.ask}"`, r.reply.text === W.ask && r.state.expecting === 'cantchoice', r.reply.text);
+          const inRoute = handle(st, q, data, rates, {});
+          check('not found', `[${lang}] "${q}" during a route → same as the Can't find it button, same step`, inRoute.reply.kind === 'fallback' && inRoute.reply.text === button.reply.text && inRoute.state.step === st.step && inRoute.state.mode === 'route', inRoute.reply.kind);
+        }
+        const r = handle(base, W.says[0], data, rates, {});
+        for (const [q, dest] of [['change money', 'exchange'], ['sim card', 'sim'], ['taxi', 'taxi']]) {
+          const next = handle(r.state, q, data, rates, {});
+          check('not found', `[${lang}] then ${dest} → that route (asks to confirm the place)`, next.state.dest === dest && next.reply.kind === 'confirm', next.reply.kind + ' ' + next.state.dest);
+        }
+      }
+      check('not found', 'buttons wired: Money exchange / SIM card / Taxi submit change money / sim card / taxi', /state\.expecting === 'cantchoice'\) \{[\s\S]{0,160}add\(B\.exchange, 'change money'\);\s*add\(B\.sim, 'sim card'\);\s*add\(B\.taxi, 'taxi'\);/.test(mainSrc2()));
+      check('not found', '"my bag not found" stays the lost-bag answer', handle({ ...initialState('en-IN'), airport: 'DXB', terminal: 'T3' }, 'my bag not found', data, rates, {}).reply.topic !== 'cantwhat');
+    }
     // Offline warning only when offline; "Speak slower"
     {
       const m = mainSrc2(), css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');

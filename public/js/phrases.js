@@ -855,6 +855,23 @@ export const EMERG_MENU = {
     other: 'ఈ కార్డ్‌ని దగ్గరలోని విమానాశ్రయ సిబ్బందికి చూపించండి.' },
 };
 for (const l of Object.keys(EMERG_MENU)) { T[l].emergMenu = EMERG_MENU[l]; }
+// "Staff not helping": other staff or the info desk, the staff card, Emergency if unsafe
+export const STAFF_NOHELP = {
+  en: { text: 'Sorry about that. Try the Information desk or another staff member in uniform. Show them your staff card so they understand quickly. If you feel unsafe, tap Emergency.',
+    card: 'Show staff card' },
+  hi: { text: 'इसके लिए माफ़ कीजिए। इन्फ़ॉर्मेशन डेस्क पर या यूनिफ़ॉर्म में किसी दूसरे स्टाफ से पूछिए। उन्हें अपना स्टाफ कार्ड दिखाइए ताकि वे जल्दी समझ सकें। अगर आपको असुरक्षित लगे, तो इमरजेंसी दबाइए।',
+    card: 'स्टाफ कार्ड दिखाइए' },
+  te: { text: 'అలా జరిగినందుకు క్షమించండి. ఇన్ఫర్మేషన్ డెస్క్‌లో గానీ, యూనిఫామ్‌లో ఉన్న వేరే సిబ్బందిని గానీ అడగండి. వాళ్ళకు త్వరగా అర్థమయ్యేలా మీ స్టాఫ్ కార్డ్ చూపించండి. మీకు సురక్షితంగా అనిపించకపోతే, ఎమర్జెన్సీ నొక్కండి.',
+    card: 'స్టాఫ్ కార్డ్ చూపించండి' },
+};
+for (const l of Object.keys(STAFF_NOHELP)) { T[l].staffNoHelp = STAFF_NOHELP[l]; }
+// "Not found" with no route running: what can't you find?
+export const CANT_WHAT = {
+  en: { ask: "What can't you find?", btn: { exchange: 'Money exchange', sim: 'SIM card', taxi: 'Taxi' } },
+  hi: { ask: 'आपको क्या नहीं मिल रहा?', btn: { exchange: 'मनी एक्सचेंज', sim: 'सिम कार्ड', taxi: 'टैक्सी' } },
+  te: { ask: 'మీకు ఏం దొరకలేదు?', btn: { exchange: 'మనీ ఎక్స్ఛేంజ్', sim: 'సిమ్ కార్డ్', taxi: 'టాక్సీ' } },
+};
+for (const l of Object.keys(CANT_WHAT)) { T[l].cantWhat = CANT_WHAT[l]; }
 // Spoken text only: phone voices say "Jes-tiny" (the shown text never changes)
 const SAY_NAME = { en: 'Jes-tiny Arrival Guide', hi: 'जेस-टाइनी अराइवल गाइड', te: 'జెస్-టైనీ అరైవల్ గైడ్' };
 export const spokenName = (text, lang) => String(text).replace(/JesTiny Arrival Guide/g, SAY_NAME[short(lang)] || SAY_NAME.en).replace(/JesTiny/g, 'Jes-tiny');

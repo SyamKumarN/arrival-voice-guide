@@ -107,7 +107,7 @@ const OFFTOPIC_OF = { toilet: 'toilet', food: 'food', prayer_room: 'prayer', lou
 const COMMAND_OF = { next: 'next', next_step: 'next', lost: 'lost', repeat: 'repeat', back: 'back', cant_find: 'cantfind', start_over: 'restart', ask_staff: 'staff' };
 // When the rules heard progress or a place, these AI readings are overruled ("I see Thomas Cook near customs" is a place)
 const RULE_FIRST = ['emergency', 'personal', 'customs', 'termunsure', 'helpask', 'airportunsure', 'medhelp', 'inrask', 'immigration', 'bestvalue', 'taxivalue', 'termtransfer', 'closed', 'overview', 'taxicost', 'translate', 'onward', 'hotelbook', 'hotelask', 'helpword', 'confused', 'greet', 'wifi', 'battery', 'nodata', 'carddecline', 'lostitem', 'missedflight', 'shortchanged', 'taxiissue',
-  'latenight', 'unsafe', 'wheelchair', 'trolley', 'beforeafter', 'visa', 'nostaff', 'flightinfo', 'rude', 'carask', 'destination'];
+  'latenight', 'unsafe', 'wheelchair', 'trolley', 'beforeafter', 'visa', 'nostaff', 'staffnohelp', 'flightinfo', 'rude', 'carask', 'destination'];
 const TIP_INTENTS = ['pickup', 'money_tips', 'atm_tips', 'traps', 'ask_staff', 'list_counters', 'leftover_currency', 'no_staff', 'none'];
 
 /**

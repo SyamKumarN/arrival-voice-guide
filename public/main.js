@@ -765,6 +765,7 @@ function renderChoices() {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
     if (primary) b.className = primary === 'danger' ? 'danger' : 'primary';
+    if (text === 'emergency') b.dataset.emergency = '1';
     b.onclick = () => submit(text, { keepLang: true });
     box.append(b);
   };
@@ -784,6 +785,16 @@ function renderChoices() {
     add(L.dest.exchange, 'change money');
     add(L.dest.sim, 'sim card');
     add(L.dest.taxi, 'taxi');
+  } else if (state.expecting === 'cantchoice') {
+    // "What can't you find?" — Money exchange / SIM card / Taxi
+    const B = say(state.lang, 'cantWhat').btn;
+    add(B.exchange, 'change money');
+    add(B.sim, 'sim card');
+    add(B.taxi, 'taxi');
+  } else if (state.expecting === 'nohelpchoice') {
+    // Staff won't help: the staff card, and Emergency (red)
+    add(say(state.lang, 'staffNoHelp').card, 'staff card', true);
+    add(L.emergencyBtn, 'emergency', 'danger');
   } else if (state.expecting === 'emergchoice') {
     // After the emergency card: what's happening? (each label is understood in its own language)
     const E = L.emergChoice;
@@ -832,6 +843,8 @@ function renderChoices() {
     add(L.next, 'next', true);
     add(L.repeat, 'repeat');
   }
+  // Only one red Emergency on screen: when this answer has its own, the one beside "Can't find it" steps aside (keeps its space)
+  $('emergBtn').classList.toggle('in-answer', !!box.querySelector('[data-emergency]'));
 }
 
 // ---------- Save for my trip (offline) ----------

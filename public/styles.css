@@ -588,3 +588,5 @@ body.rail-collapsed { --rail-w: 18px; }
 .card.talk .help-row .cant { position: static; flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
 .card.talk .help-row .emerg-btn { background: #b91c1c; border-color: #b91c1c; color: #fff; box-shadow: 0 2px 0 #7f1d1d; }
 .card.talk .help-row .emerg-btn:hover:not(:disabled) { background: #991b1b; }
+/* The answer has its own Emergency button: hide this one (space kept, so Can't find it stays the same size) */
+.card.talk .help-row .emerg-btn.in-answer { visibility: hidden; }

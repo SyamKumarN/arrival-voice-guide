@@ -267,6 +267,20 @@ const BUY_WORDS = ['buy', 'purchase', 'kharid', 'kharidna', 'kharidni', 'खर�
 const RUDE_WORDS = ['useless', 'broken tool', 'broken app', 'not helping', 'not helpful', 'no use', 'dont want to use you', 'do not want to use you',
   'dont want to use this', 'waste of time', 'stupid', 'rubbish', 'bekaar', 'bekar', 'bakwas', 'बेकार', 'बकवास', 'काम का नहीं', 'मदद नहीं कर रही', 'मदद नहीं कर रहा',
   'పనికిరా', 'వేస్ట్', 'ఉపయోగం లేదు', 'సహాయం చేయట్లేదు'];
+// Staff won't help: other staff, the info desk, the staff card; Emergency if unsafe
+const STAFF_NOHELP = ['staff not helping', 'staff is not helping', 'staff are not helping', 'staff not help', 'staff wont help', 'staff will not help',
+  'staff did not help', 'staff didnt help', 'staff dont help', 'staff does not help', 'staff doesnt help', 'staff ignored me', 'staff ignoring me',
+  'staff is ignoring me', 'staff are ignoring me', 'they not help me', 'they not helping', 'they are not helping', 'they wont help', 'they will not help',
+  'they dont help', 'they did not help', 'they didnt help', 'they ignored me', 'they are ignoring me', 'nobody is helping', 'nobody helping', 'nobody helps',
+  'nobody will help', 'nobody wants to help', 'no one is helping', 'no one helping', 'no one helps', 'no one will help', 'noone is helping',
+  'koi madad nahi kar raha', 'koi madad nahi kar rahi', 'koi madad nahi kar rahe', 'koi madad nahin kar raha', 'koi madad nahi karta',
+  'koi help nahi kar raha', 'koi help nahi kar rahi', 'staff madad nahi', 'staff help nahi', 'koi sun nahi raha', 'koi dhyan nahi de raha',
+  'कोई मदद नहीं कर रहा', 'कोई मदद नहीं कर रही', 'कोई मदद नहीं कर रहे', 'कोई मदद नहीं करता', 'कोई हेल्प नहीं कर रहा', 'स्टाफ मदद नहीं',
+  'स्टाफ हेल्प नहीं', 'कोई सुन नहीं रहा', 'कोई ध्यान नहीं दे रहा',
+  'evaru help cheyyatledu', 'evvaru help cheyyatledu', 'evaru help cheyyadam ledu', 'evaru sahayam cheyyatledu', 'evvaru sahayam cheyyatledu',
+  'staff help cheyyatledu', 'evaru pattinchukovatledu', 'evvaru pattinchukovatledu',
+  'ఎవరూ హెల్ప్ చేయట్లేదు', 'ఎవరు హెల్ప్ చేయట్లేదు', 'ఎవ్వరూ హెల్ప్ చేయట్లేదు', 'ఎవరూ సహాయం చేయట్లేదు', 'ఎవరూ సహాయం చేయడం లేదు', 'ఎవ్వరూ సహాయం చేయట్లేదు',
+  'స్టాఫ్ హెల్ప్ చేయట్లేదు', 'స్టాఫ్ సహాయం చేయట్లేదు', 'సిబ్బంది సహాయం చేయట్లేదు', 'ఎవరూ పట్టించుకోవట్లేదు'];
 // "Hello, this is Syam" / "my name is …": the name, to greet them. Not a place or a common word.
 const NOT_NAMES = new Set(['my', 'the', 'a', 'an', 'not', 'very', 'so', 'it', 'is', 'useless', 'terminal', 'urgent', 'first', 'here', 'है', 'हैं', 'ఉంది']);
 function findName(raw) {
@@ -348,7 +362,8 @@ const COMMANDS = [
     'मैं कहाँ हूँ', 'कहाँ हूँ', 'कहां हूं', 'मैं कहां हूं', 'मै कहाँ हूँ', 'मैं किधर हूँ', 'main kahan hoon', 'main kahan hu', 'mai kahan hu',
     'main kahaan hoon', 'main kidhar hoon', 'kahan hoon main', 'kaha hu', 'where me', 'no understand where', 'dont know where', 'rasta nahi pata',
     'raasta nahi pata', 'रास्ता नहीं पता', 'దారి తెలియట్లేదు', 'దారి తెలియడం లేదు', 'ఎక్కడ ఉన్నానో తెలియట్లేదు', 'समझ नहीं आ रहा कहाँ', 'ఎక్కడున్నానో', 'ఎక్కడ ఉన్నానో అర్థం', 'ఎక్కడున్నానో తెలియదు', 'ఎక్కడ ఉన్నానో తెలియదు', 'తప్పిపోయాను', 'నేను ఎక్కడ ఉన్నాను']],
-  ['cantfind', ['cant find', 'cannot find', 'can not find', 'couldnt find', 'not finding', 'dont see',
+  ['cantfind', ['cant find', 'cannot find', 'can not find', 'couldnt find', 'not finding', 'dont see', 'not found', 'unable to find', 'not able to find',
+    'dorakaledu', 'dorakaledhu', 'dorakatledu', 'dorakatle', 'dorakadam ledu', 'dorakaladu', 'kanipinchaledu', 'kanipinchatledu',
     'cant see', 'where is it', 'nahi mil raha', 'nahin mil raha', 'nahi mila',
     'nahin mila', 'nahi mil rahi', 'nahi dikh', 'nahin dikh', 'mil nahi raha', 'nhi mil raha',
     'नहीं मिल', 'नही मिल', 'नहीं दिख', 'नही दिख', 'मिल नहीं', 'मिला नहीं',
@@ -924,6 +939,8 @@ export function parse(raw, ctx = {}) {
   if (!urgent && !offtopic && !intent && !command && (!topic || topic === 'unsafe' || topic === 'helpword') && hasAny(p, HELP_ASK) && !hasAny(p, UNSAFE_STRONG)) {
     topic = 'helpask'; offtopic = null;
   }
+  // "Staff not helping" (not the guide): other staff, the info desk, the staff card. Emergencies and "unsafe" keep priority.
+  if (!urgent && (!topic || ['greet', 'helpword', 'rude', 'helpask', 'nostaff'].includes(topic)) && hasAny(p, STAFF_NOHELP)) { topic = 'staffnohelp'; intent = null; command = null; offtopic = null; }
   if (urgent) { topic = urgent; intent = null; command = null; offtopic = null; }
   if (topic === 'customs') offtopic = null;           // "medicines in my bag, customs?" is a rules question, not a lost bag
 

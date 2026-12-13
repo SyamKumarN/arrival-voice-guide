@@ -149,7 +149,7 @@ function endTips(state, data) {
  */
 // Questions that are answered once the airport (or terminal) is known; a request (taxi, SIM…) carries on by itself
 const RETURN_TO = (p) => p && !p.intent && (p.rateAsk || p.amountQuery || p.priceCheck || (p.amounts && p.amounts.length === 1) ||
-  (p.topic && !['greet', 'rude', 'destination', 'carask', 'emergency', 'unsafe'].includes(p.topic)));
+  (p.topic && !['greet', 'rude', 'staffnohelp', 'destination', 'carask', 'emergency', 'unsafe'].includes(p.topic)));
 
 export function handle(prev, sentence, data, rates, opts = {}) {
   return keepCard(prev, noRepeat(prev, handleOnce(prev, sentence, data, rates, opts)));
@@ -245,7 +245,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   if (!opts.keepLang) state.lang = detectLang(sentence, state.lang);
   const lang = state.lang;
   const choiceWas = state.expecting;
-  if (['helpchoice', 'emergchoice', 'emergmenu', 'cardchoice', 'taxichoice', 'changechoice', 'taxchoice'].includes(state.expecting)) state.expecting = null;   // the choice buttons are for one turn
+  if (['helpchoice', 'nohelpchoice', 'cantchoice', 'emergchoice', 'emergmenu', 'cardchoice', 'taxichoice', 'changechoice', 'taxchoice'].includes(state.expecting)) state.expecting = null;   // the choice buttons are for one turn
   // Answers to our "which did you mean?" buttons
   const BUTTON = { cardchoice: { 'card tips': 'card' }, taxichoice: { 'taxi help': 'taxi driver' } }[choiceWas];
   if (BUTTON && BUTTON[String(sentence).trim().toLowerCase()]) return handleTurn(state, BUTTON[String(sentence).trim().toLowerCase()], data, rates, { keepLang: true, noAsk: true });
@@ -442,6 +442,11 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     if (!state.airport) Object.assign(state, { mode: 'ask', expecting: 'airport' });
     else if (state.terminal && state.mode !== 'route') Object.assign(state, { mode: 'ask', expecting: 'need' });
     return out(state, reply('ask', say(lang, 'rude'), { topic: 'rude' }));
+  }
+  // Staff won't help: info desk or other staff, show the staff card; Emergency if unsafe. A running route stays at its step.
+  if (p.topic === 'staffnohelp') {
+    state.expecting = 'nohelpchoice';
+    return out(state, reply('ask', say(lang, 'staffNoHelp').text, { topic: 'staffnohelp' }));
   }
   // "I want a car" → "Do you need a taxi?" (yes → taxi, no → what we do)
   if (p.topic === 'carask') {
@@ -861,6 +866,12 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     state.mode = 'route';
     state.step = route.steps.length - 1;
     return out(state, reply('step', stepText(state, route)));
+  }
+
+  // "Not found" / "can't find" with no route running: what can't they find? (Money exchange / SIM card / Taxi)
+  if (p.command === 'cantfind' && state.mode !== 'route' && !p.airport && !p.terminal && !p.intent && !p.offtopic) {
+    state.expecting = 'cantchoice';
+    return out(state, reply('ask', say(lang, 'cantWhat').ask, { topic: 'cantwhat' }));
   }
 
   // 10. Fill in airport, terminal and destination
