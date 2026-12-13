@@ -691,6 +691,18 @@ function renderChoices() {
       else openTypePanel();
     };
     box.append(other);
+  } else if (['cardchoice', 'taxichoice', 'changechoice'].includes(state.expecting)) {
+    // "Which did you mean?" — two buttons in the chosen language
+    const C = say(state.lang, 'clarifyChoice');
+    if (state.expecting === 'cardchoice') { add(C.staffCard, 'staff card', true); add(C.cardTips, 'card tips'); }
+    else if (state.expecting === 'taxichoice') { add(C.taxiStand, 'taxi', true); add(C.taxiHelp, 'taxi help'); }
+    else {
+      add(C.changeMoney, 'change money', true);
+      const other = document.createElement('button');
+      other.type = 'button'; other.textContent = C.other;
+      other.onclick = () => openTypePanel();
+      box.append(other);
+    }
   } else if (state.expecting === 'confirm') {
     add(L.yes, 'yes', true);
     add(L.no, 'no');

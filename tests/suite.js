@@ -1146,6 +1146,32 @@ export async function runSuite(data, rates) {
       const p = parse(t, { lang });
       check('language', `[${lang}] "${t}" still gives card tips`, p.command !== 'staff' && ['cards', 'forex', 'credit', 'debit'].includes(p.topic), JSON.stringify(p));
     }
+    // Unclear short sentences: ask with two buttons (in the chosen language); clear ones and emergencies are answered straight away
+    const atDelhi = (lang) => { let st = { ...initialState(), lang }; st = handle(st, 'delhi terminal 3', data, rates, { keepLang: true }).state; return { ...st, expecting: null }; };
+    const ask = { cardchoice: 'cardAsk', taxichoice: 'taxiAsk', changechoice: 'changeAsk' };
+    for (const [lang, t, want] of [['en-IN', 'card', 'cardchoice'], ['hi-IN', 'कार्ड', 'cardchoice'], ['te-IN', 'కార్డ్', 'cardchoice'],
+      ['en-IN', 'taxi driver', 'taxichoice'], ['en-IN', 'taxi problem', 'taxichoice'], ['en-IN', 'taxi fare', 'taxichoice'], ['hi-IN', 'टैक्सी ड्राइवर', 'taxichoice'],
+      ['hi-IN', 'टैक्सी की समस्या', 'taxichoice'], ['te-IN', 'టాక్సీ డ్రైవర్', 'taxichoice'], ['te-IN', 'టాక్సీ సమస్య', 'taxichoice'],
+      ['en-IN', 'change', 'changechoice'], ['en-IN', 'exchange', 'changechoice'], ['hi-IN', 'बदलना है', 'changechoice'], ['hi-IN', 'एक्सचेंज', 'changechoice'],
+      ['te-IN', 'మార్చాలి', 'changechoice'], ['te-IN', 'ఎక్స్చేంజ్', 'changechoice']]) {
+      const o = handle(atDelhi(lang), t, data, rates, { keepLang: true });
+      check('language', `[${lang}] unclear "${t}" asks with two buttons`, o.state.expecting === want && o.reply.text === say(lang, ask[want]), o.reply.text.slice(0, 60));
+    }
+    for (const [lang, t] of [['en-IN', 'I need a taxi'], ['en-IN', 'show staff card'], ['en-IN', 'I have a forex card'], ['en-IN', 'change 100 dollars'],
+      ['en-IN', 'change money'], ['en-IN', 'taxi'], ['en-IN', 'my child is lost'], ['hi-IN', 'मेरा बच्चा खो गया'], ['te-IN', 'మా పిల్లాడు తప్పిపోయాడు'],
+      ['hi-IN', 'मुझे टैक्सी चाहिए'], ['te-IN', 'స్టాఫ్ కార్డ్ చూపించు'], ['te-IN', 'డబ్బు మార్చాలి']]) {
+      const o = handle(atDelhi(lang), t, data, rates, { keepLang: true });
+      check('language', `[${lang}] clear "${t}" is answered with no extra question`, !['cardchoice', 'taxichoice', 'changechoice'].includes(o.state.expecting) && o.reply.topic !== 'clarify', o.reply.text.slice(0, 60));
+    }
+    { // The buttons carry on: Card tips, Taxi help, Staff card, Yes change money
+      const go = (t, b) => { const st = handle(atDelhi('en-IN'), t, data, rates, { keepLang: true }).state; return handle(st, b, data, rates, { keepLang: true }); };
+      check('language', 'Card tips button gives the card tips', /^Card tips/.test(go('card', 'card tips').reply.text));
+      check('language', 'Staff card button opens the staff card', go('card', 'staff card').reply.kind === 'staff');
+      check('language', 'Taxi help button gives the taxi tips', /taxi/i.test(go('taxi driver', 'taxi help').reply.text) && go('taxi driver', 'taxi help').state.expecting !== 'taxichoice');
+      { let st = { ...initialState(), lang: 'en-IN' }; st = handle(st, 'delhi terminal 3', data, rates).state;
+        check('language', 'after "What do you need first?", "exchange" is a clear answer (no extra question)', handle(st, 'exchange', data, rates).state.expecting !== 'changechoice'); }
+      check('language', 'Yes, change money starts the exchange route', go('change', 'change money').state.dest === 'exchange');
+    }
     const ph = spokenInOtherScript('క్యా యహా రూపీ బదల్ సక్తే హై');
     check('language', 'phone sentence read as Hinglish words', ph && ph.lang === 'hi-IN' && /kya .*badal sakte hai/.test(ph.text), ph && ph.text);
     // The phone bug, end to end: Hindi chosen at Dubai T3 mid-route, the mic writes Hindi in Telugu letters

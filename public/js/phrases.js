@@ -793,6 +793,19 @@ const HELP_ASK_TEXT = {
   te: 'ఇది ఎమర్జెన్సీనా, లేక మీకు డబ్బు మార్పిడి, సిమ్ లేదా టాక్సీ కావాలా?',
 };
 for (const l of Object.keys(HELP_ASK_TEXT)) T[l].helpAsk = HELP_ASK_TEXT[l];
+// When a short sentence could mean two things: ask, with two buttons
+const CLARIFY = {
+  en: { cardAsk: 'Do you mean the staff card to show airport staff, or tips for your forex or bank card?',
+    taxiAsk: 'Do you want directions to the taxi stand, or help with a taxi problem?', changeAsk: 'Do you mean change money?',
+    choice: { staffCard: 'Staff card', cardTips: 'Card tips', taxiStand: 'Taxi stand', taxiHelp: 'Taxi help', changeMoney: 'Yes, change money', other: 'Something else' } },
+  hi: { cardAsk: 'क्या आपको एयरपोर्ट स्टाफ को दिखाने वाला स्टाफ कार्ड चाहिए, या अपने फॉरेक्स या बैंक कार्ड की सलाह?',
+    taxiAsk: 'क्या आपको टैक्सी स्टैंड का रास्ता चाहिए, या टैक्सी की किसी समस्या में मदद?', changeAsk: 'क्या आप पैसे बदलना चाहती हैं?',
+    choice: { staffCard: 'स्टाफ कार्ड', cardTips: 'कार्ड की सलाह', taxiStand: 'टैक्सी स्टैंड', taxiHelp: 'टैक्सी में मदद', changeMoney: 'हाँ, पैसे बदलने हैं', other: 'कुछ और' } },
+  te: { cardAsk: 'ఎయిర్‌పోర్ట్ సిబ్బందికి చూపించే స్టాఫ్ కార్డ్ కావాలా, లేక మీ ఫారెక్స్ లేదా బ్యాంక్ కార్డ్ చిట్కాలా?',
+    taxiAsk: 'టాక్సీ స్టాండ్‌కి దారి కావాలా, లేక టాక్సీ సమస్యలో సహాయం కావాలా?', changeAsk: 'డబ్బు మార్చాలా?',
+    choice: { staffCard: 'స్టాఫ్ కార్డ్', cardTips: 'కార్డ్ చిట్కాలు', taxiStand: 'టాక్సీ స్టాండ్', taxiHelp: 'టాక్సీ సహాయం', changeMoney: 'అవును, డబ్బు మార్చాలి', other: 'ఇంకేదైనా' } },
+};
+for (const l of Object.keys(CLARIFY)) { const c = CLARIFY[l]; T[l].cardAsk = c.cardAsk; T[l].taxiAsk = c.taxiAsk; T[l].changeAsk = c.changeAsk; T[l].clarifyChoice = c.choice; }
 // Doesn't know the airport
 const AIRPORT_UNSURE = {
   en: 'No problem. Check your boarding pass or the signs around you, or ask any airport staff, then tap your airport below.',

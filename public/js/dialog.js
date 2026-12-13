@@ -215,12 +215,23 @@ function handleOnce(prev, sentence, data, rates, opts = {}) {
   return r;
 }
 
+// Short sentences that could mean two things (asked about, never guessed)
+const CLARIFY_FILLER = ['the', 'a', 'an', 'my', 'please', 'pls', 'hai', 'ki', 'ka', 'है', 'की', 'का', 'जी', 'ji'];
+const CLARIFY_CARD = ['card', 'cards', 'कार्ड', 'కార్డ్', 'కార్డు'];
+const CLARIFY_TAXI = ['taxi', 'cab', 'टैक्सी', 'कैब', 'టాక్సీ', 'ట్యాక్సీ', 'క్యాబ్'];
+const CLARIFY_TAXI_TROUBLE = ['driver', 'problem', 'fare', 'issue', 'ड्राइवर', 'समस्या', 'प्रॉब्लम', 'किराया', 'ड्राइवर', 'డ్రైవర్', 'సమస్య', 'ప్రాబ్లమ్', 'ఛార్జీ', 'కిరాయి', 'ఫేర్'];
+const CLARIFY_CHANGE = ['change', 'exchange', 'badalna', 'बदलना', 'बदलो', 'एक्सचेंज', 'चेंज', 'మార్చాలి', 'మార్చు', 'ఎక్స్చేంజ్', 'ఛేంజ్'];
+
 function handleTurn(prev, sentence, data, rates, opts = {}) {
   const state = { ...initialState(prev.lang), ...prev };
   // Reply in the language of this sentence (Telugu / Hindi script, Hinglish, or English); the place and step stay
   if (!opts.keepLang) state.lang = detectLang(sentence, state.lang);
   const lang = state.lang;
-  if (state.expecting === 'helpchoice' || state.expecting === 'emergchoice') state.expecting = null;   // the help buttons are for one turn
+  const choiceWas = state.expecting;
+  if (['helpchoice', 'emergchoice', 'cardchoice', 'taxichoice', 'changechoice'].includes(state.expecting)) state.expecting = null;   // the choice buttons are for one turn
+  // Answers to our "which did you mean?" buttons
+  const BUTTON = { cardchoice: { 'card tips': 'card' }, taxichoice: { 'taxi help': 'taxi driver' } }[choiceWas];
+  if (BUTTON && BUTTON[String(sentence).trim().toLowerCase()]) return handleTurn(state, BUTTON[String(sentence).trim().toLowerCase()], data, rates, { keepLang: true, noAsk: true });
   // Every reply remembers its kind, so "is that okay?" right after a price verdict can be answered
   const out = (st, r, extra = {}) => {
     st.lastKind = r.kind;
@@ -257,6 +268,21 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
 
   // 0b. OTP, PIN, CVV, card or passport number, bank account: never share it (and never read it back)
   if (p.topic === 'personal') return out(state, reply('info', say(lang, 'personal'), { topic: 'personal' }));
+
+  // 0c. A short sentence that could mean two things: ask with two buttons instead of guessing
+  if (!opts.noAsk && !p.urgent && p.command !== 'staff' && p.command !== 'restart') {
+    const words = String(sentence).toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w && !CLARIFY_FILLER.includes(w));
+    const has = (list) => words.some((w) => list.includes(w));
+    if (words.length === 1 && has(CLARIFY_CARD) && p.topic === 'cards') {
+      state.expecting = 'cardchoice'; return out(state, reply('ask', say(lang, 'cardAsk'), { topic: 'clarify' }));
+    }
+    if (words.length === 2 && has(CLARIFY_TAXI) && has(CLARIFY_TAXI_TROUBLE)) {
+      state.expecting = 'taxichoice'; return out(state, reply('ask', say(lang, 'taxiAsk'), { topic: 'clarify' }));
+    }
+    if (words.length === 1 && has(CLARIFY_CHANGE) && choiceWas !== 'need' && !(state.mode === 'route' && state.dest === 'exchange')) {
+      state.expecting = 'changechoice'; return out(state, reply('ask', say(lang, 'changeAsk'), { topic: 'clarify' }));
+    }
+  }
 
   // 1. Start over
   if (p.command === 'restart') {
