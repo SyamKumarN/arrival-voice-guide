@@ -330,6 +330,10 @@ async function submit(text, opts = {}) {
     } catch { /* timeout or offline: keep the rules' reply */ }
     if (app.status === 'thinking') setStatus('idle');
   }
+  // A task starts (a route, a tips list or the staff card): fold Previous chat away; the arrow reopens it
+  const taskStarts = out.reply.kind === 'staff' || (out.state.mode === 'route' && (before.mode !== 'route' || before.dest !== out.state.dest)) ||
+    (out.state.mode === 'tips' && out.state.tips && (before.mode !== 'tips' || !before.tips || before.tips.key !== out.state.tips.key));
+  if (taskStarts) $('history').open = false;
   app.state = out.state;
   app.lastReply = out.reply;
   if (out.state.lang !== before.lang) store.set('lang', out.state.lang);   // the reply follows the language they used
@@ -480,7 +484,9 @@ function render() {
   $('restartAsk').textContent = L.restartAsk;
   $('restartYes').textContent = L.yes;
   $('restartNo').textContent = L.no;
-  $('prevChatBtn').textContent = L.previousChat + (hist.length ? ' (' + hist.length + ')' : '');
+  // Toggle arrow: ▼ closed, ▲ open
+  $('prevChatBtn').textContent = L.previousChat + (hist.length ? ' (' + hist.length + ')' : '') + ($('history').open ? ' ▲' : ' ▼');
+  $('prevChatBtn').setAttribute('aria-expanded', String($('history').open));
   $('prevChatBtn').disabled = !hist.length;
   $('speakBtn').setAttribute('aria-label', app.status === 'speaking' ? L.stopReading : L.readAgain);
   $('speakBtn').title = $('speakBtn').getAttribute('aria-label');
@@ -824,7 +830,7 @@ function bind() {
     $('history').open = false;
     rememberTrip(); render();
   };
-  $('prevChatBtn').onclick = () => { const h = $('history'); h.open = !h.open; if (h.open) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  $('prevChatBtn').onclick = () => { const h = $('history'); h.open = !h.open; render(); if (h.open) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   // Read the current answer aloud again (the phone's own voice works offline); tap again to stop
   $('speakBtn').onclick = () => {
     if (app.status === 'speaking') { stopSpeaking(); setStatus('idle'); return; }

@@ -1286,6 +1286,8 @@ export async function runSuite(data, rates) {
       for (const l of ['en-IN', 'hi-IN', 'te-IN']) { const RS = say(l, 'railShort'); check('ux', `[${l}] short side-bar labels`, ['mic', 'keys', 'quick', 'tips'].every((k) => RS[k] && RS[k].length <= 9)); }
       for (const [fg, bg, name] of [['#ffffff', '#5b3fb8', 'icons (purple)'], ['#1a1000', '#ff9933', 'open icon (saffron)'], ['#ffffff', '#5b3fb8', 'toggle']])
         check('ux', `side bar ${name}: label contrast ${contrastRatio(fg, bg).toFixed(1)}:1 meets AA`, contrastRatio(fg, bg) >= 4.5); }
+    check('ux', 'Previous chat shows ▼ closed / ▲ open and aria-expanded', /\$\('history'\)\.open \? ' ▲' : ' ▼'/.test(mainSrc2()) && /\$\('prevChatBtn'\)\.setAttribute\('aria-expanded'/.test(mainSrc2()));
+    check('ux', 'a new route, tips list or staff card folds Previous chat', /const taskStarts = out\.reply\.kind === 'staff'[\s\S]{0,400}if \(taskStarts\) \$\('history'\)\.open = false;/.test(mainSrc2()));
     check('ux', 'Previous chat has Clear chat with a Yes / No question', /id="history"[\s\S]*id="clearChatBtn"[\s\S]*id="clearConfirm"[\s\S]*id="clearYes"[\s\S]*id="clearNo"[\s\S]*<\/details>/.test(html));
     { const m = mainSrc2(); const y = m.slice(m.indexOf("$('clearYes').onclick"), m.indexOf("$('prevChatBtn').onclick"));
       check('ux', 'Clear chat Yes keeps airport, terminal, route and saved trip (only the history changes)', y.includes('app.history') && !/state\.|submit\(|store\.set|clearTrip|restart/.test(y.replace('rememberTrip()', ''))); }
