@@ -11,6 +11,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%235b3fb8'/%3E%3Crect x='25' y='14' width='14' height='24' rx='7' fill='white'/%3E%3Cpath d='M19 32a13 13 0 0 0 26 0' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 45v6' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/noto-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -34,10 +35,9 @@
     </nav>
 
     <div class="quick" id="quick">
-      <button type="button" class="btn" id="tipsBtn"></button>
-      <button type="button" class="btn" id="trapsBtn"></button>
-      <button type="button" class="btn save-btn" id="saveBtn"></button>
-      <button type="button" class="btn" id="restartBtn"></button>
+      <button type="button" class="btn tips-btn" id="tipsBtn"></button>
+      <button type="button" class="btn traps-btn" id="trapsBtn"></button>
+      <button type="button" class="btn neutral" id="restartBtn"></button>
     </div>
 
     <div class="confirm" id="restartConfirm" role="alertdialog" aria-labelledby="restartAsk" hidden>
@@ -62,7 +62,8 @@
 
     <div class="under">
       <button type="button" class="btn strong" id="prevChatBtn"></button>
-      <button type="button" class="btn strong save-btn" id="saveBtn2"></button>
+      <button type="button" class="btn save-btn" id="saveBtn"></button>
+      <button type="button" class="btn strong speak-btn" id="speakBtn">🔊</button>
     </div>
 
     <section class="card save" id="savePanel" hidden aria-live="polite">
@@ -105,11 +106,32 @@
     </footer>
   </div>
 
-  <div class="dock">
+  <!-- Quick-access bar on the right edge, near the thumb: mic, keyboard, quick buttons, tips -->
+  <aside class="rail" id="rail">
+    <button type="button" class="rail-toggle" id="railToggle" aria-expanded="true">›</button>
+    <div class="rail-items" id="railItems">
+      <button type="button" class="rail-btn" id="railMic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"/></svg></button>
+      <button type="button" class="rail-btn" id="railKeys" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm1 2v8h16V8H4Zm1 1h2v2H5V9Zm3 0h2v2H8V9Zm3 0h2v2h-2V9Zm3 0h2v2h-2V9Zm3 0h2v2h-2V9ZM7 13h10v2H7v-2Z"/></svg></button>
+      <button type="button" class="rail-btn" id="railQuick" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg></button>
+      <button type="button" class="rail-btn" id="railTips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6v-1H9v1Zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Z"/></svg></button>
+    </div>
+  </aside>
+  <div class="quick-panel" id="quickPanel" hidden>
+    <button type="button" class="btn primary" id="qExchange"></button>
+    <button type="button" class="btn" id="qSim"></button>
+    <button type="button" class="btn" id="qTaxi"></button>
+    <button type="button" class="btn danger-btn" id="qEmergency"></button>
+  </div>
+  <!-- The type box: opened from the keyboard button (and by "Something else" or when voice is offline) -->
+  <div class="type-panel" id="typePanel" hidden>
     <form class="type" id="typeForm" autocomplete="off">
       <input id="typeInput" type="text" enterkeyhint="send" aria-label="Type a message">
       <button type="submit" class="btn primary" id="sendBtn"></button>
+      <button type="button" class="type-close" id="typeClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.3 8.3 12 15l6.7-6.7 1.4 1.4L12 17.8 3.9 9.7z"/></svg></button>
     </form>
+  </div>
+
+  <div class="dock">
     <div class="dock-top">
       <button type="button" class="cant" id="cantBtn"></button>
       <button type="button" class="staff-btn" id="staffBtn"></button>

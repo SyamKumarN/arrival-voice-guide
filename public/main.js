@@ -153,12 +153,24 @@ function showOfflineBanner(on, flash = false) {
 }
 function voiceOffline() {
   showOfflineBanner(true, offlineWarned);
+  openTypePanel(false);              // offline: typing still works
   if (offlineWarned) return;
   offlineWarned = true;
   const msg = say(app.state.lang, 'voiceNeedsNet');
   showNotice(msg);
   speak(msg, app.state.lang, { keepNotice: true });
 }
+
+const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+/** Bring the answer box into view (after Money tips / Traps to avoid). */
+function showAnswer() { document.querySelector('.talk').scrollIntoView({ block: 'start', behavior: smooth() }); }
+/** The type box panel above the bottom buttons. */
+function openTypePanel(focus = true) {
+  $('typePanel').hidden = false; $('quickPanel').hidden = true;
+  $('railKeys').setAttribute('aria-expanded', 'true'); $('railQuick').setAttribute('aria-expanded', 'false');
+  if (focus) $('typeInput').focus();
+}
+function closeTypePanel() { $('typePanel').hidden = true; $('railKeys').setAttribute('aria-expanded', 'false'); }
 
 function startListening() {
   if (!Recognition) { showNotice(ui(app.state.lang).noVoiceIn); return; }
@@ -389,6 +401,8 @@ function setStatus(s) {
   mic.classList.toggle('speaking', s === 'speaking');
   $('micStatus').textContent = { idle: L.micLabel || L.tap, listening: L.listening, speaking: L.speaking, thinking: L.thinking }[s];
   mic.setAttribute('aria-label', $('micStatus').textContent);
+  const sp = $('speakBtn');
+  if (sp) { sp.textContent = s === 'speaking' ? '⏹' : '🔊'; sp.classList.toggle('on', s === 'speaking'); sp.setAttribute('aria-label', s === 'speaking' ? L.stopReading : L.readAgain); sp.title = sp.getAttribute('aria-label'); }
 }
 
 function showHeard(text, interim) {
@@ -435,7 +449,11 @@ function render() {
   $('restartNo').textContent = L.no;
   $('prevChatBtn').textContent = L.previousChat + (hist.length ? ' (' + hist.length + ')' : '');
   $('prevChatBtn').disabled = !hist.length;
-  $('saveBtn2').textContent = L.saveBtn;
+  $('speakBtn').setAttribute('aria-label', app.status === 'speaking' ? L.stopReading : L.readAgain);
+  $('speakBtn').title = $('speakBtn').getAttribute('aria-label');
+  for (const [id, label] of [['railMic', L.railSpeak], ['railKeys', L.railType], ['railQuick', L.railQuick], ['railTips', L.tipsBtn], ['typeClose', L.closeType]]) { $(id).setAttribute('aria-label', label); $(id).title = label; }
+  $('railToggle').setAttribute('aria-label', $('rail').classList.contains('collapsed') ? L.railShow : L.railHide);
+  $('qExchange').textContent = L.dest.exchange; $('qSim').textContent = L.dest.sim; $('qTaxi').textContent = L.dest.taxi; $('qEmergency').textContent = L.emergencyBtn;
   $('repeatBtn').textContent = L.repeat;
   $('nextBtn').textContent = L.next;
   $('cantBtn').textContent = L.cantFind;
@@ -537,7 +555,10 @@ function render() {
     });
     route.warnings.forEach((w) => { const li = document.createElement('li'); li.textContent = pick(w, lang); warn.append(li); });
     const cur = ol.querySelector('.current');
-    if (cur && app.lastReply && app.lastReply.kind === 'step') cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const routeKey = [state.airport, state.terminal, state.dest].join('|');
+    // A new route: bring the current step into view; later steps: just keep it visible
+    if (cur && app.lastReply && app.lastReply.kind === 'step') cur.scrollIntoView({ block: app.shownRoute !== routeKey ? 'center' : 'nearest', behavior: smooth() });
+    app.shownRoute = routeKey;
   }
 
   // Price check
@@ -616,7 +637,7 @@ function renderChoices() {
     other.type = 'button'; other.textContent = E.other; other.className = 'outline-danger';
     other.onclick = () => {
       if (app.micUsed && Recognition && navigator.onLine !== false) startListening();
-      else $('typeInput').focus();
+      else openTypePanel();
     };
     box.append(other);
   } else if (state.expecting === 'confirm') {
@@ -708,9 +729,30 @@ function bind() {
   $('restartYes').onclick = () => { $('restartConfirm').hidden = true; app.lastPrice = null; submit('start over', { keepLang: true }); };
   // Previous chat: open or close the earlier conversation
   $('prevChatBtn').onclick = () => { const h = $('history'); h.open = !h.open; if (h.open) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-  $('saveBtn2').onclick = () => saveTrip();
-  $('tipsBtn').onclick = () => submit('tips', { keepLang: true });
-  $('trapsBtn').onclick = () => submit('traps', { keepLang: true });
+  // Read the current answer aloud again (the phone's own voice works offline); tap again to stop
+  $('speakBtn').onclick = () => {
+    if (app.status === 'speaking') { stopSpeaking(); setStatus('idle'); return; }
+    const text = $('reply').textContent;
+    if (text) speak(text, app.state.lang);
+  };
+  // Quick-access bar
+  $('railToggle').onclick = () => {
+    const c = $('rail').classList.toggle('collapsed');
+    document.body.classList.toggle('rail-collapsed', c);
+    $('railToggle').setAttribute('aria-expanded', String(!c)); $('railToggle').textContent = c ? '‹' : '›';
+    if (c) { closeTypePanel(); $('quickPanel').hidden = true; }
+    render();
+  };
+  $('railMic').onclick = () => $('micBtn').click();
+  $('railKeys').onclick = () => ($('typePanel').hidden ? openTypePanel() : closeTypePanel());
+  $('railQuick').onclick = () => { const q = $('quickPanel'); q.hidden = !q.hidden; $('railQuick').setAttribute('aria-expanded', String(!q.hidden)); if (!q.hidden) closeTypePanel(); };
+  $('railTips').onclick = () => $('tipsBtn').click();
+  const quick = (text) => () => { $('quickPanel').hidden = true; $('railQuick').setAttribute('aria-expanded', 'false'); submit(text, { keepLang: true }); };
+  $('qExchange').onclick = quick('change money'); $('qSim').onclick = quick('sim card'); $('qTaxi').onclick = quick('taxi'); $('qEmergency').onclick = quick('emergency');
+  $('typeClose').onclick = () => closeTypePanel();
+  // Tips and traps: scroll so the answer with the tip is in view
+  $('tipsBtn').onclick = async () => { await submit('tips', { keepLang: true }); showAnswer(); };
+  $('trapsBtn').onclick = async () => { await submit('traps', { keepLang: true }); showAnswer(); };
   $('saveBtn').onclick = () => saveTrip();
   $('installBtn').onclick = async () => { if (installPrompt) { installPrompt.prompt(); installPrompt = null; renderSaved(); } };
   $('slower').checked = store.get('slower') === '1';

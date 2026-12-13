@@ -8,7 +8,7 @@ import { comparePrice, pickRates } from '../public/js/price.js';
 import { handle, initialState, afterEmergencyCard, snapshot, restore } from '../public/js/dialog.js';
 import { say, ui } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 const assets = JSON.parse(readFileSync(new URL('../public/assets.json', import.meta.url), 'utf8'));
 
 const num = (s) => {
@@ -1163,7 +1163,24 @@ export function runSuite(data, rates) {
     const missing = ids.filter((id) => !html.includes(`id="${id}"`));
     check('ux', `every element the page script uses exists (${ids.length})`, missing.length === 0, missing.join(', '));
     const type = html.indexOf('id="typeForm"'), cant = html.indexOf('id="cantBtn"'), status = html.indexOf('id="micStatus"'), mic = html.indexOf('id="micBtn"');
-    check('ux', 'type box above Can\'t find it / Ask staff; mic label above the mic', type > 0 && type < cant && status < mic);
+    check('ux', 'type box opens in a panel (not fixed in the bottom area); mic label above the mic', type > 0 && type < cant && status < mic && /id="typePanel"[^>]*hidden/.test(html));
+    // UX round 2
+    check('ux', 'Save for my trip appears once, under the answer beside Previous chat and the speaker', (html.match(/id="saveBtn"/g) || []).length === 1 && /id="prevChatBtn"[\s\S]{0,120}id="saveBtn"[\s\S]{0,160}id="speakBtn"/.test(html));
+    check('ux', 'quick-access bar: mic, keyboard, quick buttons, tips, collapse arrow', ['railMic', 'railKeys', 'railQuick', 'railTips', 'railToggle', 'quickPanel', 'typeClose'].every((id) => html.includes(`id="${id}"`)));
+    for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
+      const L = ui(l);
+      check('ux', `[${l}] mic label says speak slowly; speaker and bar labels exist`, /slowly|धीरे|నెమ్మదిగా/.test(L.micLabel) && [L.readAgain, L.stopReading, L.railSpeak, L.railType, L.railQuick, L.railHide, L.railShow, L.closeType].every((x) => typeof x === 'string' && x.length > 1), L.micLabel);
+    }
+    const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+    const fontFiles = [...css.matchAll(/url\("(fonts\/[^"]+\.woff2)"\)/g)].map((m) => '/' + m[1]);
+    check('ux', `one bundled font (${fontFiles.length} files: Latin, Devanagari, Telugu), all saved for offline`, fontFiles.length === 12 && fontFiles.some((f) => /devanagari/.test(f)) && fontFiles.some((f) => /telugu/.test(f))
+      && fontFiles.every((f) => assets.includes(f) && existsSync(new URL('../public' + f, import.meta.url))));
+    // Flag colours keep WCAG AA contrast (4.5:1)
+    const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    for (const [what, fg, bg] of [['Traps (saffron)', '#1a1000', '#ff9933'], ['Money tips (white)', '#000080', '#ffffff'], ['Save (green)', '#ffffff', '#137a0b'], ['Start over', '#111111', '#ffffff'], ['muted text on lavender top', '#4b4560', '#ece5ff'], ['buttons on lavender top', '#5b3fb8', '#ece5ff']]) {
+      check('ux', `${what} contrast ≥ 4.5:1`, ratio(fg, bg) >= 4.5, ratio(fg, bg).toFixed(1));
+    }
     const man = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
     check('ux', 'installable as "JesTiny Arrival Guide" with icons', man.name === 'JesTiny Arrival Guide' && man.display === 'standalone' && man.icons.some((i) => i.sizes === '512x512') && man.icons.some((i) => i.sizes === '192x192'));
     check('ux', 'offline list still has the page, styles, data and manifest', ['/index.html', '/styles.css', '/main.js', '/manifest.webmanifest', '/data/inr.json', '/data/airports.json'].every((a) => assets.includes(a)));

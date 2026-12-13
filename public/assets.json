@@ -17,5 +17,17 @@
   "/data/rates-sample.json",
   "/data/inr.json",
   "/js/listen.js",
-  "/js/understand.js"
+  "/js/understand.js",
+  "/fonts/noto-sans-devanagari-devanagari-400-normal.woff2",
+  "/fonts/noto-sans-devanagari-devanagari-600-normal.woff2",
+  "/fonts/noto-sans-devanagari-devanagari-700-normal.woff2",
+  "/fonts/noto-sans-devanagari-devanagari-800-normal.woff2",
+  "/fonts/noto-sans-latin-400-normal.woff2",
+  "/fonts/noto-sans-latin-600-normal.woff2",
+  "/fonts/noto-sans-latin-700-normal.woff2",
+  "/fonts/noto-sans-latin-800-normal.woff2",
+  "/fonts/noto-sans-telugu-telugu-400-normal.woff2",
+  "/fonts/noto-sans-telugu-telugu-600-normal.woff2",
+  "/fonts/noto-sans-telugu-telugu-700-normal.woff2",
+  "/fonts/noto-sans-telugu-telugu-800-normal.woff2"
 ]
