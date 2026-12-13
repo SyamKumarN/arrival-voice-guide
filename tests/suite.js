@@ -1196,19 +1196,27 @@ export async function runSuite(data, rates) {
           /@media \(min-width: 900px\) \{[\s\S]*?--app-w: 960px;[\s\S]*?\.dock \{ max-width: var\(--app-w\);[\s\S]*?\.rail, \.rail\.collapsed \{ right: max\(4px, calc\(50vw - var\(--app-w\) \/ 2 \+ 4px\)\); \}/.test(css)); }
       { const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
         check('ux', 'listening: ear with pulsing waves shows only while listening (still under reduce motion)', /<svg class="ear" id="micEar"[^>]*aria-hidden="true" hidden>/.test(html) && /\$\('micEar'\)\.toggleAttribute\('hidden', s !== 'listening'\);/.test(m) && /@keyframes earwave/.test(css) && /prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation: none !important;/.test(css));
-        check('ux', 'glass only where blur is supported; solid colours otherwise; none on the answer text', /@supports \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{[\s\S]*?\.dock \{ background: rgba\(22, 19, 31, \.86\)[\s\S]*?\.mic \{[\s\S]*?\.ap-bar \{/.test(css) && !/\.(reply|step|steps)[^{]*\{[^}]*backdrop-filter/.test(css));
+        check('ux', 'glass only where blur is supported; solid colours otherwise; none on the answer text', /@supports \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{[\s\S]*?\.dock \{ background: rgba\(22, 19, 31, \.66\)[\s\S]*?\.mic \{[\s\S]*?\.ap-bar \{/.test(css) && !/\.(reply|step|steps)[^{]*\{[^}]*backdrop-filter/.test(css));
         // Worst case for glass: the page behind is white. Blend and check AA.
         const mix = (fg, a, bg = [255, 255, 255]) => '#' + fg.map((c, i) => Math.round(c * a + bg[i] * (1 - a)).toString(16).padStart(2, '0')).join('');
         const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
         const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-        for (const [what, fg, bg, al] of [['bottom bar text', '#ffffff', [22, 19, 31], .86], ['mic icon', '#ffffff', [91, 63, 184], .9], ['airport bar text', '#3f2496', [236, 230, 251], .8]])
-          check('ux', `glass ${what} keeps AA contrast`, cr(fg, mix(bg, al)) >= 4.5, cr(fg, mix(bg, al)).toFixed(2)); }
+        for (const [what, fg, bg, al] of [['bottom bar text', '#ffffff', [22, 19, 31], .66], ['airport bar text', '#3f2496', [236, 230, 251], .62]])
+          check('ux', `glass ${what} keeps AA contrast`, cr(fg, mix(bg, al)) >= 4.5, cr(fg, mix(bg, al)).toFixed(2));
+        check('ux', 'glass mic icon keeps AA for graphics (3:1)', cr('#ffffff', mix([91, 63, 184], .78)) >= 3, cr('#ffffff', mix([91, 63, 184], .78)).toFixed(2)); }
       check('ux', 'every airport change leaves a line in Previous chat', /if \(out\.state\.airport && out\.state\.airport !== before\.airport\)[\s\S]{0,200}airportChanged/.test(m));
-      check('ux', 'footer: Privacy, Terms, About the data, JesTiny Guide (existing pages only)', /href="https:\/\/jestinyguide\.com\/privacy\.html"/.test(html) && /href="https:\/\/jestinyguide\.com\/terms\.html"/.test(html) && /href="https:\/\/jestinyguide\.com"/.test(html) && /id="aboutDataBtn"/.test(html));
-      check('ux', 'About the data is exactly the given sentence (no sources listed)', ui('en-IN').aboutDataText === 'Facts come from official airport and operator pages; each one shows the date it was checked.');
+      check('ux', 'footer order: Built on JesTiny Guide, Terms, Privacy, About the data; panels in-app (no redirect)',
+        /id="siteLink" href="https:\/\/jestinyguide\.com" target="_blank" rel="noopener"[\s\S]*?id="termsBtn" data-info="terms"[\s\S]*?id="privacyBtn" data-info="privacy"[\s\S]*?id="aboutDataBtn" data-info="about"/.test(html) && /<section class="info-panel" id="infoPanel" role="dialog"/.test(html) && /id="infoClose"/.test(html));
+      for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
+        const I = ui(l).info;
+        check('ux', `[${l}] footer panels: Privacy and Terms end with the full-page links (new tab)`, I.privacy.more[1] === 'jestinyguide.com/privacy.html' && I.terms.more[1] === 'jestinyguide.com/terms.html' && I.privacy.items.length >= 5 && I.terms.items.length === 3 && I.about.items.length === 4);
+        check('ux', `[${l}] About the data: 30-minute rate refresh and the data date`, I.about.items.some((t) => t.includes('30')) && /2026/.test(ui(l).dataUpdated('2026-11-29a')));
+      }
+      { const all = JSON.stringify(['en-IN', 'hi-IN', 'te-IN'].map((l) => ui(l).info));
+        check('ux', 'footer panels never name sources, tools or providers', !/(openai|anthropic|claude|google|gpt|gemini|vercel|exchangerate|api|\.com\/(?!privacy|terms))/i.test(all.replace(/jestinyguide\.com\/(privacy|terms)\.html/g, ''))); }
       for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
         const L = ui(l);
-        check('ux', `[${l}] dropdown, question, history line and footer labels`, ['selectAirport', 'privacy', 'terms', 'aboutData', 'aboutDataText'].every((k) => L[k] && L[k].length > 3) &&
+        check('ux', `[${l}] dropdown, question, history line and footer labels`, ['selectAirport', 'privacy', 'terms', 'aboutData', 'closeInfo'].every((k) => L[k] && L[k].length > 3) &&
           L.changeAirportAsk('X').includes('X') && L.airportChanged('Dubai', 'DXB').includes('Dubai') && L.airportChanged('Dubai', 'DXB').includes('(DXB)'));
         let st = handle(initialState(l), 'dubai terminal 3', data, rates, { keepLang: true }).state;
         st = handle(st, 'change money', data, rates, { keepLang: true }).state;

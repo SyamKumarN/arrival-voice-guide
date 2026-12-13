@@ -1025,19 +1025,76 @@ export const UI = {
 const UI_EXTRA = {
   en: {
     askStaff: 'Ask staff', staffTitle: 'Please show this to airport staff', close: 'Close', readAloud: 'Read aloud',
-    emergencyBtn: 'Emergency', emergChoice: { passport: 'Lost passport', medical: 'Medical', child: 'Lost child', unsafe: 'Feel unsafe', other: 'Something else' }, restartAsk: 'Start again? Your airport and route will reset; your previous chat stays.', previousChat: 'Previous chat', micLabel: 'Hands-free · please speak slowly', clearChat: 'Clear chat', selectAirport: 'Select the airport', changeAirportAsk: (n) => `Do you want to change the airport to ${n}?`, airportChanged: (n, c) => `Airport changed to ${n} (${c})`, privacy: 'Privacy', terms: 'Terms', aboutData: 'About the data', aboutDataText: 'Facts come from official airport and operator pages; each one shows the date it was checked.', closeChat: 'Close previous chat', clearAsk: 'Clear the conversation?', gettingReady: 'Getting ready…', loadFailed: "Couldn't load the airport guide. Check your internet and tap Retry.", retry: 'Retry', readAgain: 'Read the answer aloud', railAsk: 'Ask', railTips: 'Tips and traps', stopReading: 'Stop reading', railSpeak: 'Speak', railType: 'Type', railQuick: 'Quick buttons', railHide: 'Hide quick bar', railShow: 'Show quick bar', closeType: 'Close the type box', inrAdvice: 'Ask at the counter, and carry US dollars or a card as backup.', staffSaved: 'Saved. Find it again under Ask staff.', dest: { exchange: 'Money exchange', sim: 'SIM card', taxi: 'Taxi', exit: 'Just the way out' }, historyTitle: 'Earlier in this conversation',
+    emergencyBtn: 'Emergency', emergChoice: { passport: 'Lost passport', medical: 'Medical', child: 'Lost child', unsafe: 'Feel unsafe', other: 'Something else' }, restartAsk: 'Start again? Your airport and route will reset; your previous chat stays.', previousChat: 'Previous chat', micLabel: 'Hands-free · please speak slowly', clearChat: 'Clear chat', selectAirport: 'Select the airport', changeAirportAsk: (n) => `Do you want to change the airport to ${n}?`, airportChanged: (n, c) => `Airport changed to ${n} (${c})`, privacy: 'Privacy', terms: 'Terms', aboutData: 'About the data',
+    builtOn: ['Built on ', ''], closeInfo: 'Close', dataUpdated: (v) => 'Airport data last updated: ' + (v ? new Date(v.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—') + '.',
+    info: {
+      privacy: { title: 'Privacy', items: [
+        'No login and no account.',
+        'Your phone turns your voice into text. This guide never receives or keeps a recording.',
+        'To understand some sentences better, the guide sends the text (never your voice) to our server. Our server does not save it.',
+        'Our server only notes when something fails (which part, and the type of error), never what you said.',
+        'Your trip (airport, terminal, step and chat), your language and the latest rates are saved only on this phone. After 12 hours the guide starts fresh. Clear chat and Start over remove parts of it.',
+        'The guide runs no analytics or tracking.'], more: ['Full policy:', 'jestinyguide.com/privacy.html'] },
+      terms: { title: 'Terms', items: [
+        'This guide gives information, not official advice.',
+        'Information can change, so confirm with airport staff and signs on the day.',
+        "We don't exchange money or take bookings."], more: ['Full terms:', 'jestinyguide.com/terms.html'] },
+      about: { title: 'About the data', items: [
+        'Facts come from official airport and operator pages.',
+        'Each airport, and each answer about paying in rupees, shows the date it was last checked.',
+        "Things we can't confirm are marked as not confirmed (❔), for example whether a counter takes rupees.",
+        'Exchange rates are live: fetched when the guide opens and refreshed at most every 30 minutes. The latest ones stay on your phone for when you are offline.'] },
+    }, closeChat: 'Close previous chat', clearAsk: 'Clear the conversation?', gettingReady: 'Getting ready…', loadFailed: "Couldn't load the airport guide. Check your internet and tap Retry.", retry: 'Retry', readAgain: 'Read the answer aloud', railAsk: 'Ask', railTips: 'Tips and traps', stopReading: 'Stop reading', railSpeak: 'Speak', railType: 'Type', railQuick: 'Quick buttons', railHide: 'Hide quick bar', railShow: 'Show quick bar', closeType: 'Close the type box', inrAdvice: 'Ask at the counter, and carry US dollars or a card as backup.', staffSaved: 'Saved. Find it again under Ask staff.', dest: { exchange: 'Money exchange', sim: 'SIM card', taxi: 'Taxi', exit: 'Just the way out' }, historyTitle: 'Earlier in this conversation',
     lastChecked: 'Last checked', counter: 'Exchange counter', notMeasured: "Rates here haven't been compared yet. Check the board and ask for the final amount.", pending: 'Details still being checked: ask at the info desk',
     tries: ['Dubai terminal 3, I need currency', 'I want a SIM', 'taxi stand', "I'm lost", 'ask staff', 'They give 1700 dirhams for 500 dollars'],
   },
   hi: {
     askStaff: 'स्टाफ से पूछें', staffTitle: 'यह एयरपोर्ट स्टाफ को दिखाइए', close: 'बंद करें', readAloud: 'सुनाइए',
-    emergencyBtn: 'इमरजेंसी', emergChoice: { passport: 'पासपोर्ट खो गया', medical: 'मेडिकल इमरजेंसी', child: 'बच्चा खो गया', unsafe: 'असुरक्षित लग रहा है', other: 'कुछ और' }, restartAsk: 'फिर से शुरू करें? आपका एयरपोर्ट और रास्ता रीसेट होगा; आपकी पिछली बातचीत रहेगी।', previousChat: 'पिछली बातचीत', micLabel: 'हैंड्स-फ़्री · कृपया धीरे बोलिए', clearChat: 'बातचीत मिटाइए', selectAirport: 'एयरपोर्ट चुनिए', changeAirportAsk: (n) => `क्या आप एयरपोर्ट बदलकर ${n} करना चाहती हैं?`, airportChanged: (n, c) => `एयरपोर्ट बदला: ${n} (${c})`, privacy: 'गोपनीयता', terms: 'शर्तें', aboutData: 'डेटा के बारे में', aboutDataText: 'जानकारी आधिकारिक एयरपोर्ट और ऑपरेटर पेजों से ली गई है; हर जानकारी के साथ उसे जाँचने की तारीख दिखती है।', closeChat: 'पिछली बातचीत बंद कीजिए', clearAsk: 'बातचीत मिटा दें?', gettingReady: 'तैयार हो रही हूँ…', loadFailed: 'एयरपोर्ट गाइड लोड नहीं हो पाई। इंटरनेट देखिए और "फिर से कोशिश करें" दबाइए।', retry: 'फिर से कोशिश करें', readAgain: 'जवाब फिर से सुनिए', railAsk: 'पूछें', railTips: 'सलाह और धोखे', stopReading: 'सुनाना रोकिए', railSpeak: 'बोलिए', railType: 'लिखिए', railQuick: 'जल्दी वाले बटन', railHide: 'बटन पट्टी छिपाइए', railShow: 'बटन पट्टी दिखाइए', closeType: 'लिखने का बॉक्स बंद कीजिए', inrAdvice: 'काउंटर पर पूछें, और बैकअप के लिए US डॉलर या कार्ड रखें।', staffSaved: 'सेव हो गया। इसे फिर से "स्टाफ से पूछें" में देखिए।', dest: { exchange: 'पैसे बदलना', sim: 'सिम कार्ड', taxi: 'टैक्सी', exit: 'बस बाहर का रास्ता' }, historyTitle: 'इस बातचीत में पहले',
+    emergencyBtn: 'इमरजेंसी', emergChoice: { passport: 'पासपोर्ट खो गया', medical: 'मेडिकल इमरजेंसी', child: 'बच्चा खो गया', unsafe: 'असुरक्षित लग रहा है', other: 'कुछ और' }, restartAsk: 'फिर से शुरू करें? आपका एयरपोर्ट और रास्ता रीसेट होगा; आपकी पिछली बातचीत रहेगी।', previousChat: 'पिछली बातचीत', micLabel: 'हैंड्स-फ़्री · कृपया धीरे बोलिए', clearChat: 'बातचीत मिटाइए', selectAirport: 'एयरपोर्ट चुनिए', changeAirportAsk: (n) => `क्या आप एयरपोर्ट बदलकर ${n} करना चाहती हैं?`, airportChanged: (n, c) => `एयरपोर्ट बदला: ${n} (${c})`, privacy: 'गोपनीयता', terms: 'शर्तें', aboutData: 'डेटा के बारे में',
+    builtOn: ['', ' पर बना'], closeInfo: 'बंद करें', dataUpdated: (v) => 'एयरपोर्ट जानकारी आख़िरी बार अपडेट: ' + (v ? new Date(v.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—') + '।',
+    info: {
+      privacy: { title: 'गोपनीयता', items: [
+        'कोई लॉगिन या अकाउंट नहीं।',
+        'आपका फ़ोन आपकी आवाज़ को टेक्स्ट में बदलता है। यह गाइड कभी रिकॉर्डिंग नहीं लेती और न रखती है।',
+        'कुछ वाक्य बेहतर समझने के लिए गाइड उनका टेक्स्ट (आवाज़ कभी नहीं) हमारे सर्वर पर भेजती है। हमारा सर्वर उसे सेव नहीं करता।',
+        'हमारा सर्वर सिर्फ़ यह नोट करता है कि कुछ फ़ेल हुआ (कौन-सा हिस्सा और गड़बड़ी का प्रकार), कभी यह नहीं कि आपने क्या कहा।',
+        'आपकी यात्रा (एयरपोर्ट, टर्मिनल, स्टेप और बातचीत), आपकी भाषा और ताज़ा रेट सिर्फ़ इसी फ़ोन पर सेव होते हैं। 12 घंटे बाद गाइड नए सिरे से शुरू होती है। "बातचीत मिटाइए" और "फिर से शुरू" इनके हिस्से हटाते हैं।',
+        'गाइड कोई एनालिटिक्स या ट्रैकिंग नहीं चलाती।'], more: ['पूरी पॉलिसी:', 'jestinyguide.com/privacy.html'] },
+      terms: { title: 'शर्तें', items: [
+        'यह गाइड जानकारी देती है, आधिकारिक सलाह नहीं।',
+        'जानकारी बदल सकती है, इसलिए उसी दिन एयरपोर्ट स्टाफ़ और साइन से पक्का कर लें।',
+        'हम पैसे नहीं बदलते और बुकिंग नहीं लेते।'], more: ['पूरी शर्तें:', 'jestinyguide.com/terms.html'] },
+      about: { title: 'डेटा के बारे में', items: [
+        'जानकारी आधिकारिक एयरपोर्ट और ऑपरेटर पेजों से ली गई है।',
+        'हर एयरपोर्ट, और रुपये में भुगतान के हर जवाब के साथ, आख़िरी बार जाँचने की तारीख दिखती है।',
+        'जो बातें हम पक्की नहीं कर पाए, उन पर "अभी पक्का नहीं" (❔) लिखा है, जैसे कोई काउंटर रुपये लेता है या नहीं।',
+        'एक्सचेंज रेट लाइव हैं: गाइड खुलते ही लिए जाते हैं और ज़्यादा से ज़्यादा हर 30 मिनट में ताज़ा होते हैं। ऑफ़लाइन के लिए आख़िरी रेट आपके फ़ोन पर रहते हैं।'] },
+    }, closeChat: 'पिछली बातचीत बंद कीजिए', clearAsk: 'बातचीत मिटा दें?', gettingReady: 'तैयार हो रही हूँ…', loadFailed: 'एयरपोर्ट गाइड लोड नहीं हो पाई। इंटरनेट देखिए और "फिर से कोशिश करें" दबाइए।', retry: 'फिर से कोशिश करें', readAgain: 'जवाब फिर से सुनिए', railAsk: 'पूछें', railTips: 'सलाह और धोखे', stopReading: 'सुनाना रोकिए', railSpeak: 'बोलिए', railType: 'लिखिए', railQuick: 'जल्दी वाले बटन', railHide: 'बटन पट्टी छिपाइए', railShow: 'बटन पट्टी दिखाइए', closeType: 'लिखने का बॉक्स बंद कीजिए', inrAdvice: 'काउंटर पर पूछें, और बैकअप के लिए US डॉलर या कार्ड रखें।', staffSaved: 'सेव हो गया। इसे फिर से "स्टाफ से पूछें" में देखिए।', dest: { exchange: 'पैसे बदलना', sim: 'सिम कार्ड', taxi: 'टैक्सी', exit: 'बस बाहर का रास्ता' }, historyTitle: 'इस बातचीत में पहले',
     lastChecked: 'आख़िरी जाँच', counter: 'एक्सचेंज काउंटर', notMeasured: 'यहाँ के रेट की तुलना अभी नहीं हुई है। बोर्ड देखिए और फ़ाइनल अमाउंट पूछिए।', pending: 'जानकारी अभी जाँची जा रही है: इन्फ़ॉर्मेशन डेस्क पर पूछिए',
     tries: ['dubai terminal teen, paise badalne hain', 'मुझे सिम चाहिए', 'होटल जाने के लिए टैक्सी', 'पता नहीं कहाँ हूँ', 'स्टाफ से पूछना है', '500 dollar ke satrah sau dirham de rahe hain'],
   },
   te: {
     askStaff: 'స్టాఫ్‌ని అడగండి', staffTitle: 'దయచేసి ఇది ఎయిర్‌పోర్ట్ సిబ్బందికి చూపించండి', close: 'మూసివేయి', readAloud: 'వినిపించు',
-    emergencyBtn: 'ఎమర్జెన్సీ', emergChoice: { passport: 'పాస్‌పోర్ట్ పోయింది', medical: 'మెడికల్ ఎమర్జెన్సీ', child: 'పిల్లలు తప్పిపోయారు', unsafe: 'భయంగా ఉంది', other: 'ఇంకేదైనా' }, restartAsk: 'మళ్ళీ మొదలుపెట్టాలా? మీ ఎయిర్‌పోర్ట్, దారి రీసెట్ అవుతాయి; మీ మునుపటి చాట్ అలాగే ఉంటుంది.', previousChat: 'మునుపటి చాట్', micLabel: 'హ్యాండ్స్-ఫ్రీ · దయచేసి నెమ్మదిగా మాట్లాడండి', clearChat: 'చాట్ తుడిచేయండి', selectAirport: 'ఎయిర్‌పోర్ట్ ఎంచుకోండి', changeAirportAsk: (n) => `ఎయిర్‌పోర్ట్‌ని ${n}కి మార్చాలా?`, airportChanged: (n, c) => `ఎయిర్‌పోర్ట్ మార్చారు: ${n} (${c})`, privacy: 'గోప్యత', terms: 'నిబంధనలు', aboutData: 'డేటా గురించి', aboutDataText: 'వివరాలు అధికారిక ఎయిర్‌పోర్ట్, ఆపరేటర్ పేజీల నుంచి తీసుకున్నవి; ప్రతి దానితో అది చెక్ చేసిన తేదీ కనిపిస్తుంది.', closeChat: 'మునుపటి చాట్ మూసివేయండి', clearAsk: 'సంభాషణ తుడిచేయాలా?', gettingReady: 'సిద్ధమవుతోంది…', loadFailed: 'ఎయిర్‌పోర్ట్ గైడ్ లోడ్ కాలేదు. ఇంటర్నెట్ చూసి "మళ్ళీ ప్రయత్నించండి" నొక్కండి.', retry: 'మళ్ళీ ప్రయత్నించండి', readAgain: 'జవాబు మళ్ళీ వినండి', railAsk: 'అడగండి', railTips: 'చిట్కాలు, మోసాలు', stopReading: 'వినిపించడం ఆపండి', railSpeak: 'మాట్లాడండి', railType: 'టైప్ చేయండి', railQuick: 'త్వరిత బటన్లు', railHide: 'బటన్ల పట్టీ దాచండి', railShow: 'బటన్ల పట్టీ చూపించండి', closeType: 'టైప్ బాక్స్ మూసివేయండి', inrAdvice: 'కౌంటర్ వద్ద అడగండి, బ్యాకప్‌గా US డాలర్లు లేదా కార్డ్ ఉంచుకోండి.', staffSaved: 'సేవ్ అయింది. మళ్ళీ "స్టాఫ్‌ని అడగండి"లో చూడండి.', dest: { exchange: 'డబ్బు మార్పిడి', sim: 'సిమ్ కార్డ్', taxi: 'టాక్సీ' , exit: 'బయటకు దారి మాత్రమే' }, historyTitle: 'ఈ సంభాషణలో ఇంతకుముందు',
+    emergencyBtn: 'ఎమర్జెన్సీ', emergChoice: { passport: 'పాస్‌పోర్ట్ పోయింది', medical: 'మెడికల్ ఎమర్జెన్సీ', child: 'పిల్లలు తప్పిపోయారు', unsafe: 'భయంగా ఉంది', other: 'ఇంకేదైనా' }, restartAsk: 'మళ్ళీ మొదలుపెట్టాలా? మీ ఎయిర్‌పోర్ట్, దారి రీసెట్ అవుతాయి; మీ మునుపటి చాట్ అలాగే ఉంటుంది.', previousChat: 'మునుపటి చాట్', micLabel: 'హ్యాండ్స్-ఫ్రీ · దయచేసి నెమ్మదిగా మాట్లాడండి', clearChat: 'చాట్ తుడిచేయండి', selectAirport: 'ఎయిర్‌పోర్ట్ ఎంచుకోండి', changeAirportAsk: (n) => `ఎయిర్‌పోర్ట్‌ని ${n}కి మార్చాలా?`, airportChanged: (n, c) => `ఎయిర్‌పోర్ట్ మార్చారు: ${n} (${c})`, privacy: 'గోప్యత', terms: 'నిబంధనలు', aboutData: 'డేటా గురించి',
+    builtOn: ['', ' ఆధారంగా రూపొందింది'], closeInfo: 'మూసివేయండి', dataUpdated: (v) => 'ఎయిర్‌పోర్ట్ వివరాలు చివరిగా అప్‌డేట్: ' + (v ? new Date(v.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('te-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—') + '.',
+    info: {
+      privacy: { title: 'గోప్యత', items: [
+        'లాగిన్ లేదు, అకౌంట్ లేదు.',
+        'మీ ఫోన్ మీ మాటను టెక్స్ట్‌గా మారుస్తుంది. ఈ గైడ్ ఎప్పుడూ రికార్డింగ్ తీసుకోదు, ఉంచదు.',
+        'కొన్ని వాక్యాలు బాగా అర్థం చేసుకోవడానికి గైడ్ వాటి టెక్స్ట్‌ను (మీ గొంతు ఎప్పుడూ కాదు) మా సర్వర్‌కు పంపుతుంది. మా సర్వర్ దాన్ని సేవ్ చేయదు.',
+        'ఏదైనా ఫెయిల్ అయినప్పుడు మాత్రమే మా సర్వర్ నోట్ చేస్తుంది (ఏ భాగం, ఏ రకమైన లోపం), మీరు ఏం చెప్పారో ఎప్పుడూ కాదు.',
+        'మీ ప్రయాణం (ఎయిర్‌పోర్ట్, టెర్మినల్, స్టెప్, చాట్), మీ భాష, తాజా రేట్లు ఈ ఫోన్‌లో మాత్రమే సేవ్ అవుతాయి. 12 గంటల తర్వాత గైడ్ కొత్తగా మొదలవుతుంది. "చాట్ తుడిచేయండి", "మళ్ళీ మొదలు" వీటిలో భాగాలను తీసేస్తాయి.',
+        'గైడ్ ఎలాంటి అనలిటిక్స్ లేదా ట్రాకింగ్ నడపదు.'], more: ['పూర్తి పాలసీ:', 'jestinyguide.com/privacy.html'] },
+      terms: { title: 'నిబంధనలు', items: [
+        'ఈ గైడ్ సమాచారం ఇస్తుంది, అధికారిక సలహా కాదు.',
+        'సమాచారం మారవచ్చు, కాబట్టి ఆ రోజు ఎయిర్‌పోర్ట్ సిబ్బంది, బోర్డులతో నిర్ధారించుకోండి.',
+        'మేం డబ్బు మార్చం, బుకింగ్‌లు తీసుకోం.'], more: ['పూర్తి నిబంధనలు:', 'jestinyguide.com/terms.html'] },
+      about: { title: 'డేటా గురించి', items: [
+        'వివరాలు అధికారిక ఎయిర్‌పోర్ట్, ఆపరేటర్ పేజీల నుంచి తీసుకున్నవి.',
+        'ప్రతి ఎయిర్‌పోర్ట్‌కు, రూపాయల్లో చెల్లింపు గురించిన ప్రతి సమాధానానికి చివరిగా చెక్ చేసిన తేదీ కనిపిస్తుంది.',
+        'మేం నిర్ధారించలేనివి "ఇంకా నిర్ధారించలేదు" (❔) అని గుర్తించాం, ఉదాహరణకు ఒక కౌంటర్ రూపాయలు తీసుకుంటుందా లేదా.',
+        'ఎక్స్ఛేంజ్ రేట్లు లైవ్: గైడ్ తెరిచినప్పుడు తీసుకుంటుంది, గరిష్ఠంగా ప్రతి 30 నిమిషాలకు తాజా అవుతాయి. ఆఫ్‌లైన్ కోసం చివరి రేట్లు మీ ఫోన్‌లో ఉంటాయి.'] },
+    }, closeChat: 'మునుపటి చాట్ మూసివేయండి', clearAsk: 'సంభాషణ తుడిచేయాలా?', gettingReady: 'సిద్ధమవుతోంది…', loadFailed: 'ఎయిర్‌పోర్ట్ గైడ్ లోడ్ కాలేదు. ఇంటర్నెట్ చూసి "మళ్ళీ ప్రయత్నించండి" నొక్కండి.', retry: 'మళ్ళీ ప్రయత్నించండి', readAgain: 'జవాబు మళ్ళీ వినండి', railAsk: 'అడగండి', railTips: 'చిట్కాలు, మోసాలు', stopReading: 'వినిపించడం ఆపండి', railSpeak: 'మాట్లాడండి', railType: 'టైప్ చేయండి', railQuick: 'త్వరిత బటన్లు', railHide: 'బటన్ల పట్టీ దాచండి', railShow: 'బటన్ల పట్టీ చూపించండి', closeType: 'టైప్ బాక్స్ మూసివేయండి', inrAdvice: 'కౌంటర్ వద్ద అడగండి, బ్యాకప్‌గా US డాలర్లు లేదా కార్డ్ ఉంచుకోండి.', staffSaved: 'సేవ్ అయింది. మళ్ళీ "స్టాఫ్‌ని అడగండి"లో చూడండి.', dest: { exchange: 'డబ్బు మార్పిడి', sim: 'సిమ్ కార్డ్', taxi: 'టాక్సీ' , exit: 'బయటకు దారి మాత్రమే' }, historyTitle: 'ఈ సంభాషణలో ఇంతకుముందు',
     lastChecked: 'చివరిగా చెక్ చేసింది', counter: 'ఎక్స్ఛేంజ్ కౌంటర్', notMeasured: 'ఇక్కడి రేట్లు ఇంకా పోల్చి చూడలేదు. బోర్డు చూసి, ఫైనల్ మొత్తం అడగండి.', pending: 'వివరాలు ఇంకా చెక్ చేస్తున్నాం: ఇన్ఫర్మేషన్ డెస్క్‌లో అడగండి',
     tries: ['దుబాయ్ టెర్మినల్ 3, డబ్బు మార్చాలి', 'సిమ్ కావాలి', 'హోటల్‌కి టాక్సీ', 'నేను ఎక్కడున్నానో తెలియదు', 'స్టాఫ్‌ని అడగాలి', '500 డాలర్లకు 1700 దిర్హామ్‌లు ఇస్తున్నారు'],
   },

@@ -438,6 +438,17 @@ function closeStaffCard() {
 }
 
 // ---------- Screen ----------
+// Footer panel text (Terms / Privacy / About the data), in the chosen language
+function fillInfo(kind) {
+  const L = ui(app.state.lang), p = L.info[kind];
+  $('infoTitle').textContent = p.title; $('infoClose').setAttribute('aria-label', L.closeInfo);
+  const list = $('infoList'); list.innerHTML = '';
+  const items = kind === 'about' ? p.items.concat(L.dataUpdated(app.data && app.data.version)) : p.items;
+  for (const t of items) { const li = document.createElement('li'); li.textContent = t; list.append(li); }
+  const more = $('infoMore'); more.innerHTML = '';
+  if (p.more) { const a = document.createElement('a'); a.href = 'https://' + p.more[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p.more[1]; more.append(p.more[0] + ' ', a); }
+}
+
 function setStatus(s) {
   app.status = s;
   const L = ui(app.state.lang);
@@ -595,8 +606,9 @@ function render() {
   }
   $('apYes').textContent = L.yes; $('apNo').textContent = L.no;
   // Footer
-  $('privacyLink').textContent = L.privacy; $('termsLink').textContent = L.terms;
-  $('aboutDataBtn').textContent = L.aboutData; $('aboutData').textContent = L.aboutDataText;
+  $('builtPre').textContent = L.builtOn[0]; $('builtPost').textContent = L.builtOn[1];
+  $('privacyBtn').textContent = L.privacy; $('termsBtn').textContent = L.terms; $('aboutDataBtn').textContent = L.aboutData;
+  if (!$('infoPanel').hidden) fillInfo(app.infoKind);   // follows a language change
 
   // Reply
   // First message: the greeting, then the usual first instructions on the next line
@@ -894,7 +906,9 @@ function bind() {
   $('apYes').onclick = () => { $('apConfirm').hidden = true; const c = apPending; apPending = null; if (c) switchAirport(c); };
   $('apNo').onclick = () => { $('apConfirm').hidden = true; apPending = null; };
   // Footer: "About the data" shows one sentence
-  $('aboutDataBtn').onclick = () => { const p = $('aboutData'); p.hidden = !p.hidden; $('aboutDataBtn').setAttribute('aria-expanded', String(!p.hidden)); };
+  // Footer: Terms, Privacy and About the data open one panel at the bottom (no redirect); ✕ closes it
+  document.querySelectorAll('.foot-links [data-info]').forEach((b) => { b.onclick = () => { app.infoKind = b.dataset.info; fillInfo(b.dataset.info); $('infoPanel').hidden = false; $('infoClose').focus(); }; });
+  $('infoClose').onclick = () => { $('infoPanel').hidden = true; const b = document.querySelector(`.foot-links [data-info="${app.infoKind}"]`); if (b) b.focus(); };
   $('historyClose').onclick = () => { $('history').open = false; render(); $('prevChatBtn').focus(); };
   // Read the current answer aloud again (the phone's own voice works offline); tap again to stop
   $('speakBtn').onclick = () => {
