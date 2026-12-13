@@ -6,7 +6,7 @@ import { findNumbers, splitJoined } from '../public/js/numbers.js';
 import { normalise, detectLang, spokenInOtherScript } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
 import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor } from '../public/js/dialog.js';
-import { say, ui } from '../public/js/phrases.js';
+import { say, ui, spokenName } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { createReadyGate } from '../public/js/ready.js';
@@ -1170,6 +1170,12 @@ export async function runSuite(data, rates) {
       const sim = say(lang, 'faq').q[3], taxi = say(lang, 'faq').q[4];
       check('language', `[${lang}] ${code} ${t}: SIM and taxi FAQs shown only where there is a route`, (code === 'DXB') === shown.includes(sim) && (code === 'DXB') === shown.includes(taxi), shown.join(' | '));
     }
+    // The first message's greeting, exact in all 3 languages; spoken as "Jes-tiny", shown unchanged
+    for (const [l, want] of [['en-IN', 'Hello! Welcome to JesTiny Arrival Guide.'], ['hi-IN', 'नमस्ते! JesTiny Arrival Guide में आपका स्वागत है।'], ['te-IN', 'నమస్కారం! JesTiny Arrival Guide కి స్వాగతం.']]) {
+      check('language', `[${l}] first-message greeting is exact`, say(l, 'greeting') === want, say(l, 'greeting'));
+      check('language', `[${l}] greeting is spoken "Jes-tiny" (shown text unchanged)`, !/JesTiny/.test(spokenName(want, l)) && /Jes-tiny|जेस-टाइनी|జెస్-టైనీ/.test(spokenName(want, l)) && say(l, 'greeting') === want);
+    }
+    check('language', 'first message = greeting, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
     // Unclear short sentences: ask with two buttons (in the chosen language); clear ones and emergencies are answered straight away
     const atDelhi = (lang) => { let st = { ...initialState(), lang }; st = handle(st, 'delhi terminal 3', data, rates, { keepLang: true }).state; return { ...st, expecting: null }; };
     const ask = { cardchoice: 'cardAsk', taxichoice: 'taxiAsk', changechoice: 'changeAsk' };

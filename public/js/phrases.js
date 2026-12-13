@@ -815,6 +815,16 @@ const FAQ = {
     'టాక్సీ స్టాండ్ ఎక్కడ ఉంది?', 'టాక్సీ ఎంత అవుతుంది?', 'రాత్రి ఏ కౌంటర్ ఓపెన్‌గా ఉంటుంది?', 'డబ్బు ఇమ్మిగ్రేషన్ ముందా తర్వాతా మార్చాలి?', 'ఏ టెర్మినల్ అని తెలియదు', 'నాకు కనెక్టింగ్ ఫ్లైట్ ఉంది', 'నాకు సహాయం కావాలి'] },
 };
 for (const l of Object.keys(FAQ)) { T[l].faq = FAQ[l]; }
+// The very first message starts with this greeting ("JesTiny Arrival Guide" always in English letters)
+export const GREETING = {
+  en: 'Hello! Welcome to JesTiny Arrival Guide.',
+  hi: 'नमस्ते! JesTiny Arrival Guide में आपका स्वागत है।',
+  te: 'నమస్కారం! JesTiny Arrival Guide కి స్వాగతం.',
+};
+for (const l of Object.keys(GREETING)) { T[l].greeting = GREETING[l]; }
+// Spoken text only: phone voices say "Jes-tiny" (the shown text never changes)
+const SAY_NAME = { en: 'Jes-tiny Arrival Guide', hi: 'जेस-टाइनी अराइवल गाइड', te: 'జెస్-టైనీ అరైవల్ గైడ్' };
+export const spokenName = (text, lang) => String(text).replace(/JesTiny Arrival Guide/g, SAY_NAME[short(lang)] || SAY_NAME.en).replace(/JesTiny/g, 'Jes-tiny');
 // Short labels under the side-bar icons
 const RAIL_SHORT = {
   en: { mic: 'Mic', keys: 'Type', quick: 'Quick', tips: 'Tips' },

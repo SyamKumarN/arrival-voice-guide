@@ -3,7 +3,7 @@
 
 import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
-import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList } from './js/phrases.js';
+import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList, spokenName } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
 import { pick, short } from './js/text.js';
 import { createListener } from './js/listen.js';
@@ -100,6 +100,7 @@ async function speak(text, lang, { keepNotice = false } = {}) {
   muteMic();
   stopSpeaking();
   const token = ++speakToken;
+  text = spokenName(text, lang);   // "JesTiny" is said "Jes-tiny"; the screen keeps the real spelling
   setStatus('speaking');
   const done = () => { if (token === speakToken) { setStatus('idle'); afterSpeaking(); } };
 
@@ -572,7 +573,10 @@ function render() {
   } else pill(L.noAirport, true);
 
   // Reply
-  $('reply').textContent = app.lastReply ? app.lastReply.text : say(lang, 'hello');
+  // First message: the greeting, then the usual first instructions on the next line
+  if (app.lastReply) $('reply').textContent = app.lastReply.text;
+  else { $('reply').textContent = ''; const g = document.createElement('span'); g.className = 'greeting'; g.textContent = say(lang, 'greeting');
+    $('reply').append(g, document.createTextNode(say(lang, 'hello'))); }
 
   // Route
   const route = currentRoute(state, data);
@@ -836,7 +840,8 @@ function bind() {
   // Read the current answer aloud again (the phone's own voice works offline); tap again to stop
   $('speakBtn').onclick = () => {
     if (app.status === 'speaking') { stopSpeaking(); setStatus('idle'); return; }
-    const text = $('reply').textContent;
+    const g = $('reply').querySelector('.greeting');
+    const text = g ? g.textContent + ' ' + $('reply').textContent.slice(g.textContent.length) : $('reply').textContent;
     if (text) speak(text, app.state.lang);
   };
   // Quick-access bar
