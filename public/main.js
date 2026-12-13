@@ -484,8 +484,8 @@ function render() {
   $('restartAsk').textContent = L.restartAsk;
   $('restartYes').textContent = L.yes;
   $('restartNo').textContent = L.no;
-  // Toggle arrow: ▼ closed, ▲ open
-  $('prevChatBtn').textContent = L.previousChat + (hist.length ? ' (' + hist.length + ')' : '') + ($('history').open ? ' ▲' : ' ▼');
+  $('prevChatBtn').textContent = L.previousChat + (hist.length ? ' (' + hist.length + ')' : '');
+  $('historyClose').setAttribute('aria-label', L.closeChat); $('historyClose').title = L.closeChat;
   $('prevChatBtn').setAttribute('aria-expanded', String($('history').open));
   $('prevChatBtn').disabled = !hist.length;
   $('speakBtn').setAttribute('aria-label', app.status === 'speaking' ? L.stopReading : L.readAgain);
@@ -831,6 +831,8 @@ function bind() {
     rememberTrip(); render();
   };
   $('prevChatBtn').onclick = () => { const h = $('history'); h.open = !h.open; render(); if (h.open) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  // ▲ at the top right of the open panel closes it
+  $('historyClose').onclick = () => { $('history').open = false; render(); $('prevChatBtn').focus(); };
   // Read the current answer aloud again (the phone's own voice works offline); tap again to stop
   $('speakBtn').onclick = () => {
     if (app.status === 'speaking') { stopSpeaking(); setStatus('idle'); return; }

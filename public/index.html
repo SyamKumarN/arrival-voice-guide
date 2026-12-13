@@ -63,7 +63,9 @@
       <!-- Bottom of the answer box: Can't find it (red outline) and the speaker (tap to read aloud, tap again to stop) -->
       <button type="button" class="cant" id="cantBtn"></button>
       <button type="button" class="speak-btn" id="speakBtn">🔊</button>
-      <details class="history" id="history" hidden><summary id="historyTitle"></summary><ol id="historyList"></ol>
+      <details class="history" id="history" hidden><summary id="historyTitle"></summary>
+        <button type="button" class="history-close" id="historyClose">▲</button>
+        <ol id="historyList"></ol>
         <button type="button" class="clear-chat" id="clearChatBtn"></button>
         <div class="confirm" id="clearConfirm" role="alertdialog" aria-labelledby="clearAsk" hidden>
           <p id="clearAsk"></p>

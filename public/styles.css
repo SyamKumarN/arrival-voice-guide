@@ -399,3 +399,9 @@ body.rail-collapsed { --rail-w: 18px; }
 .rail-btn[aria-expanded="true"] svg { fill: currentColor; }
 .rail-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .rail-toggle { background: var(--brand); color: #fff; }
+
+/* Previous chat: ▲ at the top right of the open panel closes it */
+.history { position: relative; }
+.history-close { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--brand);
+  background: var(--brand); color: #fff; font-size: 16px; font-weight: 800; line-height: 1; padding: 0; cursor: pointer; z-index: 1; }
+.history[open] ol { margin-top: 0; padding-top: 44px; }
