@@ -5,8 +5,8 @@ import { parse } from '../public/js/parser.js';
 import { findNumbers, splitJoined } from '../public/js/numbers.js';
 import { normalise, detectLang, spokenInOtherScript } from '../public/js/text.js';
 import { comparePrice, pickRates } from '../public/js/price.js';
-import { handle, initialState, afterEmergencyCard, snapshot, restore, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from '../public/js/dialog.js';
-import { say, ui, spokenName } from '../public/js/phrases.js';
+import { handle, initialState, afterEmergencyCard, emergencyMenu, emergencyPick, snapshot, restore, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from '../public/js/dialog.js';
+import { say, ui, spokenName, staffLines } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -1167,8 +1167,32 @@ export async function runSuite(data, rates) {
       check('sim taxi', 'Delhi SIM route: Airtel then the Indian SIM tip; prepaid booth on the T3 taxi route only', data.airports.DEL.sim.routes.T3.at(-1) === 'del_sim_tip' && data.airports.DEL.taxi.routes.T3.includes('del_taxi_prepaid') && !data.airports.DEL.taxi.routes.T1.includes('del_taxi_prepaid'));
       // Dubai and London: their own data byte-for-byte as before (the price line is added at the end of the route, not in their steps)
       const h = (o) => createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 16);
-      check('sim taxi', 'Dubai data unchanged', h(data.airports.DXB) === '020c4f0cbaaf6336', h(data.airports.DXB));
-      check('sim taxi', 'London Heathrow data unchanged', h(data.airports.LHR) === 'eccc60e14c18b5b4', h(data.airports.LHR));
+      // New landmarks (13 Dec 2026) taken out again → the rest is byte-for-byte as before
+      const dxbOld = structuredClone(data.airports.DXB);
+      for (const k of ['immigration_sim', 'dxb_app_t1_1', 'dxb_app_t1_2', 'dxb_app_t1_3', 'dxb_app_t1_4']) delete dxbOld.steps[k];
+      for (const t of ['T1', 'T2', 'T3']) dxbOld.sim.routes[t][0] = 'immigration';
+      dxbOld.taxi.routes.T1 = dxbOld.taxi.routes.T1.slice(0, -4);
+      const lhrOld = structuredClone(data.airports.LHR);
+      for (const t of ['T2', 'T3', 'T4', 'T5']) { const id = 'lhr_customs_' + t.toLowerCase(); delete lhrOld.steps[id]; for (const src of [lhrOld, lhrOld.sim, lhrOld.taxi]) src.routes[t] = src.routes[t].map((x) => (x === id ? 'lhr_customs' : x)); }
+      check('sim taxi', 'Dubai data unchanged apart from the du SIM tip and the T1 app pickup steps', h(dxbOld) === '020c4f0cbaaf6336', h(dxbOld));
+      check('sim taxi', 'London Heathrow data unchanged apart from the meeting points', h(lhrOld) === 'eccc60e14c18b5b4', h(lhrOld));
+      // New landmarks: where they sit, in 3 languages
+      const RT = (code, t, dest, l) => buildRoute(data, code, t, dest).steps.map((x) => x.text[l]);
+      for (const l of ['en', 'hi', 'te']) {
+        const W = { en: ['du gives a free tourist SIM', 'Car Park A1', 'Pickup Areas 2 and 3', 'meeting point', 'lift or travellator', 'down escalator'],
+          hi: ['टूरिस्ट सिम मुफ़्त', 'कार पार्क A1', 'पिकअप एरिया 2 और 3', 'मीटिंग पॉइंट', 'लिफ़्ट या ट्रैवलेटर', 'एस्केलेटर'],
+          te: ['టూరిస్ట్ సిమ్ ఉచితంగా', 'కార్ పార్క్ A1', 'పికప్ ఏరియా 2 మరియు 3', 'మీటింగ్ పాయింట్', 'లిఫ్ట్ లేదా ట్రావెలేటర్', 'ఎస్కలేటర్'] }[l];
+        check('landmarks', `[${l}] Dubai SIM: du free tourist SIM on step 1 at T1, T2, T3; not on money or taxi`, ['T1', 'T2', 'T3'].every((t) => RT('DXB', t, 'sim', l)[0].includes(W[0]) && !RT('DXB', t, 'exchange', l).join(' ').includes(W[0]) && !RT('DXB', t, 'taxi', l).join(' ').includes(W[0])));
+        const tx = RT('DXB', 'T1', 'taxi', l);
+        check('landmarks', `[${l}] Dubai T1 taxi: the 4 app pickup steps after the taxi queue, Car Park A1, Pickup Areas 2 and 3`, tx.length === 11 && buildRoute(data, "DXB", "T1", "taxi").steps.slice(6, 10).every((x) => x.id.startsWith("dxb_app_t1_")) && buildRoute(data, "DXB", "T1", "taxi").steps[10].id === "approx_price" && tx[7].includes(W[1]) && tx[9].includes(W[2]) && !RT('DXB', 'T2', 'taxi', l).join(' ').includes(W[1]) && !RT('DXB', 'T3', 'taxi', l).join(' ').includes(W[1]));
+        for (const t of ['T2', 'T3', 'T4', 'T5']) for (const dest of ['exchange', 'sim', 'taxi']) {
+          const st = buildRoute(data, 'LHR', t, dest).steps.find((x) => x.stage === 'customs');
+          check('landmarks', `[${l}] London ${t} ${dest}: after-Customs step names the meeting point`, st.text[l].includes(W[3]));
+        }
+        check('landmarks', `[${l}] London: WHSmith at T4, Costa Coffee (south) at T5, no Travelex`, data.airports.LHR.steps.lhr_customs_t4[l].includes('WHSmith') && data.airports.LHR.steps.lhr_customs_t5[l].includes('Costa Coffee') && !JSON.stringify(data.airports.LHR.steps).includes('north'));
+        check('landmarks', `[${l}] Singapore T1 app pickup: lift or travellator to Basement 1, Doors 1 to 12`, data.airports.SIN.steps.sin_taxi_app_t1[l].includes(W[4]) && /12/.test(data.airports.SIN.steps.sin_taxi_app_t1[l]));
+        check('landmarks', `[${l}] Singapore T3 app pickup: down escalator to Basement 1, Arrival Pick-up doors`, data.airports.SIN.steps.sin_taxi_app_t3[l].includes(W[5]) && data.airports.SIN.steps.sin_taxi_app_t3[l].includes('Arrival Pick-up'));
+      }
       // Every SIM and taxi route at every airport ends with the approximate price, in the agreed wording, in 3 languages
       const WRAP = { en: ['Approximate price (checked 13 Dec 2026): ', ' Prices change often. The meter or counter price is final.'],
         hi: ['अनुमानित दाम (13 दिसंबर 2026 को जाँचा): ', ' दाम अक्सर बदलते हैं। मीटर या काउंटर का दाम ही आख़िरी है।'],
@@ -1285,7 +1309,7 @@ export async function runSuite(data, rates) {
       check('language', `[${l}] first-message greeting is exact`, say(l, 'greeting') === want, say(l, 'greeting'));
       check('language', `[${l}] greeting is spoken "Jes-tiny" (shown text unchanged)`, !/JesTiny/.test(spokenName(want, l)) && /Jes-tiny|जेस-टाइनी|జెస్-టైనీ/.test(spokenName(want, l)) && say(l, 'greeting') === want);
     }
-    check('language', 'first message = greeting, line 2 (names the airport), line 3, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\); const ask = say\(lang, 'greetAsk'\); const q = [^;]+; q\.className = 'greetq'; q\.textContent = ' ' \+ \(state\.airport \? ask\.at\(pick\(data\.airports\[state\.airport\]\.name, lang\)\) : ask\.none\); const tl = [^;]+; tl\.className = 'tagline'; tl\.textContent = ' ' \+ say\(lang, 'tagline'\); g\.append\(q, tl\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(app\.lastReply \? app\.lastReply\.text : say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
+    check('language', 'first message = greeting and line 2 (names the airport), no emergency line, then the usual first instructions on the next line', /g\.textContent = say\(lang, 'greeting'\); const ask = say\(lang, 'greetAsk'\); const q = [^;]+; q\.className = 'greetq'; q\.textContent = ' ' \+ \(state\.airport \? ask\.at\(pick\(data\.airports\[state\.airport\]\.name, lang\)\) : ask\.none\); g\.append\(q\);[\s\S]{0,80}\$\('reply'\)\.append\(g, document\.createTextNode\(app\.lastReply \? app\.lastReply\.text : say\(lang, 'hello'\)\)\)/.test(mainSrc2()));
     check('language', 'choosing an airport while the greeting shows keeps the greeting, so line 2 names the new airport', /else if \(greetShown && out\.state\.airport && out\.state\.airport !== before\.airport && out\.state\.mode === 'ask'\) app\.lastReply = \{ \.\.\.out\.reply, greet: true \};/.test(mainSrc2()));
     // Mic timing wired into the page
     {
@@ -1296,6 +1320,40 @@ export async function runSuite(data, rates) {
       check('mic', '2 silent rounds in a row: no more listening by itself until the person is back', /if \(\(app\.silentRounds \|\| 0\) >= MAX_SILENT_ROUNDS\) return;/.test(m) && /async function submit\(text, opts = \{\}\) \{\n  app\.silentRounds = 0;/.test(m));
       check('mic', 'no wait before the answer: what was heard is answered at once', /if \(alts\) \{ app\.silentRounds = 0; submit\(bestAlternative\(alts\)\); return; \}/.test(m) && !/ANSWER_WAIT_MS|answerTimer/.test(m));
       check('mic', 'any tap on the screen cancels the wait before the mic opens by itself', /addEventListener\('pointerdown', \(\) => clearTimeout\(relistenTimer\), true\)/.test(m));
+    }
+    // Emergency button: menu + three choices, in 3 languages
+    for (const lang of ['en-IN', 'hi-IN', 'te-IN']) {
+      const W = { 'en-IN': { ask: "Don't worry, you're not alone. Choose what happened, or go to the nearest airport staff.", btn: ['Baggage lost', 'Child lost', 'Other'], bag: /baggage desk in the baggage hall before you leave\. Keep your bag tag\./, child: /nearest airport staff or police right now\. Stay where you are\./ },
+        'hi-IN': { ask: 'चिंता मत कीजिए, आप अकेले नहीं हैं। बताइए क्या हुआ, या पास के एयरपोर्ट स्टाफ के पास जाइए।', btn: ['सामान खो गया', 'बच्चा खो गया', 'कुछ और'], bag: /बैगेज हॉल.*बैग टैग/, child: /स्टाफ या पुलिस.*वहीं रहिए/ },
+        'te-IN': { ask: 'కంగారు పడకండి, మీరు ఒంటరిగా లేరు. ఏమైందో ఎంచుకోండి, లేదా దగ్గరలోని విమానాశ్రయ సిబ్బంది దగ్గరికి వెళ్ళండి.', btn: ['లగేజ్ పోయింది', 'పిల్లలు తప్పిపోయారు', 'ఇంకేదైనా'], bag: /బ్యాగేజ్ హాల్.*బ్యాగ్ ట్యాగ్/, child: /సిబ్బందికి లేదా పోలీసులకు.*ఉన్న చోటే ఉండండి/ } }[lang];
+      const base = { ...initialState(lang), airport: 'DXB', terminal: 'T3' };
+      const m = emergencyMenu(base);
+      check('emergency button', `[${lang}] tap → "Don't worry, you're not alone…" + 3 buttons`, m.reply.text === W.ask && m.state.expecting === 'emergmenu' && JSON.stringify(Object.values(say(lang, 'emergMenu').btn)) === JSON.stringify(W.btn), m.reply.text);
+      const b = emergencyPick(m.state, 'baggage'), c = emergencyPick(m.state, 'child'), o = emergencyPick(m.state, 'other');
+      check('emergency button', `[${lang}] Baggage lost → airline baggage desk, keep the bag tag`, W.bag.test(b.reply.text) && !b.reply.staff, b.reply.text);
+      check('emergency button', `[${lang}] Child lost → staff or police now, stay where you are`, W.child.test(c.reply.text), c.reply.text);
+      check('emergency button', `[${lang}] Other → staff card "I need help, please" (local language + English)`, o.reply.kind === 'staff' && o.reply.staff.intent === 'needhelp' && o.reply.staff.airport === 'DXB');
+      const lines = staffLines('needhelp', 'ar', lang);
+      check('emergency button', `[${lang}] "I need help, please" card at Dubai: Arabic + English`, lines.length === 2 && lines[0].text === 'أحتاج إلى مساعدة، من فضلك.' && lines[1].text === 'I need help, please.');
+    }
+    check('emergency button', '"I need help, please" in every staff-card language (Arabic, Thai, Hindi, Telugu, English)', ['ar', 'th', 'hi', 'te', 'en'].every((k) => staffLines('needhelp', k, 'en-IN')[0].text.length > 5));
+    check('emergency button', 'typed or spoken emergencies ("my child is lost") keep the existing emergency card', handle({ ...initialState('en-IN'), airport: 'DXB' }, 'my child is lost', data, rates, {}).reply.topic === 'emergency');
+    check('emergency button', 'tap handler and the three red buttons are wired', /\$\('emergBtn'\)\.onclick = \(\) => showLocal\(emergencyMenu\(app\.state\)\);/.test(mainSrc2()) && /b\.onclick = \(\) => showLocal\(emergencyPick\(app\.state, k\)\);/.test(mainSrc2()));
+    // Offline warning only when offline; "Speak slower"
+    {
+      const m = mainSrc2(), css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+      for (const [l, want] of [['en-IN', "You're offline. Saved trip still works; voice and live rates need internet."], ['hi-IN', 'आप ऑफ़लाइन हैं। सेव की गई ट्रिप चलेगी; आवाज़ और लाइव रेट के लिए इंटरनेट चाहिए।'], ['te-IN', 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. సేవ్ చేసిన ట్రిప్ పనిచేస్తుంది; వాయిస్ మరియు లైవ్ రేట్లకు ఇంటర్నెట్ కావాలి.']]) check('offline', `[${l}] offline banner text`, ui(l).offlineBanner === want, ui(l).offlineBanner);
+      check('offline', 'no always-visible offline line: the banner shows only when navigator.onLine is false', /b\.hidden = !\(on && navigator\.onLine === false\);/.test(m) && /id="offlineBanner" role="status" hidden>/.test(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')));
+      check('offline', 'page opens offline: banner shown', /if \(navigator\.onLine === false\) showOfflineBanner\(true\);/.test(m));
+      check('offline', '"offline" event: banner + warning', /addEventListener\('offline', \(\) => voiceOffline\(\)\)/.test(m));
+      check('offline', '"online" event: banner hides by itself', /addEventListener\('online', \(\) => \{\s*showOfflineBanner\(false\);/.test(m));
+      check('offline', 'a speech-service error while online never shows the offline banner', /if \(navigator\.onLine !== false\) \{ showOfflineBanner\(false\); showNotice\(ui\(app\.state\.lang\)\.micAgain\); return; \}/.test(m));
+      check('offline', 'mic tapped offline: same banner, the type box opens and the notice says to use the buttons (every tap)', /if \(navigator\.onLine === false\) \{ voiceOffline\(\); return; \}/.test(m) && /openTypePanel\(false\);[^\n]*\n  const msg = say\(app\.state\.lang, 'voiceNeedsNet'\);\n  showNotice\(msg\);[^\n]*\n  if \(offlineWarned\) return;/.test(m));
+      check('offline', 'banner sits at the top of the screen, clear contrast', /\.offline-banner \{ position: fixed; top: 0;/.test(css));
+      check('slower', 'ON = rate 0.7 of normal, OFF = normal (browser voice and natural voice)', /const SLOWER_RATE = 0\.7;/.test(m) && /return base \* \(\$\('slower'\)\.checked \? SLOWER_RATE : 1\);/.test(m) && /u\.rate = speechRate\(/.test(m) && /playbackRate = speechRate\(1\)/.test(m) && !/0\.75/.test(m));
+      check('slower', 'remembered: saved on change, restored on load', /store\.set\('slower', e\.target\.checked \? '1' : '0'\)/.test(m) && /\$\('slower'\)\.checked = store\.get\('slower'\) === '1';/.test(m));
+      check('slower', 'switch visibly changes: off dark with grey knob left, on lavender with black knob right; aria-checked follows', /input\[type="checkbox"\] \{ background: #2b2b36; border: 2px solid #9a9aa8;/.test(css) && /input\[type="checkbox"\]:checked \{ background: #c9b8ff;/.test(css) && /setAttribute\('aria-checked', String\(e\.target\.checked\)\)/.test(m));
+      check('slower', 'switching while the guide talks: the answer is read again at the new speed', /if \(app\.status === 'speaking' && app\.lastReply\) speak\(app\.lastReply\.text, app\.state\.lang\);/.test(m));
     }
     // Airport dropdown, change question, Previous chat line and footer
     { const m = mainSrc2(), html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
@@ -1343,7 +1401,7 @@ export async function runSuite(data, rates) {
           check('ux', 'glass airport bar text keeps AA', cr('#3f2496', mix([236, 230, 251], .55)) >= 4.5); }
         for (const l of ['en-IN', 'hi-IN', 'te-IN']) check('ux', `[${l}] Privacy: speech service needs internet; text may go to an AI service; not saved`, ui(l).info.privacy.items[1].length > 20 && /AI/.test(ui(l).info.privacy.items[2]));
         for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
-          check('ux', `[${l}] line 3 under the greeting: Emergency button or nearest airport staff`, say(l, 'tagline') === { 'en-IN': "Don't worry if anything goes wrong. In an emergency, don't hesitate: tap Emergency or go to the nearest airport staff.", 'hi-IN': 'कोई भी परेशानी हो तो चिंता न करें। इमरजेंसी में बिना झिझक Emergency बटन दबाएँ या पास के एयरपोर्ट स्टाफ से मिलें।', 'te-IN': 'ఏదైనా సమస్య వస్తే కంగారు పడకండి. అత్యవసరమైతే సంకోచించకుండా Emergency బటన్ నొక్కండి లేదా దగ్గరలోని విమానాశ్రయ సిబ్బందిని కలవండి.' }[l], say(l, 'tagline'));
+          check('ux', `[${l}] no emergency line under the greeting (the Emergency button is beside Can't find it)`, !/say\(lang, 'tagline'\)/.test(mainSrc2()));
           check('ux', `[${l}] line 2 of the greeting names the airport, or asks for it`, say(l, 'greetAsk').at('London Heathrow') === { 'en-IN': 'What do you need at London Heathrow?', 'hi-IN': 'London Heathrow में आपको क्या चाहिए?', 'te-IN': 'London Heathrow లో మీకు ఏమి కావాలి?' }[l] && say(l, 'greetAsk').none === { 'en-IN': 'Which airport are you at, and what do you need?', 'hi-IN': 'आप किस एयरपोर्ट पर हैं, और आपको क्या चाहिए?', 'te-IN': 'మీరు ఏ విమానాశ్రయంలో ఉన్నారు, మీకు ఏమి కావాలి?' }[l], say(l, 'greetAsk').none);
           const w = ui(l).info.what;
           check('ux', `[${l}] "What is this?" panel: 7 points, Built on JesTiny Guide link`, !!ui(l).whatIs && w.items.length === 7 && w.more[1] === 'jestinyguide.com' && w.more[2] === 'JesTiny Guide' && w.items.some((t) => /5/.test(t)));
@@ -1481,8 +1539,8 @@ export async function runSuite(data, rates) {
     const talk = html.slice(html.indexOf('class="card talk"'), html.indexOf('</section>', html.indexOf('class="card talk"')));
     check('ux', 'speaker button sits inside the answer box', talk.includes('id="speakBtn"') && talk.includes('id="reply"'));
     const dock = html.slice(html.indexOf('<div class="dock">'), html.indexOf('</div>', html.indexOf('class="dock-top"')));
-    check('ux', 'Can\'t find it sits inside the answer box beside the speaker; Ask staff alone at the bottom',
-      /id="cantBtn"><\/button>\s*<button type="button" class="speak-btn" id="speakBtn">/.test(talk) && !dock.includes('id="cantBtn"') && dock.includes('id="staffBtn"') && (html.match(/id="cantBtn"/g) || []).length === 1);
+    check('ux', 'Can\'t find it and a red Emergency (same row, same size) inside the answer box beside the speaker; Ask staff alone at the bottom',
+      /<div class="help-row"><button type="button" class="cant" id="cantBtn"><\/button><button type="button" class="cant emerg-btn" id="emergBtn"><\/button><\/div>\s*<button type="button" class="speak-btn" id="speakBtn">/.test(talk) && !/id="qEmergency"/.test(html) && /\.card\.talk \.help-row \.cant \{ position: static; flex: 1 1 0;/.test(readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8')) && /\.emerg-btn \{ background: #b91c1c;/.test(readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8')) && !dock.includes('id="cantBtn"') && dock.includes('id="staffBtn"') && (html.match(/id="cantBtn"/g) || []).length === 1);
     check('ux', 'top row in flag order: Traps (saffron), Money tips (white), Start over (green)',
       html.indexOf('id="trapsBtn"') < html.indexOf('id="tipsBtn"') && html.indexOf('id="tipsBtn"') < html.indexOf('id="restartBtn"') && /class="btn traps-btn" id="trapsBtn"/.test(html) && /class="btn restart-btn" id="restartBtn"/.test(html));
     check('ux', '"Hands-free · please speak slowly" sits at the top of the answer box (under the airport dropdown)', /<section class="card talk"[^>]*>\s*<!--[^>]*-->\s*<div class="ap-drop" id="apDrop">[\s\S]*?<\/ul>\s*<\/div>\s*<div class="confirm ap-confirm"[\s\S]*?<\/div>\s*<\/div>\s*<p class="mic-hint" id="micHint">/.test(html) && (html.match(/id="micHint"/g) || []).length === 1);

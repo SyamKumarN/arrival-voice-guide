@@ -573,3 +573,18 @@ body.rail-collapsed { --rail-w: 18px; }
 .rail-btn svg { width: 24px; height: 24px; }
 .rail-ask { width: 52px; min-height: 52px; }
 .info-close, .type-close { width: 48px; height: 48px; }
+
+/* Offline warning: only when the phone is offline, a clear banner at the top of the screen */
+.offline-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 30; margin: 0; border-radius: 0; padding: 10px 14px;
+  background: #fff1dc; color: #5c3200; border-bottom: 3px solid #8a4b00; font-size: 15px; font-weight: 800; line-height: 1.35; }
+/* On/off switches on the dark bar: clearly different. Off = dark with a grey knob on the left; on = lavender with a black knob on the right */
+.dock-toggles input[type="checkbox"] { background: #2b2b36; border: 2px solid #9a9aa8; width: 42px; height: 26px; }
+.dock-toggles input[type="checkbox"]::after { background: #9a9aa8; }
+.dock-toggles input[type="checkbox"]:checked { background: #c9b8ff; border-color: #fff; }
+.dock-toggles input[type="checkbox"]:checked::after { background: #111111; }
+
+/* Emergency (red) right beside "Can't find it", same row, same size */
+.card.talk .help-row { position: absolute; left: 12px; right: 66px; bottom: 15px; display: flex; gap: 6px; }
+.card.talk .help-row .cant { position: static; flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.card.talk .help-row .emerg-btn { background: #b91c1c; border-color: #b91c1c; color: #fff; box-shadow: 0 2px 0 #7f1d1d; }
+.card.talk .help-row .emerg-btn:hover:not(:disabled) { background: #991b1b; }

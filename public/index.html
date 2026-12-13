@@ -72,8 +72,8 @@
       <!-- The tips on screen: first 3, then More tips shows the rest -->
       <ol class="tip-list" id="tipList" hidden></ol>
       <button type="button" class="more-tips" id="moreTipsBtn" aria-expanded="false" hidden></button>
-      <!-- Bottom of the answer box: Can't find it (red outline) and the speaker (tap to read aloud, tap again to stop) -->
-      <button type="button" class="cant" id="cantBtn"></button>
+      <!-- Bottom of the answer box: Can't find it (red outline), Emergency (red) and the speaker (tap to read aloud, tap again to stop) -->
+      <div class="help-row"><button type="button" class="cant" id="cantBtn"></button><button type="button" class="cant emerg-btn" id="emergBtn"></button></div>
       <button type="button" class="speak-btn" id="speakBtn">🔊</button>
       <details class="history" id="history" hidden><summary id="historyTitle"></summary>
         <button type="button" class="history-close" id="historyClose">▲</button>
@@ -154,7 +154,6 @@
     <button type="button" class="btn primary" id="qExchange"></button>
     <button type="button" class="btn" id="qSim"></button>
     <button type="button" class="btn" id="qTaxi"></button>
-    <button type="button" class="btn danger-btn" id="qEmergency"></button>
   </div>
   <div class="quick-panel tips-panel" id="tipsPanel" hidden>
     <button type="button" class="btn traps-btn" id="tTraps"></button>

@@ -167,6 +167,23 @@ function keepCard(prev, r) {
  * After the emergency card is closed: back to the guide with "What's happening?" and four buttons
  * (lost passport, medical, lost child, feel unsafe). Pure, so it's tested in all three languages.
  */
+/** The Emergency button: "Don't worry, you're not alone…" with Baggage lost / Child lost / Other. Pure. */
+export function emergencyMenu(prev) {
+  const state = { ...prev, expecting: 'emergmenu' };
+  const text = say(state.lang, 'emergMenu').ask;
+  state.lastText = text;
+  return { state, reply: reply('ask', text, { topic: 'emergmenu' }) };
+}
+/** One of the three Emergency buttons. "other" opens the staff card "I need help, please" (local language + English). */
+export function emergencyPick(prev, which) {
+  const state = { ...prev, expecting: null };
+  const M = say(state.lang, 'emergMenu');
+  const text = M[which] || M.other;
+  state.lastText = text;
+  if (which === 'baggage' || which === 'child') return { state, reply: reply('info', text, { topic: 'emerg' + which }) };
+  return { state, reply: reply('staff', text, { topic: 'emergother', staff: { intent: 'needhelp', airport: state.airport } }) };
+}
+
 export function afterEmergencyCard(prev) {
   const state = { ...prev, mode: 'ask', expecting: 'emergchoice' };
   const text = say(state.lang, 'whatHappening');
@@ -228,7 +245,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
   if (!opts.keepLang) state.lang = detectLang(sentence, state.lang);
   const lang = state.lang;
   const choiceWas = state.expecting;
-  if (['helpchoice', 'emergchoice', 'cardchoice', 'taxichoice', 'changechoice', 'taxchoice'].includes(state.expecting)) state.expecting = null;   // the choice buttons are for one turn
+  if (['helpchoice', 'emergchoice', 'emergmenu', 'cardchoice', 'taxichoice', 'changechoice', 'taxchoice'].includes(state.expecting)) state.expecting = null;   // the choice buttons are for one turn
   // Answers to our "which did you mean?" buttons
   const BUTTON = { cardchoice: { 'card tips': 'card' }, taxichoice: { 'taxi help': 'taxi driver' } }[choiceWas];
   if (BUTTON && BUTTON[String(sentence).trim().toLowerCase()]) return handleTurn(state, BUTTON[String(sentence).trim().toLowerCase()], data, rates, { keepLang: true, noAsk: true });

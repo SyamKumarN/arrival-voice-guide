@@ -836,6 +836,25 @@ export const TAGLINE = {
   te: 'ఏదైనా సమస్య వస్తే కంగారు పడకండి. అత్యవసరమైతే సంకోచించకుండా Emergency బటన్ నొక్కండి లేదా దగ్గరలోని విమానాశ్రయ సిబ్బందిని కలవండి.',
 };
 for (const l of Object.keys(TAGLINE)) { T[l].tagline = TAGLINE[l]; }
+// The Emergency button (beside "Can't find it"): a calm line and three choices
+export const EMERG_MENU = {
+  en: { ask: "Don't worry, you're not alone. Choose what happened, or go to the nearest airport staff.",
+    btn: { baggage: 'Baggage lost', child: 'Child lost', other: 'Other' },
+    baggage: "Go to your airline's baggage desk in the baggage hall before you leave. Keep your bag tag.",
+    child: 'Tell the nearest airport staff or police right now. Stay where you are.',
+    other: 'Show this card to the nearest airport staff.' },
+  hi: { ask: 'चिंता मत कीजिए, आप अकेले नहीं हैं। बताइए क्या हुआ, या पास के एयरपोर्ट स्टाफ के पास जाइए।',
+    btn: { baggage: 'सामान खो गया', child: 'बच्चा खो गया', other: 'कुछ और' },
+    baggage: 'बाहर निकलने से पहले बैगेज हॉल में अपनी एयरलाइन के बैगेज डेस्क पर जाइए। अपना बैग टैग संभालकर रखिए।',
+    child: 'अभी तुरंत पास के एयरपोर्ट स्टाफ या पुलिस को बताइए। जहाँ हैं, वहीं रहिए।',
+    other: 'यह कार्ड पास के एयरपोर्ट स्टाफ को दिखाइए।' },
+  te: { ask: 'కంగారు పడకండి, మీరు ఒంటరిగా లేరు. ఏమైందో ఎంచుకోండి, లేదా దగ్గరలోని విమానాశ్రయ సిబ్బంది దగ్గరికి వెళ్ళండి.',
+    btn: { baggage: 'లగేజ్ పోయింది', child: 'పిల్లలు తప్పిపోయారు', other: 'ఇంకేదైనా' },
+    baggage: 'బయటికి వెళ్ళే ముందు బ్యాగేజ్ హాల్‌లో మీ ఎయిర్‌లైన్ బ్యాగేజ్ డెస్క్‌కి వెళ్ళండి. మీ బ్యాగ్ ట్యాగ్ జాగ్రత్తగా ఉంచుకోండి.',
+    child: 'ఇప్పుడే దగ్గరలోని విమానాశ్రయ సిబ్బందికి లేదా పోలీసులకు చెప్పండి. ఉన్న చోటే ఉండండి.',
+    other: 'ఈ కార్డ్‌ని దగ్గరలోని విమానాశ్రయ సిబ్బందికి చూపించండి.' },
+};
+for (const l of Object.keys(EMERG_MENU)) { T[l].emergMenu = EMERG_MENU[l]; }
 // Spoken text only: phone voices say "Jes-tiny" (the shown text never changes)
 const SAY_NAME = { en: 'Jes-tiny Arrival Guide', hi: 'जेस-टाइनी अराइवल गाइड', te: 'జెస్-టైనీ అరైవల్ గైడ్' };
 export const spokenName = (text, lang) => String(text).replace(/JesTiny Arrival Guide/g, SAY_NAME[short(lang)] || SAY_NAME.en).replace(/JesTiny/g, 'Jes-tiny');
@@ -921,6 +940,7 @@ const STAFF_MORE = {
     transfer: 'Excuse me, how do I get to the other terminal?',
     bus: 'Excuse me, where can I get a bus or an official taxi to the city?',
     help: 'Excuse me, I need help. Where is the information desk or airport police?',
+    needhelp: 'I need help, please.',
     lost: "Excuse me, I'm lost. How do I get to baggage claim and the arrivals hall?",
     atm: 'Excuse me, where is the nearest ATM?',
     metro: 'Excuse me, where is the metro or train?', toilet: 'Excuse me, where is the toilet?',
@@ -933,6 +953,7 @@ const STAFF_MORE = {
     transfer: 'من فضلك، كيف أصل إلى المبنى الآخر؟',
     bus: 'من فضلك، أين يمكنني ركوب حافلة أو سيارة أجرة رسمية إلى المدينة؟',
     help: 'من فضلك، أحتاج إلى مساعدة. أين مكتب الاستعلامات أو شرطة المطار؟',
+    needhelp: 'أحتاج إلى مساعدة، من فضلك.',
     lost: 'من فضلك، أنا تائه. كيف أصل إلى استلام الأمتعة وصالة الوصول؟',
     atm: 'من فضلك، أين أقرب صراف آلي؟',
     metro: 'من فضلك، أين المترو أو القطار؟', toilet: 'من فضلك، أين دورة المياه؟',
@@ -945,6 +966,7 @@ const STAFF_MORE = {
     transfer: 'ขอโทษครับ/ค่ะ ไปอาคารผู้โดยสารอีกอาคารได้อย่างไร',
     bus: 'ขอโทษครับ/ค่ะ ขึ้นรถบัสหรือแท็กซี่ทางการเข้าเมืองได้ที่ไหน',
     help: 'ขอโทษครับ/ค่ะ ฉันต้องการความช่วยเหลือ เคาน์เตอร์ประชาสัมพันธ์หรือตำรวจสนามบินอยู่ที่ไหน',
+    needhelp: 'ขอความช่วยเหลือหน่อยครับ/ค่ะ',
     lost: 'ขอโทษครับ/ค่ะ ฉันหลงทาง ไปที่รับกระเป๋าและโถงผู้โดยสารขาเข้าทางไหน',
     atm: 'ขอโทษครับ/ค่ะ ตู้เอทีเอ็มที่ใกล้ที่สุดอยู่ที่ไหน',
     metro: 'ขอโทษครับ/ค่ะ รถไฟฟ้าอยู่ที่ไหน', toilet: 'ขอโทษครับ/ค่ะ ห้องน้ำอยู่ที่ไหน',
@@ -957,6 +979,7 @@ const STAFF_MORE = {
     transfer: 'माफ़ कीजिए, दूसरे टर्मिनल तक कैसे जाऊँ?',
     bus: 'माफ़ कीजिए, शहर के लिए बस या आधिकारिक टैक्सी कहाँ मिलेगी?',
     help: 'माफ़ कीजिए, मुझे मदद चाहिए। इन्फ़ॉर्मेशन डेस्क या एयरपोर्ट पुलिस कहाँ है?',
+    needhelp: 'मुझे मदद चाहिए, कृपया।',
     lost: 'माफ़ कीजिए, मैं रास्ता भूल गया हूँ। बैगेज क्लेम और अराइवल हॉल कैसे जाऊँ?',
     atm: 'कृपया बताइए, सबसे पास का एटीएम कहाँ है?',
     metro: 'कृपया बताइए, मेट्रो या ट्रेन कहाँ है?', toilet: 'कृपया बताइए, शौचालय कहाँ है?',
@@ -969,6 +992,7 @@ const STAFF_MORE = {
     transfer: 'క్షమించండి, వేరే టెర్మినల్‌కి ఎలా వెళ్ళాలి?',
     bus: 'క్షమించండి, సిటీకి బస్ లేదా అధికారిక టాక్సీ ఎక్కడ దొరుకుతుంది?',
     help: 'క్షమించండి, నాకు సహాయం కావాలి. ఇన్ఫర్మేషన్ డెస్క్ లేదా ఎయిర్‌పోర్ట్ పోలీస్ ఎక్కడ ఉంది?',
+    needhelp: 'నాకు సహాయం కావాలి, దయచేసి.',
     lost: 'క్షమించండి, నేను దారి తప్పాను. బ్యాగేజ్ క్లెయిమ్, అరైవల్స్ హాల్‌కి ఎలా వెళ్ళాలి?',
     atm: 'దయచేసి చెప్పండి, దగ్గర్లో ఏటీఎం ఎక్కడ ఉంది?',
     metro: 'దయచేసి చెప్పండి, మెట్రో లేదా రైలు ఎక్కడ ఉంది?', toilet: 'దయచేసి చెప్పండి, టాయిలెట్ ఎక్కడ ఉంది?',
@@ -1157,24 +1181,24 @@ const UI_EXTRA3 = {
     tipsBtn: 'Money tips', trapsBtn: 'Traps to avoid', saveBtn: 'Save for my trip', saving: 'Saving…',
     saved: (d, r) => `Saved on this phone (${d}): routes, counters, staff cards and rates from ${r}. The buttons work offline; voice needs internet.`,
     saveFailed: 'Could not save. Try again with internet.', install: 'Add to home screen',
-    offlineBanner: 'Offline: buttons work, voice needs internet', slower: 'Speak slower', yes: 'Yes', no: 'No', ratesSaved: 'Rates saved on this phone', langTipTitle: 'Language help:',
-    dest: { metro: 'Metro / train', toilet: 'Toilet', prayer: 'Prayer room', food: 'Food & coffee', shop: 'Shops & duty free', lounge: 'Lounge', lostbag: 'Missing bag', water: 'Drinking water', flight: 'Connecting flight', atm: 'ATM', lost: 'Lost', help: 'Help', bus: 'Bus or taxi', transfer: 'Other terminal' },
+    offlineBanner: "You're offline. Saved trip still works; voice and live rates need internet.", slower: 'Speak slower', yes: 'Yes', no: 'No', ratesSaved: 'Rates saved on this phone', langTipTitle: 'Language help:',
+    dest: { needhelp: 'Help', metro: 'Metro / train', toilet: 'Toilet', prayer: 'Prayer room', food: 'Food & coffee', shop: 'Shops & duty free', lounge: 'Lounge', lostbag: 'Missing bag', water: 'Drinking water', flight: 'Connecting flight', atm: 'ATM', lost: 'Lost', help: 'Help', bus: 'Bus or taxi', transfer: 'Other terminal' },
     tries: ['Dubai terminal 3, I need currency', 'I want a SIM', 'taxi stand', "I'm lost", 'I have a connecting flight', 'I have a forex card', 'They give 1700 dirhams for 500 dollars'],
   },
   hi: {
     tipsBtn: 'पैसों की सलाह', trapsBtn: 'धोखों से बचें', saveBtn: 'यात्रा के लिए सेव करें', saving: 'सेव हो रहा है…',
     saved: (d, r) => `इस फ़ोन पर सेव हो गया (${d}): रास्ते, काउंटर, स्टाफ कार्ड और ${r} के रेट। बटन बिना इंटरनेट के चलेंगे; आवाज़ के लिए इंटरनेट चाहिए।`,
     saveFailed: 'सेव नहीं हुआ। इंटरनेट के साथ फिर कोशिश कीजिए।', install: 'होम स्क्रीन पर जोड़ें',
-    offlineBanner: 'ऑफ़लाइन: बटन चलेंगे, आवाज़ के लिए इंटरनेट चाहिए', slower: 'धीरे बोलिए', yes: 'हाँ', no: 'नहीं', ratesSaved: 'इस फ़ोन पर सेव किए रेट', langTipTitle: 'भाषा में मदद:',
-    dest: { metro: 'मेट्रो / ट्रेन', toilet: 'शौचालय', prayer: 'प्रार्थना कक्ष', food: 'खाना / कॉफ़ी', shop: 'दुकानें', lounge: 'लाउंज', lostbag: 'सामान नहीं आया', water: 'पीने का पानी', flight: 'कनेक्टिंग फ़्लाइट', atm: 'एटीएम', lost: 'रास्ता भूल गए', help: 'मदद', bus: 'बस या टैक्सी', transfer: 'दूसरा टर्मिनल' },
+    offlineBanner: 'आप ऑफ़लाइन हैं। सेव की गई ट्रिप चलेगी; आवाज़ और लाइव रेट के लिए इंटरनेट चाहिए।', slower: 'धीरे बोलिए', yes: 'हाँ', no: 'नहीं', ratesSaved: 'इस फ़ोन पर सेव किए रेट', langTipTitle: 'भाषा में मदद:',
+    dest: { needhelp: 'मदद', metro: 'मेट्रो / ट्रेन', toilet: 'शौचालय', prayer: 'प्रार्थना कक्ष', food: 'खाना / कॉफ़ी', shop: 'दुकानें', lounge: 'लाउंज', lostbag: 'सामान नहीं आया', water: 'पीने का पानी', flight: 'कनेक्टिंग फ़्लाइट', atm: 'एटीएम', lost: 'रास्ता भूल गए', help: 'मदद', bus: 'बस या टैक्सी', transfer: 'दूसरा टर्मिनल' },
     tries: ['dubai terminal teen, paise badalne hain', 'मुझे सिम चाहिए', 'होटल जाने के लिए टैक्सी', 'पता नहीं कहाँ हूँ', 'मेरी कनेक्टिंग फ़्लाइट है', 'मेरे पास फॉरेक्स कार्ड है', '500 dollar ke satrah sau dirham de rahe hain'],
   },
   te: {
     tipsBtn: 'డబ్బు చిట్కాలు', trapsBtn: 'మోసాలు జాగ్రత్త', saveBtn: 'ప్రయాణం కోసం సేవ్ చేయి', saving: 'సేవ్ అవుతోంది…',
     saved: (d, r) => `ఈ ఫోన్‌లో సేవ్ అయింది (${d}): దారులు, కౌంటర్లు, స్టాఫ్ కార్డ్‌లు, ${r} రేట్లు. బటన్లు ఇంటర్నెట్ లేకుండా పనిచేస్తాయి; వాయిస్‌కి ఇంటర్నెట్ కావాలి.`,
     saveFailed: 'సేవ్ కాలేదు. ఇంటర్నెట్‌తో మళ్ళీ ప్రయత్నించండి.', install: 'హోమ్ స్క్రీన్‌కి జోడించు',
-    offlineBanner: 'ఆఫ్‌లైన్: బటన్లు పని చేస్తాయి, వాయిస్‌కి ఇంటర్నెట్ కావాలి', slower: 'నెమ్మదిగా మాట్లాడు', yes: 'అవును', no: 'కాదు', ratesSaved: 'ఈ ఫోన్‌లో సేవ్ చేసిన రేట్లు', langTipTitle: 'భాషా సహాయం:',
-    dest: { metro: 'మెట్రో / రైలు', toilet: 'టాయిలెట్', prayer: 'ప్రార్థన గది', food: 'భోజనం / కాఫీ', shop: 'షాపులు', lounge: 'లాంజ్', lostbag: 'బ్యాగ్ రాలేదు', water: 'తాగే నీళ్ళు', flight: 'కనెక్టింగ్ ఫ్లైట్', atm: 'ఏటీఎం', lost: 'దారి తప్పాను', help: 'సహాయం', bus: 'బస్ లేదా టాక్సీ', transfer: 'వేరే టెర్మినల్' },
+    offlineBanner: 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. సేవ్ చేసిన ట్రిప్ పనిచేస్తుంది; వాయిస్ మరియు లైవ్ రేట్లకు ఇంటర్నెట్ కావాలి.', slower: 'నెమ్మదిగా మాట్లాడు', yes: 'అవును', no: 'కాదు', ratesSaved: 'ఈ ఫోన్‌లో సేవ్ చేసిన రేట్లు', langTipTitle: 'భాషా సహాయం:',
+    dest: { needhelp: 'సహాయం', metro: 'మెట్రో / రైలు', toilet: 'టాయిలెట్', prayer: 'ప్రార్థన గది', food: 'భోజనం / కాఫీ', shop: 'షాపులు', lounge: 'లాంజ్', lostbag: 'బ్యాగ్ రాలేదు', water: 'తాగే నీళ్ళు', flight: 'కనెక్టింగ్ ఫ్లైట్', atm: 'ఏటీఎం', lost: 'దారి తప్పాను', help: 'సహాయం', bus: 'బస్ లేదా టాక్సీ', transfer: 'వేరే టెర్మినల్' },
     tries: ['దుబాయ్ టెర్మినల్ 3, డబ్బు మార్చాలి', 'సిమ్ కావాలి', 'హోటల్‌కి టాక్సీ', 'నేను ఎక్కడున్నానో తెలియదు', 'నాకు కనెక్టింగ్ ఫ్లైట్ ఉంది', 'నా దగ్గర ఫారెక్స్ కార్డ్ ఉంది', '500 డాలర్లకు 1700 దిర్హామ్‌లు ఇస్తున్నారు'],
   },
 };

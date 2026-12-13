@@ -204,6 +204,36 @@
           "hi": "इमिग्रेशन के बाद बेल्ट 1 से 14 पर अपना सामान लीजिए। बैगेज हॉल में ट्रैवलेक्स के काउंटर दिखेंगे। ये आमतौर पर महँगे होते हैं, इसलिए यहाँ पैसे मत बदलिए।",
           "te": "ఇమ్మిగ్రేషన్ తర్వాత 1 నుంచి 14 నంబర్ బెల్ట్‌ల దగ్గర మీ బ్యాగులు తీసుకోండి. బ్యాగేజ్ హాల్‌లో ట్రావెలెక్స్ కౌంటర్లు కనిపిస్తాయి. వాటి రేటు సాధారణంగా ఎక్కువ, కాబట్టి ఇక్కడ డబ్బు మార్చకండి.",
           "stage": "baggage"
+        },
+        "immigration_sim": {
+          "en": "Follow the Arrivals signs to Immigration. du gives a free tourist SIM at the immigration counters. Ask for it when your passport is stamped.",
+          "hi": "अराइवल्स के बोर्ड देखते हुए इमिग्रेशन तक जाइए। du इमिग्रेशन काउंटर पर टूरिस्ट सिम मुफ़्त देता है। पासपोर्ट पर मुहर लगते समय इसे माँगिए।",
+          "te": "అరైవల్స్ బోర్డులు చూస్తూ ఇమ్మిగ్రేషన్ వరకు వెళ్ళండి. du ఇమ్మిగ్రేషన్ కౌంటర్ల దగ్గర టూరిస్ట్ సిమ్ ఉచితంగా ఇస్తుంది. పాస్‌పోర్ట్‌పై స్టాంప్ వేసేటప్పుడు అడగండి.",
+          "stage": "immigration"
+        },
+        "dxb_app_t1_1": {
+          "en": "Booked a ride on an app? After collecting your bags, follow the signs to the Departures area.",
+          "hi": "ऐप से गाड़ी बुक की है? सामान लेने के बाद डिपार्चर्स एरिया के बोर्ड देखते हुए जाइए।",
+          "te": "యాప్‌లో రైడ్ బుక్ చేశారా? బ్యాగులు తీసుకున్న తర్వాత డిపార్చర్స్ ఏరియా బోర్డులు చూస్తూ వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "dxb_app_t1_2": {
+          "en": "Exit the Terminal 1 building and go right towards Car Park A1.",
+          "hi": "टर्मिनल 1 की बिल्डिंग से बाहर निकलिए और दाईं ओर कार पार्क A1 की तरफ़ जाइए।",
+          "te": "టెర్మినల్ 1 బిల్డింగ్ నుంచి బయటికి వచ్చి కుడివైపు కార్ పార్క్ A1 వైపు వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "dxb_app_t1_3": {
+          "en": "Cross the road, then turn right to Car Park A1, Pickup Areas 2 and 3.",
+          "hi": "सड़क पार कीजिए, फिर दाएँ मुड़कर कार पार्क A1, पिकअप एरिया 2 और 3 पर जाइए।",
+          "te": "రోడ్డు దాటి, కుడివైపు తిరిగి కార్ పార్క్ A1, పికప్ ఏరియా 2 మరియు 3కి వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "dxb_app_t1_4": {
+          "en": "Your driver waits in Car Park A1, Pickup Areas 2 and 3. Never accept off-app rides.",
+          "hi": "आपका ड्राइवर कार पार्क A1, पिकअप एरिया 2 और 3 में इंतज़ार करता है। ऐप के बाहर की राइड कभी मत लीजिए।",
+          "te": "మీ డ్రైవర్ కార్ పార్క్ A1, పికప్ ఏరియా 2 మరియు 3లో వేచి ఉంటారు. యాప్ బయటి రైడ్‌లు ఎప్పుడూ ఒప్పుకోకండి.",
+          "stage": "arrivals"
         }
       },
       "routes": {
@@ -259,21 +289,21 @@
       "sim": {
         "routes": {
           "T1": [
-            "immigration",
+            "immigration_sim",
             "bags_t1",
             "customs_t1",
             "sim_counter",
             "sim_passport"
           ],
           "T2": [
-            "immigration",
+            "immigration_sim",
             "bags_t2",
             "customs_t2",
             "sim_counter",
             "sim_passport"
           ],
           "T3": [
-            "immigration",
+            "immigration_sim",
             "bags_t3",
             "customs_t3",
             "sim_counter",
@@ -294,7 +324,11 @@
             "customs_t1",
             "taxi_touts",
             "taxi_signs",
-            "taxi_queue"
+            "taxi_queue",
+            "dxb_app_t1_1",
+            "dxb_app_t1_2",
+            "dxb_app_t1_3",
+            "dxb_app_t1_4"
           ],
           "T2": [
             "immigration",
@@ -650,34 +684,58 @@
           "hi": "Uber या कोई और ऐप? ड्राइवर टर्मिनल के सामने से नहीं ले सकता: इस टर्मिनल की Terminal Parking कार पार्क में मिलिए।",
           "te": "Uber లేదా వేరే యాప్ వాడుతున్నారా? డ్రైవర్ టెర్మినల్ ముందు ఎక్కించుకోలేరు: ఈ టెర్మినల్‌లోని Terminal Parking కార్ పార్క్‌లో కలవండి.",
           "stage": "arrivals"
+        },
+        "lhr_customs_t2": {
+          "en": "Collect your bags and walk out through Customs into the Arrivals hall. You'll see the meeting point opposite the international arrivals exit.",
+          "hi": "सामान लेकर कस्टम्स से होकर बाहर अराइवल्स हॉल में आइए। आपको इंटरनेशनल अराइवल्स एग्ज़िट के सामने मीटिंग पॉइंट दिखेगा।",
+          "te": "బ్యాగులు తీసుకుని కస్టమ్స్ దాటి బయట అరైవల్స్ హాల్‌లోకి రండి. ఇంటర్నేషనల్ అరైవల్స్ ఎగ్జిట్ ఎదురుగా మీటింగ్ పాయింట్ కనిపిస్తుంది.",
+          "stage": "customs"
+        },
+        "lhr_customs_t3": {
+          "en": "Collect your bags and walk out through Customs into the Arrivals hall. You'll see the meeting point in the seating area on the ground floor of Arrivals.",
+          "hi": "सामान लेकर कस्टम्स से होकर बाहर अराइवल्स हॉल में आइए। अराइवल्स के ग्राउंड फ़्लोर पर बैठने की जगह में आपको मीटिंग पॉइंट दिखेगा।",
+          "te": "బ్యాగులు తీసుకుని కస్టమ్స్ దాటి బయట అరైవల్స్ హాల్‌లోకి రండి. అరైవల్స్ గ్రౌండ్ ఫ్లోర్‌లో కూర్చునే చోట మీటింగ్ పాయింట్ కనిపిస్తుంది.",
+          "stage": "customs"
+        },
+        "lhr_customs_t4": {
+          "en": "Collect your bags and walk out through Customs into the Arrivals hall. You'll see the meeting point next to WHSmith on the ground floor of Arrivals.",
+          "hi": "सामान लेकर कस्टम्स से होकर बाहर अराइवल्स हॉल में आइए। अराइवल्स के ग्राउंड फ़्लोर पर WHSmith के पास आपको मीटिंग पॉइंट दिखेगा।",
+          "te": "బ్యాగులు తీసుకుని కస్టమ్స్ దాటి బయట అరైవల్స్ హాల్‌లోకి రండి. అరైవల్స్ గ్రౌండ్ ఫ్లోర్‌లో WHSmith పక్కన మీటింగ్ పాయింట్ కనిపిస్తుంది.",
+          "stage": "customs"
+        },
+        "lhr_customs_t5": {
+          "en": "Collect your bags and walk out through Customs into the Arrivals hall. You'll see the south meeting point near Costa Coffee.",
+          "hi": "सामान लेकर कस्टम्स से होकर बाहर अराइवल्स हॉल में आइए। आपको Costa Coffee के पास साउथ मीटिंग पॉइंट दिखेगा।",
+          "te": "బ్యాగులు తీసుకుని కస్టమ్స్ దాటి బయట అరైవల్స్ హాల్‌లోకి రండి. Costa Coffee దగ్గర సౌత్ మీటింగ్ పాయింట్ కనిపిస్తుంది.",
+          "stage": "customs"
         }
       },
       "routes": {
         "T2": [
           "lhr_arrivals",
           "lhr_fx_before_t2",
-          "lhr_customs",
+          "lhr_customs_t2",
           "lhr_fx_after_t2",
           "lhr_fx_tip"
         ],
         "T3": [
           "lhr_arrivals",
           "lhr_fx_before_t3",
-          "lhr_customs",
+          "lhr_customs_t3",
           "lhr_fx_after_t3",
           "lhr_fx_tip"
         ],
         "T4": [
           "lhr_arrivals",
           "lhr_fx_before_t4",
-          "lhr_customs",
+          "lhr_customs_t4",
           "lhr_fx_after_t4",
           "lhr_fx_tip"
         ],
         "T5": [
           "lhr_arrivals",
           "lhr_fx_before_t5",
-          "lhr_customs",
+          "lhr_customs_t5",
           "lhr_fx_after_t5",
           "lhr_fx_tip"
         ]
@@ -693,28 +751,28 @@
           "T2": [
             "lhr_arrivals",
             "lhr_sim_before_t2",
-            "lhr_customs",
+            "lhr_customs_t2",
             "lhr_sim_after_t2",
             "lhr_sim_check"
           ],
           "T3": [
             "lhr_arrivals",
             "lhr_sim_before_t3",
-            "lhr_customs",
+            "lhr_customs_t3",
             "lhr_sim_after_t3",
             "lhr_sim_check"
           ],
           "T4": [
             "lhr_arrivals",
             "lhr_sim_before_t4",
-            "lhr_customs",
+            "lhr_customs_t4",
             "lhr_sim_after_t4",
             "lhr_sim_check"
           ],
           "T5": [
             "lhr_arrivals",
             "lhr_sim_before_t5",
-            "lhr_customs",
+            "lhr_customs_t5",
             "lhr_sim_after_t5",
             "lhr_sim_check"
           ]
@@ -729,7 +787,7 @@
         "routes": {
           "T2": [
             "lhr_arrivals",
-            "lhr_customs",
+            "lhr_customs_t2",
             "lhr_taxi_safe",
             "lhr_taxi_rank_t2",
             "lhr_taxi_fare",
@@ -737,7 +795,7 @@
           ],
           "T3": [
             "lhr_arrivals",
-            "lhr_customs",
+            "lhr_customs_t3",
             "lhr_taxi_safe",
             "lhr_taxi_rank_t3",
             "lhr_taxi_fare",
@@ -745,7 +803,7 @@
           ],
           "T4": [
             "lhr_arrivals",
-            "lhr_customs",
+            "lhr_customs_t4",
             "lhr_taxi_safe",
             "lhr_taxi_rank_t4",
             "lhr_taxi_fare",
@@ -753,7 +811,7 @@
           ],
           "T5": [
             "lhr_arrivals",
-            "lhr_customs",
+            "lhr_customs_t5",
             "lhr_taxi_safe",
             "lhr_taxi_rank_t5",
             "lhr_taxi_fare",
@@ -1245,9 +1303,9 @@
           "stage": "arrivals"
         },
         "sin_taxi_app_t1": {
-          "en": "Using Grab, Gojek, Zig, Tada, Ryde or Geolah? Pick-up: Basement 1, Doors 1 to 12. Follow the pick-up signs.",
-          "hi": "Grab, Gojek, Zig, Tada, Ryde or Geolah इस्तेमाल कर रहे हैं? पिक-अप: बेसमेंट 1, डोर 1 से 12। पिक-अप के बोर्ड देखिए।",
-          "te": "Grab, Gojek, Zig, Tada, Ryde or Geolah వాడుతున్నారా? పిక్-అప్: బేస్‌మెంట్ 1, డోర్ 1 నుంచి 12. పిక్-అప్ బోర్డులు చూడండి.",
+          "en": "Using Grab, Gojek, Zig, Tada, Ryde or Geolah? Take the lift or travellator down to Basement 1, then go to Doors 1 to 12. Follow the pick-up signs.",
+          "hi": "Grab, Gojek, Zig, Tada, Ryde or Geolah इस्तेमाल कर रहे हैं? लिफ़्ट या ट्रैवलेटर से नीचे बेसमेंट 1 जाइए, फिर डोर 1 से 12 पर जाइए। पिक-अप के बोर्ड देखिए।",
+          "te": "Grab, Gojek, Zig, Tada, Ryde or Geolah వాడుతున్నారా? లిఫ్ట్ లేదా ట్రావెలేటర్‌లో కిందికి బేస్‌మెంట్ 1కి వెళ్ళి, డోర్ 1 నుంచి 12 దగ్గరికి వెళ్ళండి. పిక్-అప్ బోర్డులు చూడండి.",
           "stage": "arrivals"
         },
         "sin_taxi_fixed_t1": {
@@ -1269,9 +1327,9 @@
           "stage": "arrivals"
         },
         "sin_taxi_app_t3": {
-          "en": "Using Grab, Gojek, Zig, Tada, Ryde or Geolah? Pick-up: Basement 1, Arrival Pick-up. Follow the Arrival Pick-up signs.",
-          "hi": "Grab, Gojek, Zig, Tada, Ryde or Geolah इस्तेमाल कर रहे हैं? पिक-अप: बेसमेंट 1, Arrival Pick-up। Arrival Pick-up के बोर्ड देखिए।",
-          "te": "Grab, Gojek, Zig, Tada, Ryde or Geolah వాడుతున్నారా? పిక్-అప్: బేస్‌మెంట్ 1, Arrival Pick-up. Arrival Pick-up బోర్డులు చూడండి.",
+          "en": "Using Grab, Gojek, Zig, Tada, Ryde or Geolah? Take the down escalator to Basement 1, then go to the Arrival Pick-up doors. Follow the Arrival Pick-up signs.",
+          "hi": "Grab, Gojek, Zig, Tada, Ryde or Geolah इस्तेमाल कर रहे हैं? नीचे जाने वाले एस्केलेटर से बेसमेंट 1 जाइए, फिर Arrival Pick-up डोर पर जाइए। Arrival Pick-up के बोर्ड देखिए।",
+          "te": "Grab, Gojek, Zig, Tada, Ryde or Geolah వాడుతున్నారా? కిందికి వెళ్ళే ఎస్కలేటర్‌లో బేస్‌మెంట్ 1కి వెళ్ళి, Arrival Pick-up డోర్ల దగ్గరికి వెళ్ళండి. Arrival Pick-up బోర్డులు చూడండి.",
           "stage": "arrivals"
         },
         "sin_taxi_fixed_t3": {

@@ -1,7 +1,7 @@
 // main.js — the screen, the microphone ("Hear") and the voice ("Speak back").
 // The thinking lives in js/dialog.js; this file only wires it to the page.
 
-import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from './js/dialog.js';
+import { handle, initialState, currentRoute, stepText, snapshot, restore, afterEmergencyCard, emergencyMenu, emergencyPick, faqFor, addToHistory, clearHistory, HISTORY_EARLIER } from './js/dialog.js';
 import { parse, score } from './js/parser.js';
 import { ui, say, terminalLabel, currencyName, staffLines, STAFF_VOICE, STAFF_DIR, speakable, LANG_TIP, tipList, spokenName } from './js/phrases.js';
 import { formatMoney, pickRates } from './js/price.js';
@@ -94,6 +94,10 @@ function stopSpeaking() {
   if (audioEl) { audioEl.pause(); audioEl = null; }
 }
 
+/** "Speak slower" on: 0.7 of the normal rate; off: normal. */
+const SLOWER_RATE = 0.7;
+function speechRate(base) { return base * ($('slower').checked ? SLOWER_RATE : 1); }
+
 /** Speak text in the chosen language, a sentence at a time (long utterances get cut off in Chrome). */
 async function speak(text, lang, { keepNotice = false } = {}) {
   // The mic is always off while the guide talks, so it never hears itself.
@@ -112,7 +116,7 @@ async function speak(text, lang, { keepNotice = false } = {}) {
         const { audio } = await r.json();
         if (token !== speakToken) return;
         audioEl = new Audio('data:audio/wav;base64,' + audio);
-        audioEl.playbackRate = $('slower').checked ? 0.8 : 1;
+        audioEl.playbackRate = speechRate(1);
         audioEl.onended = done; audioEl.onerror = done;
         await audioEl.play();
         return;
@@ -138,7 +142,7 @@ async function speak(text, lang, { keepNotice = false } = {}) {
   parts.forEach((part, i) => {
     const u = new SpeechSynthesisUtterance(part);
     u.lang = voice.lang; u.voice = voice;
-    u.rate = (short(lang) === 'en' ? 1 : 0.95) * ($('slower').checked ? 0.75 : 1);   // "Speak slower"
+    u.rate = speechRate(short(lang) === 'en' ? 1 : 0.95);   // "Speak slower": 0.7 of the normal rate
     if (i === parts.length - 1) { u.onend = done; u.onerror = done; }
     synth.speak(u);
   });
@@ -156,16 +160,18 @@ let offlineWarned = false;
 function showOfflineBanner(on, flash = false) {
   const b = $('offlineBanner');
   b.textContent = ui(app.state.lang).offlineBanner;
-  b.hidden = !on;
+  b.hidden = !(on && navigator.onLine === false);   // only when the phone is really offline
   if (on && flash) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
 }
 function voiceOffline() {
+  // The speech service failed but the phone is online: no offline warning, just try again
+  if (navigator.onLine !== false) { showOfflineBanner(false); showNotice(ui(app.state.lang).micAgain); return; }
   showOfflineBanner(true, offlineWarned);
   openTypePanel(false);              // offline: typing still works
+  const msg = say(app.state.lang, 'voiceNeedsNet');
+  showNotice(msg);                   // every mic tap offline: the warning + use the buttons or type
   if (offlineWarned) return;
   offlineWarned = true;
-  const msg = say(app.state.lang, 'voiceNeedsNet');
-  showNotice(msg);
   speak(msg, app.state.lang, { keepNotice: true });
 }
 
@@ -378,6 +384,16 @@ async function submit(text, opts = {}) {
   speak(app.lastReply.text, app.state.lang);
 }
 
+/** Show (and say) a reply made here, not from words: the Emergency menu and its buttons. */
+function showLocal(r) {
+  app.state = r.state; app.lastReply = r.reply;
+  app.history = addToHistory(app.history, { you: '', guide: r.reply.text });
+  rememberTrip();
+  render();
+  if (r.reply.staff) { openStaffCard(r.reply.staff, r.reply.kind === 'staff'); if (r.reply.kind === 'staff') return; }
+  speak(r.reply.text, app.state.lang);
+}
+
 // ---------- Ask-staff card ----------
 let staffShown = null;          // { intent, airport }
 
@@ -556,7 +572,7 @@ function render() {
   $('moreTipsBtn').setAttribute('aria-expanded', String(!!app.moreTips));
   for (const [id, label] of [['railMic', L.railSpeak], ['railKeys', L.railType], ['railQuick', L.railQuick], ['railTips', L.railTips], ['railAsk', L.askStaff], ['typeClose', L.closeType]]) { $(id).setAttribute('aria-label', label); $(id).title = label; }
   $('railToggle').setAttribute('aria-label', $('rail').classList.contains('collapsed') ? L.railShow : L.railHide);
-  $('qExchange').textContent = L.dest.exchange; $('qSim').textContent = L.dest.sim; $('qTaxi').textContent = L.dest.taxi; $('qEmergency').textContent = L.emergencyBtn;
+  $('qExchange').textContent = L.dest.exchange; $('qSim').textContent = L.dest.sim; $('qTaxi').textContent = L.dest.taxi; $('emergBtn').textContent = L.emergencyBtn;
   $('repeatBtn').textContent = L.repeat;
   $('nextBtn').textContent = L.next;
   $('cantBtn').textContent = L.cantFind;
@@ -634,7 +650,7 @@ function render() {
   // First message: the greeting, then the usual first instructions on the next line
   // (and again after Start over, above its reply)
   if (app.lastReply && !app.lastReply.greet) $('reply').textContent = app.lastReply.text;
-  else { $('reply').textContent = ''; const g = document.createElement('span'); g.className = 'greeting'; g.textContent = say(lang, 'greeting'); const ask = say(lang, 'greetAsk'); const q = document.createElement('span'); q.className = 'greetq'; q.textContent = ' ' + (state.airport ? ask.at(pick(data.airports[state.airport].name, lang)) : ask.none); const tl = document.createElement('span'); tl.className = 'tagline'; tl.textContent = ' ' + say(lang, 'tagline'); g.append(q, tl);
+  else { $('reply').textContent = ''; const g = document.createElement('span'); g.className = 'greeting'; g.textContent = say(lang, 'greeting'); const ask = say(lang, 'greetAsk'); const q = document.createElement('span'); q.className = 'greetq'; q.textContent = ' ' + (state.airport ? ask.at(pick(data.airports[state.airport].name, lang)) : ask.none); g.append(q);
     $('reply').append(g, document.createTextNode(app.lastReply ? app.lastReply.text : say(lang, 'hello'))); }
 
   // Route
@@ -783,6 +799,15 @@ function renderChoices() {
       else openTypePanel();
     };
     box.append(other);
+  } else if (state.expecting === 'emergmenu') {
+    // Emergency: Baggage lost / Child lost / Other (red)
+    const E = say(state.lang, 'emergMenu').btn;
+    for (const k of ['baggage', 'child', 'other']) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = E[k]; b.className = 'danger';
+      b.onclick = () => showLocal(emergencyPick(app.state, k));
+      box.append(b);
+    }
   } else if (state.expecting === 'taxchoice') {
     // "tax": a taxi, or tax-free shopping?
     const C = say(state.lang, 'taxChoice');
@@ -883,6 +908,8 @@ function bind() {
   $('nextBtn').onclick = bottomGuard(() => submit('next', { keepLang: true }));
   $('repeatBtn').onclick = bottomGuard(() => submit('repeat', { keepLang: true }));
   $('cantBtn').onclick = () => submit("can't find", { keepLang: true });
+  // Emergency (beside Can't find it): a calm line and three choices, said and shown
+  $('emergBtn').onclick = () => showLocal(emergencyMenu(app.state));
   $('staffBtn').onclick = bottomGuard(() => submit('ask staff', { keepLang: true }));
   $('staffSpeak').onclick = () => speakStaff();
   $('staffClose').onclick = () => closeStaffCard();
@@ -965,7 +992,7 @@ function bind() {
   $('moreTipsBtn').onclick = () => { app.moreTips = !app.moreTips; render(); };
   $('tTraps').onclick = () => { closePanels(); $('trapsBtn').click(); };
   const quick = (text) => () => { closePanels(); submit(text, { keepLang: true }); };
-  $('qExchange').onclick = quick('change money'); $('qSim').onclick = quick('sim card'); $('qTaxi').onclick = quick('taxi'); $('qEmergency').onclick = quick('emergency');
+  $('qExchange').onclick = quick('change money'); $('qSim').onclick = quick('sim card'); $('qTaxi').onclick = quick('taxi');
   $('typeClose').onclick = () => closeTypePanel();
   // Tips and traps: scroll so the answer with the tip is in view
   $('tipsBtn').onclick = async () => { await submit('tips', { keepLang: true }); showAnswer(); };
@@ -973,7 +1000,12 @@ function bind() {
   $('saveBtn').onclick = () => saveTrip();
   $('installBtn').onclick = async () => { if (installPrompt) { installPrompt.prompt(); installPrompt = null; renderSaved(); } };
   $('slower').checked = store.get('slower') === '1';
-  $('slower').onchange = (e) => store.set('slower', e.target.checked ? '1' : '0');
+  $('slower').setAttribute('aria-checked', String($('slower').checked));
+  $('slower').onchange = (e) => {
+    store.set('slower', e.target.checked ? '1' : '0');   // remembered on this phone
+    e.target.setAttribute('aria-checked', String(e.target.checked));
+    if (app.status === 'speaking' && app.lastReply) speak(app.lastReply.text, app.state.lang);   // the new speed at once
+  };
   $('typeForm').onsubmit = (e) => {
     e.preventDefault();
     const v = $('typeInput').value;
