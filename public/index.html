@@ -112,10 +112,6 @@
       <p id="ratesInfo"></p>
       <p id="upgrades" hidden></p>
       <p id="build" class="build"></p>
-      <div class="toggles">
-        <label class="toggle"><input type="checkbox" id="handsFree" checked> <span id="handsFreeLabel"></span></label>
-        <label class="toggle"><input type="checkbox" id="slower"> <span id="slowerLabel"></span></label>
-      </div>
     </footer>
   </div>
 
@@ -152,6 +148,11 @@
   <div class="dock">
     <div class="dock-top">
       <button type="button" class="staff-btn" id="staffBtn"></button>
+    </div>
+    <!-- Settings as small switches, just above Repeat / mic / Next -->
+    <div class="toggles dock-toggles">
+        <label class="toggle"><input type="checkbox" role="switch" id="handsFree" checked> <span id="handsFreeLabel"></span></label>
+        <label class="toggle"><input type="checkbox" role="switch" id="slower"> <span id="slowerLabel"></span></label>
     </div>
     <button type="button" class="side" id="repeatBtn"></button>
     <div class="mic-wrap">
