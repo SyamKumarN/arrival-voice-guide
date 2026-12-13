@@ -18,7 +18,7 @@ export async function runUnderstand(data, rates) {
   // Each form becomes one of our own replies
   const cases = [
     ['exchange at Dubai T3 → confirm', F({ intent: 'exchange', airport: 'DXB', terminal: 'T3' }), (r) => r.reply.kind === 'confirm' && r.state.terminal === 'T3'],
-    ['ATM at Bengaluru T1 → our ATM data', F({ intent: 'atm_where', airport: 'BLR', terminal: 'T1' }), (r) => r.reply.text.includes('kerbside')],
+    ['ATM at Delhi T3 → our ATM data', F({ intent: 'atm_where', airport: 'DEL', terminal: 'T3' }), (r) => r.reply.text.includes('Coca-Cola')],
     ['amount query → fair amount from our rates', F({ intent: 'amount_query', amounts: [{ amount: 500, currency: 'USD' }], currency: 'AED' }), (r) => r.reply.kind === 'amount' && r.reply.text.includes('1,836')],
     ['price check with two amounts → price card', F({ intent: 'price_check', amounts: [{ amount: 500, currency: 'USD' }, { amount: 1700, currency: 'AED' }] }), (r) => r.reply.kind === 'price'],
     ['traps → the traps list', F({ intent: 'traps' }), (r) => r.reply.kind === 'tips' && r.reply.tips.key === 'traps'],
@@ -100,7 +100,7 @@ export async function runUnderstand(data, rates) {
     const st0 = { ...initialState('en-IN'), airport: 'BKK', terminal: 'MAIN', dest: 'exchange', mode: 'route', step: 4, confirmed: true };
     const r1 = handle(st0, 'reached', data, rates, { parsed: formToParsed(G({ intent: 'step_done', stage: 'arrivals' }), parse('reached', {}), st0) });
     check('AI "reached" with a guessed stage: just the next step, not the end', r1.reply.kind === 'step' && r1.state.step === 5, r1.reply.kind + ':' + r1.state.step);
-    const st1 = { ...initialState('te-IN'), airport: 'BLR', terminal: 'T2', dest: 'exchange', mode: 'route', step: 2, confirmed: true };
+    const st1 = { ...initialState('te-IN'), airport: 'DEL', terminal: 'T3', dest: 'exchange', mode: 'route', step: 2, confirmed: true };
     const t1 = 'కస్టమ్స్ దగ్గర థామస్ కుక్ కనిపిస్తుంది';
     check('AI list_counters for "I see Thomas Cook near customs": the rules place wins', formToParsed(G({ intent: 'list_counters' }), parse(t1, {}), st1) === null);
     const t2 = 'వంద డాలర్లకి 3200 బాట్ ఇస్తున్నారు';
@@ -131,7 +131,7 @@ export async function runUnderstand(data, rates) {
   check('AI form "none" → the rules decide', formToParsed(G({}), parse('next', {})) === null);
 
   // Guards: anything off the list is dropped, never passed on
-  const bad = clean({ intent: 'write_answer', airport: 'LHR', terminal: 'T9', amounts: [{ amount: -5, currency: 'XYZ' }, { amount: 1e12, currency: 'USD' }], currency: 'BTC' });
+  const bad = clean({ intent: 'write_answer', airport: 'JFK', terminal: 'T9', amounts: [{ amount: -5, currency: 'XYZ' }, { amount: 1e12, currency: 'USD' }], currency: 'BTC' });
   check('off-list values are dropped (no invented airports, intents or amounts)',
     bad.intent === 'none' && bad.airport === null && bad.terminal === null && bad.amounts.length === 0 && bad.currency === null, JSON.stringify(bad));
   check('garbage gives no sentence', toSentence('not json') === '' && toSentence(null) === '' && toSentence(F({})) === '');

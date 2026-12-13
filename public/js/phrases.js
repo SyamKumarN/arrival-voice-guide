@@ -127,9 +127,9 @@ const STAGE_NAMES = {
   te: { immigration: 'పాస్‌పోర్ట్ కౌంటర్ల', baggage: 'బ్యాగేజ్ బెల్ట్‌ల', customs: 'కస్టమ్స్', arrivals: 'అరైవల్స్ హాల్' },
 };
 const AIRPORT_LIST = {
-  en: 'Dubai, Bengaluru, Delhi, Singapore or Bangkok?',
-  hi: 'दुबई, बेंगलुरु, दिल्ली, सिंगापुर या बैंकॉक?',
-  te: 'దుబాయ్, బెంగళూరు, ఢిల్లీ, సింగపూర్, లేదా బ్యాంకాక్?',
+  en: 'Dubai, London Heathrow, Delhi, Singapore or Bangkok?',
+  hi: 'दुबई, लंदन हीथ्रो, दिल्ली, सिंगापुर या बैंकॉक?',
+  te: 'దుబాయ్, లండన్ హీత్రో, ఢిల్లీ, సింగపూర్, లేదా బ్యాంకాక్?',
 };
 const EXTRA = {
   en: {
@@ -887,8 +887,8 @@ for (const l of Object.keys(WHAT_HAPPENING)) T[l].whatHappening = WHAT_HAPPENING
 export const tipList = (key, lang) => (TIP_LISTS[key] && (TIP_LISTS[key][short(lang)] || TIP_LISTS[key].en)) || [];
 
 // ---------- Ask-staff card ----------
-// Short, polite questions. Arabic for Dubai, Thai for Bangkok, English for Singapore,
-// Hindi + English for Bengaluru and Delhi. Telugu is used only when the airport isn't known.
+// Short, polite questions. Arabic for Dubai, Thai for Bangkok, English for Singapore and London,
+// Hindi + English for Delhi. Telugu is used only when the airport isn't known.
 export const STAFF = {
   en: { exchange: 'Excuse me, where is the currency exchange counter?', sim: 'Excuse me, where can I buy a SIM card?', taxi: 'Excuse me, where is the taxi stand?' },
   ar: { exchange: 'من فضلك، أين مكتب صرافة العملات؟', sim: 'من فضلك، أين يمكنني شراء شريحة هاتف؟', taxi: 'من فضلك، أين موقف سيارات الأجرة؟' },
@@ -1038,7 +1038,7 @@ const UI_EXTRA = {
       what: { title: 'What is this?', items: [
         "A voice guide for Indian travellers' first hour after landing abroad.",
         'Speak or type in Telugu, Hindi or English; it detects which.',
-        'Step-by-step routes: money exchange at all 5 airports; SIM and taxi at Dubai so far.',
+        'Step-by-step routes: money exchange at all 5 airports; SIM and taxi at Dubai and London Heathrow.',
         'Checks if an exchange offer is fair (live rates), and which counters take Indian rupees.',
         'A staff card in the local language; emergencies come first.',
         'Works offline after "Save for my trip" (voice needs internet).',
@@ -1071,7 +1071,7 @@ const UI_EXTRA = {
       what: { title: 'यह क्या है?', items: [
         'विदेश में उतरने के बाद पहले घंटे के लिए भारतीय यात्रियों की वॉइस गाइड।',
         'तेलुगु, हिंदी या अंग्रेज़ी में बोलिए या लिखिए; गाइड खुद पहचान लेती है कि कौन-सी भाषा है।',
-        'कदम-दर-कदम रास्ता: पैसे बदलने के लिए सभी 5 एयरपोर्ट पर; सिम और टैक्सी के लिए अभी सिर्फ़ दुबई में।',
+        'कदम-दर-कदम रास्ता: पैसे बदलने के लिए सभी 5 एयरपोर्ट पर; सिम और टैक्सी के लिए दुबई और लंदन हीथ्रो में।',
         'जाँचती है कि एक्सचेंज का ऑफ़र सही है या नहीं (लाइव रेट से), और कौन-से काउंटर भारतीय रुपये लेते हैं।',
         'स्थानीय भाषा में स्टाफ़ कार्ड; इमरजेंसी सबसे पहले।',
         '"यात्रा के लिए सेव करें" के बाद ऑफ़लाइन चलती है (आवाज़ के लिए इंटरनेट चाहिए)।',
@@ -1104,7 +1104,7 @@ const UI_EXTRA = {
       what: { title: 'ఇది ఏమిటి?', items: [
         'విదేశంలో దిగిన తర్వాత మొదటి గంటలో భారతీయ ప్రయాణికుల కోసం వాయిస్ గైడ్.',
         'తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో మాట్లాడండి లేదా టైప్ చేయండి; ఏ భాషో గైడ్ గుర్తిస్తుంది.',
-        'దశలవారీ దారి: డబ్బు మార్పిడికి 5 ఎయిర్‌పోర్ట్‌లలోనూ; సిమ్, టాక్సీకి ప్రస్తుతం దుబాయ్‌లో మాత్రమే.',
+        'దశలవారీ దారి: డబ్బు మార్పిడికి 5 ఎయిర్‌పోర్ట్‌లలోనూ; సిమ్, టాక్సీకి దుబాయ్, లండన్ హీత్రోలో.',
         'ఎక్స్ఛేంజ్ ఆఫర్ న్యాయమైనదా అని (లైవ్ రేట్లతో) చెక్ చేస్తుంది, ఏ కౌంటర్లు భారత రూపాయలు తీసుకుంటాయో చెబుతుంది.',
         'స్థానిక భాషలో స్టాఫ్ కార్డ్; అత్యవసర పరిస్థితులకు మొదటి ప్రాధాన్యం.',
         '"ప్రయాణం కోసం సేవ్ చేయి" తర్వాత ఆఫ్‌లైన్‌లో పనిచేస్తుంది (వాయిస్‌కు ఇంటర్నెట్ కావాలి).',

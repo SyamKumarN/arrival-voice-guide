@@ -14,17 +14,17 @@ const STYLES = {
 
 const AIRPORT_WORDS = {
   DXB: { en: 'Dubai', hi: 'दुबई', hinglish: 'dubai', te: 'దుబాయ్' },
-  BLR: { en: 'Bengaluru', hi: 'बेंगलुरु', hinglish: 'bangalore', te: 'బెంగళూరు' },
+  LHR: { en: 'London', hi: 'लंदन', hinglish: 'london', te: 'లండన్' },
   DEL: { en: 'Delhi', hi: 'दिल्ली', hinglish: 'delhi', te: 'ఢిల్లీ' },
   SIN: { en: 'Singapore', hi: 'सिंगापुर', hinglish: 'singapore', te: 'సింగపూర్' },
   BKK: { en: 'Bangkok', hi: 'बैंकॉक', hinglish: 'bangkok', te: 'బ్యాంకాక్' },
 };
 
 const NUM_WORD = {
-  en: { 1: 'one', 2: 'two', 3: 'three', 4: 'four' },
-  hi: { 1: 'एक', 2: 'दो', 3: 'तीन', 4: 'चार' },
-  hinglish: { 1: 'ek', 2: 'do', 3: 'teen', 4: 'char' },
-  te: { 1: 'ఒకటి', 2: 'రెండు', 3: 'మూడు', 4: 'నాలుగు' },
+  en: { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' },
+  hi: { 1: 'एक', 2: 'दो', 3: 'तीन', 4: 'चार', 5: 'पाँच' },
+  hinglish: { 1: 'ek', 2: 'do', 3: 'teen', 4: 'char', 5: 'paanch' },
+  te: { 1: 'ఒకటి', 2: 'రెండు', 3: 'మూడు', 4: 'నాలుగు', 5: 'ఐదు' },
 };
 const DEV_DIGITS = '०१२३४५६७८९';
 const terminalPhrase = (style, n) => ({
@@ -93,6 +93,7 @@ const CURRENCY_WORD = {
   INR: { en: 'rupees', hi: 'रुपये', hinglish: 'rupaye', te: 'రూపాయలు' },
   SGD: { en: 'Singapore dollars', hi: 'सिंगापुर डॉलर', hinglish: 'singapore dollar', te: 'సింగపూర్ డాలర్లు' },
   THB: { en: 'baht', hi: 'बाट', hinglish: 'baht', te: 'బాట్' },
+  GBP: { en: 'pounds', hi: 'पाउंड', hinglish: 'pound', te: 'పౌండ్లు' },
 };
 const priceSentence = (style, recv, cur) => ({
   en: `They give ${recv} ${CURRENCY_WORD[cur].en} for 100 dollars`,

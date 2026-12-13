@@ -34,7 +34,7 @@ Open https://arrival-voice.vercel.app in **Chrome on Android** and allow the mic
 | "Bangkok, I want a SIM" | Short safe answer and a **Thai + English** card. |
 | "Delhi terminal 3, change money" → "yes" | EbixCash route, "Last checked: October 2026". "Delhi terminal 2" asks again: T1 or T3. |
 | "Dubai, change money" | The terminal question says Emirates uses Terminal 3. |
-| "Bengaluru terminal 1, change money" → "yes" | Ends with: no counter in T1, use an ATM or Terminal 2. |
+| "London terminal 3, change money" → "yes" | Global Exchange before Customs (opposite carousel 6) and after Customs (left of Marks and Spencer), 05:00–22:00. |
 | "where is the metro" | Safe answer and a staff card. Nothing invented. |
 
 ## 4. Telugu chip
@@ -57,7 +57,7 @@ Open https://arrival-voice.vercel.app in **Chrome on Android** and allow the mic
 | Tap the mic once, wait 5 seconds, then say "దుబాయ్ … (pause 1 s) … టెర్మినల్ మూడ్ డబ్బు మార్చాలి" | The mic stays on and shows **"వింటున్నాను… అయిపోతే నొక్కండి"** the whole time. It stops about 2 seconds after you finish, and asks "దుబాయ్, టెర్మినల్ 3?" |
 | Tap the mic, say a few words, tap again | It stops straight away and uses what you said. |
 | Say "టెర్మినల్ త్రీ" / "వన్" / "టూ" when asked for the terminal | Terminal 3 / 1 / 2. |
-| In Dubai, "చిట్కాలు చెప్పండి", then "బెంగళూరు టెర్మినల్ 1 ఏటీఎం ఎక్కడ" | Switches to Bengaluru T1 and says where the ATMs are (kerbside, check-in hall). |
+| In Dubai, "చిట్కాలు చెప్పండి", then "ఢిల్లీ టెర్మినల్ 3 ఏటీఎం ఎక్కడ" | Switches to Delhi T3 and says where the ATM is (next to EbixCash, near the Coca-Cola vending machine). |
 | "500 డాలర్లకు ఎన్ని దిర్హామ్‌లు వస్తాయి" | About 1,836 dirhams at the mid-market rate. "Counters give a bit less; ask for the final amount." |
 | "రేటు చెక్" | Asks for both amounts, with an example. |
 | "ఇక్కడ ఎవరూ లేరు" | Info desk signs, and the staff card opens. |

@@ -108,14 +108,14 @@ const SCRIPT_EN = {
   'ఎక్స్ఛేంజ్': 'exchange', 'ఎక్స్చేంజ్': 'exchange', 'ఎక్స్చేంజి': 'exchange', 'మనీ': 'money', 'కరెన్సీ': 'currency', 'రేట్': 'rate', 'డాలర్': 'dollar', 'డాలర్స్': 'dollars',
   'ఎయిర్పోర్ట్': 'airport', 'ఏర్పోర్ట్': 'airport', 'ఎయిర్పోర్టు': 'airport', 'హెల్ప్': 'help', 'ఎమర్జెన్సీ': 'emergency', 'ఇమిగ్రేషన్': 'immigration', 'ఇమ్మిగ్రేషన్': 'immigration',
   'లాస్ట్': 'lost', 'పోలీస్': 'police', 'పాస్పోర్ట్': 'passport', 'ఓటీపీ': 'otp', 'ఓటిపి': 'otp', 'స్టాఫ్': 'staff', 'స్టాండ్': 'stand', 'నంబర్': 'number', 'నెంబర్': 'number',
-  'దుబాయ్': 'dubai', 'బెంగళూరు': 'bengaluru', 'బెంగుళూరు': 'bengaluru', 'ఢిల్లీ': 'delhi', 'సింగపూర్': 'singapore', 'బ్యాంకాక్': 'bangkok', 'చాంగి': 'changi',
+  'దుబాయ్': 'dubai', 'లండన్': 'london', 'హీత్రో': 'heathrow', 'హీత్రూ': 'heathrow', 'ఢిల్లీ': 'delhi', 'సింగపూర్': 'singapore', 'బ్యాంకాక్': 'bangkok', 'చాంగి': 'changi',
   'వేర్': 'where', 'మై': 'my', 'నీడ్': 'need', 'ప్లీజ్': 'please', 'కెన్': 'can', 'హౌ': 'how', 'వాట్': 'what', 'డోంట్': 'dont', 'చేంజ్': 'change', 'ద': 'the',
   // Devanagari letters
   'नॉट': 'not', 'श्योर': 'sure', 'शुअर': 'sure', 'विच': 'which', 'टर्मिनल': 'terminal', 'आई': 'i', 'वांट': 'want', 'वॉन्ट': 'want', 'टु': 'to', 'पास': 'pass',
   'फॉर': 'for', 'फ़ॉर': 'for', 'रूल्स': 'rules', 'रूल': 'rule', 'कस्टम्स': 'customs', 'कस्टम': 'customs', 'मैंगोज़': 'mangoes', 'मैंगोज': 'mangoes', 'मैंगो': 'mango',
   'टैक्सी': 'taxi', 'सिम': 'sim', 'कार्ड': 'card', 'एक्सचेंज': 'exchange', 'मनी': 'money', 'करेंसी': 'currency', 'रेट': 'rate', 'डॉलर': 'dollar', 'डॉलर्स': 'dollars',
   'एयरपोर्ट': 'airport', 'हेल्प': 'help', 'इमरजेंसी': 'emergency', 'इमिग्रेशन': 'immigration', 'लॉस्ट': 'lost', 'पुलिस': 'police', 'पासपोर्ट': 'passport',
-  'ओटीपी': 'otp', 'स्टाफ': 'staff', 'स्टाफ़': 'staff', 'स्टैंड': 'stand', 'नंबर': 'number', 'दुबई': 'dubai', 'बेंगलुरु': 'bengaluru', 'दिल्ली': 'delhi',
+  'ओटीपी': 'otp', 'स्टाफ': 'staff', 'स्टाफ़': 'staff', 'स्टैंड': 'stand', 'नंबर': 'number', 'दुबई': 'dubai', 'लंदन': 'london', 'लन्दन': 'london', 'हीथ्रो': 'heathrow', 'दिल्ली': 'delhi',
   'सिंगापुर': 'singapore', 'बैंकॉक': 'bangkok', 'व्हेयर': 'where', 'इज़': 'is', 'इज': 'is', 'माय': 'my', 'नीड': 'need', 'प्लीज़': 'please', 'प्लीज': 'please',
   'कैन': 'can', 'हाउ': 'how', 'व्हाट': 'what', 'डोंट': 'dont', 'चेंज': 'change', 'द': 'the',
 };

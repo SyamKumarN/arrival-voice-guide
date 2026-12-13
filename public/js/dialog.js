@@ -343,7 +343,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     return out(state, reply('help', say(lang, 'confusedNoRoute')));
   }
 
-  // A side question that names an airport or terminal ("Bengaluru T1, where is the ATM?")
+  // A side question that names an airport or terminal ("Delhi T1, where is the ATM?")
   // switches to that place first, so the answer is about where they really are.
   const switchContext = () => {
     let changed = false;
@@ -922,7 +922,7 @@ function handleTurn(prev, sentence, data, rates, opts = {}) {
     return out(state, reply('ask', say(lang, 'noRoute')));
   }
   Object.assign(state, { mode: 'route', expecting: null });
-  // A terminal with no listed counter (Bengaluru T1) still gets its route: ATM or the other terminal
+  // A terminal with no listed counter still gets its route: ATM or the other terminal
   const intro = say(lang, r.counter || state.dest !== 'exchange' ? 'intro' : 'introPlain')(r, lang);   // (exit: "Route to the way out")
   // They said where they already are: start there, not at step 1
   let found = '';

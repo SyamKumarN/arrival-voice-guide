@@ -68,9 +68,9 @@ export const PARSE_CASES = [
   ['te', 'క్యాబ్ కావాలి', { intent: 'taxi' }],
   ['en', 'Dubai T3 sim', { airport: 'DXB', terminal: 'T3', intent: 'sim' }],
   // New airports
-  ['en', 'Bengaluru terminal 2, change money', { airport: 'BLR', terminal: 'T2', intent: 'exchange' }],
+  ['en', 'London terminal 2, change money', { airport: 'LHR', terminal: 'T2', intent: 'exchange' }],
   ['hi', 'दिल्ली टर्मिनल ३ पैसे बदलने हैं', { airport: 'DEL', terminal: 'T3', intent: 'exchange' }],
-  ['te', 'బెంగళూరు టెర్మినల్ 1', { airport: 'BLR', terminal: 'T1' }],
+  ['te', 'లండన్ టెర్మినల్ 5', { airport: 'LHR', terminal: 'T5' }],
   // Lost, ask staff, and "what do you see?" answers
   ['en', "I'm lost", { command: 'lost' }],
   ['hi', 'पता नहीं कहाँ हूँ', { command: 'lost' }],
@@ -165,24 +165,24 @@ export const PARSE_CASES = [
   ['te', 'దుబాయ్ మూడో టెర్మినల్', { airport: 'DXB', terminal: 'T3' }],
   ['te', 'దుబాయ్ టెర్మినల్ త్రీ', { airport: 'DXB', terminal: 'T3' }],
   ['te', 'దుబాయ్ టెర్మినల్ మూడులో ఉన్నాను', { airport: 'DXB', terminal: 'T3' }],
-  ['te', 'బెంగళూరు టెర్మినల్ ఒకటి', { airport: 'BLR', terminal: 'T1' }],
-  ['te', 'బెంగళూరు టెర్మినల్ వన్', { airport: 'BLR', terminal: 'T1' }],
-  ['te', 'బెంగళూరు టెర్మినల్ రెండు', { airport: 'BLR', terminal: 'T2' }],
-  ['te', 'బెంగళూరు టెర్మినల్ టూ', { airport: 'BLR', terminal: 'T2' }],
+  ['te', 'ఢిల్లీ టెర్మినల్ ఒకటి', { airport: 'DEL', terminal: 'T1' }],
+  ['te', 'ఢిల్లీ టెర్మినల్ వన్', { airport: 'DEL', terminal: 'T1' }],
+  ['te', 'లండన్ టెర్మినల్ రెండు', { airport: 'LHR', terminal: 'T2' }],
+  ['te', 'లండన్ టెర్మినల్ టూ', { airport: 'LHR', terminal: 'T2' }],
   ['te', 'మూడ్', { terminal: 'T3' }, { expecting: 'terminal' }],
   ['te', 'త్రీ', { terminal: 'T3' }, { expecting: 'terminal' }],
   ['te', 'వన్', { terminal: 'T1' }, { expecting: 'terminal' }],
   ['hi', 'दुबई टर्मिनल थ्री', { airport: 'DXB', terminal: 'T3' }],
   ['hi', 'दुबई टर्मिनल तीन', { airport: 'DXB', terminal: 'T3' }],
-  ['hi', 'बेंगलुरु टर्मिनल वन', { airport: 'BLR', terminal: 'T1' }],
-  ['hi', 'बेंगलुरु टर्मिनल टू', { airport: 'BLR', terminal: 'T2' }],
+  ['hi', 'दिल्ली टर्मिनल वन', { airport: 'DEL', terminal: 'T1' }],
+  ['hi', 'लंदन टर्मिनल टू', { airport: 'LHR', terminal: 'T2' }],
   ['hi', 'दुबई तीसरा टर्मिनल', { airport: 'DXB', terminal: 'T3' }],
   ['hi', 'थ्री', { terminal: 'T3' }, { expecting: 'terminal' }],
   ['en', 'dubai terminal3', { airport: 'DXB', terminal: 'T3' }],
   ['en', 'dubai terminal tree', { airport: 'DXB', terminal: 'T3' }],
   // "Where is the ATM?" vs ATM tips
   ['hinglish', 'atm kahan hai', { topic: 'atmwhere' }],
-  ['te', 'బెంగళూరు టెర్మినల్ 1 ఏటీఎం ఎక్కడ', { airport: 'BLR', terminal: 'T1', topic: 'atmwhere' }],
+  ['te', 'ఢిల్లీ టెర్మినల్ 3 ఏటీఎం ఎక్కడ', { airport: 'DEL', terminal: 'T3', topic: 'atmwhere' }],
   ['en', 'how do I withdraw from an ATM safely', { topic: 'atm' }],
   // Traps are never tips
   ['te', 'ట్రాప్స్ చెప్పండి', { topic: 'traps' }],
@@ -236,7 +236,7 @@ export const PARSE_CASES = [
   ['te', 'ఇక్కడ ఎవరూ లేరు నేను మాట్లాడతాను', { topic: 'nostaff' }],
   ['te', 'ప్రైస్ చెక్ చేయాలనుకుంటున్నాను', { priceCheck: true, price: null }],
   ['te', 'నాకు 500 డాలర్లకి ఎన్ని ది రాములు వస్తాయి', { amountQuery: { amount: 500, from: 'USD', to: 'AED' } }],
-  ['te', 'బెంగళూరు టర్నల్ వన్ లో ఏటీఎం ఎక్కడ ఉంది', { airport: 'BLR', terminal: 'T1', topic: 'atmwhere' }],
+  ['te', 'ఢిల్లీ టర్నల్ త్రీ లో ఏటీఎం ఎక్కడ ఉంది', { airport: 'DEL', terminal: 'T3', topic: 'atmwhere' }],
   ['te', 'నాకు ఇవన్నీ కావాలి నేను ఫ్లైట్ మోడ్ లో వెళ్తున్న ఇవన్నీ నాకు చూపించాలి', { topic: 'apphelp' }],
   // The mishearing fixes don't touch ordinary words: "రాములు" alone is a name, not dirhams
   ['te', 'రాములు గారు ఎక్కడ', { amountQuery: null, numbers: [] }],
@@ -384,10 +384,10 @@ export const FLOW_CASES = [
     ],
   },
   {
-    name: 'Accepts INR? in Hindi at Bengaluru: rupees are local money',
+    name: 'Accepts INR? in Hindi at Delhi: rupees are local money',
     lang: 'hi-IN',
     turns: [
-      ['बेंगलुरु', { airport: 'BLR' }],
+      ['दिल्ली', { airport: 'DEL' }],
       ['क्या यहाँ रुपये बदल सकते हैं?', { topic: 'inrask', lang: 'hi-IN', has: 'लोकल करेंसी' }],
     ],
   },
@@ -641,41 +641,6 @@ export const FLOW_CASES = [
     ],
   },
   {
-    name: 'Bengaluru T1 has no counter: route ends with ATM / Terminal 2 advice',
-    lang: 'en-IN',
-    turns: [
-      ['Bengaluru terminal 1 change money', { kind: 'confirm' }],
-      ['yes', { kind: 'step', mode: 'route', step: 0 }],
-      ['next', { step: 1 }],
-      ['next', { step: 2, has: 'no exchange counter in Terminal 1' }],
-      ['next', { kind: 'tips', mode: 'tips', has: 'Choose the local currency on screen and check the fee before you press OK', hasNot: 'final amount' }],
-    ],
-  },
-  {
-    name: 'Bengaluru T1 (Hindi / Telugu): ATM closing line',
-    lang: 'hi-IN',
-    turns: [['बेंगलुरु टर्मिनल १ पैसे बदलने हैं', { kind: 'confirm' }], ['हाँ', { step: 0 }], ['आगे', { step: 1 }], ['आगे', { step: 2 }],
-      ['आगे', { kind: 'tips', has: 'OK दबाने से पहले फ़ीस', hasNot: 'फ़ाइनल' }]],
-  },
-  {
-    name: 'Bengaluru T1 (Telugu): ATM closing line',
-    lang: 'te-IN',
-    turns: [['బెంగళూరు టెర్మినల్ 1 డబ్బు మార్చాలి', { kind: 'confirm' }], ['అవును', { step: 0 }], ['తర్వాత', { step: 1 }], ['తర్వాత', { step: 2 }],
-      ['తర్వాత', { kind: 'tips', has: 'OK నొక్కే ముందు ఫీజు', hasNot: 'ఫైనల్' }]],
-  },
-  {
-    name: 'Bengaluru T2: counter ending keeps "final amount in hand"',
-    lang: 'en-IN',
-    turns: [['Bengaluru terminal 2 change money', { kind: 'confirm' }], ['yes', { step: 0 }],
-      ['next', { step: 1 }], ['next', { step: 2 }], ['next', { step: 3 }], ['next', { step: 4 }],
-      ['next', { kind: 'tips', has: 'Ask for the final amount in hand before you pay', hasNot: 'press OK' }]],
-  },
-  {
-    name: 'Bengaluru T2 (Hindi): Thomas Cook route',
-    lang: 'hi-IN',
-    turns: [['बेंगलुरु टर्मिनल २ पैसे बदलने हैं', { kind: 'confirm' }], ['हाँ', { kind: 'step', mode: 'route', has: 'थॉमस कुक' }]],
-  },
-  {
     name: 'Bangkok (Telugu): best counters are in Basement B',
     lang: 'te-IN',
     turns: [['బ్యాంకాక్ డబ్బు మార్చాలి', { kind: 'confirm' }], ['అవును', { kind: 'step', mode: 'route', has: 'సూపర్‌రిచ్' }]],
@@ -694,17 +659,17 @@ export const FLOW_CASES = [
   { name: 'Excess baggage (Telugu)', lang: 'te-IN',
     turns: [['అదనపు లగేజీ ఉంది', { kind: 'info', has: 'ఎయిర్‌లైన్ కౌంటర్లు సాధారణంగా కార్డులు తీసుకుంటాయి' }]] },
   // ---- Round 5: Syam's Telugu phone test (and Hindi / English versions) ----
-  { name: 'Context switch (Telugu): Dubai tips → "Bengaluru T1 ATM ఎక్కడ" → Bengaluru T1 ATM answer', lang: 'te-IN',
+  { name: 'Context switch (Telugu): Dubai tips → "Delhi T3 ATM ఎక్కడ" → Delhi T3 ATM answer', lang: 'te-IN',
     turns: [['దుబాయ్ టెర్మినల్ మూడ్ డబ్బు మార్చాలి', { kind: 'confirm', airport: 'DXB', terminal: 'T3' }], ['అవును', { mode: 'route' }],
       ['చిట్కాలు చెప్పండి', { kind: 'tips', mode: 'tips' }],
-      ['బెంగళూరు టెర్మినల్ 1 ఏటీఎం ఎక్కడ', { kind: 'info', airport: 'BLR', terminal: 'T1', mode: 'info', has: 'కర్బ్‌సైడ్' }]] },
-  { name: 'Context switch (Hindi): Dubai traps → "Bengaluru T1 ATM kahan hai"', lang: 'hi-IN',
+      ['ఢిల్లీ టెర్మినల్ 3 ఏటీఎం ఎక్కడ', { kind: 'info', airport: 'DEL', terminal: 'T3', mode: 'info', has: 'కోకా-కోలా' }]] },
+  { name: 'Context switch (Hindi): Dubai traps → "Delhi T3 ATM kahan hai"', lang: 'hi-IN',
     turns: [['दुबई टर्मिनल ३ पैसे बदलने हैं', { kind: 'confirm' }], ['हाँ', { mode: 'route' }], ['धोखे बताइए', { kind: 'tips' }],
-      ['बेंगलुरु टर्मिनल 1 एटीएम कहाँ है', { kind: 'info', airport: 'BLR', terminal: 'T1', has: 'कर्बसाइड' }]] },
-  { name: 'Context switch (English): Dubai tips → "Bengaluru T1 where is the ATM"', lang: 'en-IN',
+      ['दिल्ली टर्मिनल 3 एटीएम कहाँ है', { kind: 'info', airport: 'DEL', terminal: 'T3', has: 'कोका-कोला' }]] },
+  { name: 'Context switch (English): Dubai tips → "Delhi T3 where is the ATM"', lang: 'en-IN',
     turns: [['Dubai terminal 3 change money', { kind: 'confirm' }], ['yes', { mode: 'route' }], ['tips', { kind: 'tips' }],
-      ['Bengaluru T1 where is the ATM', { kind: 'info', airport: 'BLR', terminal: 'T1', has: 'kerbside' }],
-      ['change money', { kind: 'confirm', airport: 'BLR', terminal: 'T1' }]] },
+      ['Delhi T3 where is the ATM', { kind: 'info', airport: 'DEL', terminal: 'T3', has: 'Coca-Cola' }],
+      ['change money', { kind: 'confirm', airport: 'DEL', terminal: 'T3' }]] },
   { name: 'Main intent leaves tips (Telugu): tips → "సిమ్ కావాలి" → SIM route', lang: 'te-IN',
     turns: [['దుబాయ్ టెర్మినల్ 1 డబ్బు మార్చాలి', { kind: 'confirm' }], ['అవును', { mode: 'route' }], ['చిట్కాలు', { kind: 'tips' }],
       ['సిమ్ కావాలి', { kind: 'step', mode: 'route', step: 0, has: 'సిమ్' }]] },
@@ -751,8 +716,8 @@ export const FLOW_CASES = [
     turns: [['ప్రైస్ చెక్ చేయాలనుకుంటున్నాను', { kind: 'ask', has: 'రెండు మొత్తాలూ చెప్పండి' }]] },
   { name: 'Syam phone test 5: "…ఎన్ని ది రాములు వస్తాయి" → about 1,836 dirhams', lang: 'te-IN',
     turns: [['నాకు 500 డాలర్లకి ఎన్ని ది రాములు వస్తాయి', { kind: 'amount', has: '1,836' }]] },
-  { name: 'Syam phone test 6: "బెంగళూరు టర్నల్ వన్ లో ఏటీఎం ఎక్కడ ఉంది" → Bengaluru T1 ATMs', lang: 'te-IN',
-    turns: [['బెంగళూరు టర్నల్ వన్ లో ఏటీఎం ఎక్కడ ఉంది', { kind: 'info', airport: 'BLR', terminal: 'T1', has: 'కర్బ్‌సైడ్' }]] },
+  { name: 'Syam phone test 6 (now Delhi): "ఢిల్లీ టర్నల్ త్రీ లో ఏటీఎం ఎక్కడ ఉంది" → Delhi T3 ATM', lang: 'te-IN',
+    turns: [['ఢిల్లీ టర్నల్ త్రీ లో ఏటీఎం ఎక్కడ ఉంది', { kind: 'info', airport: 'DEL', terminal: 'T3', has: 'కోకా-కోలా' }]] },
   { name: 'Syam phone test 7: "…ఫ్లైట్ మోడ్ లో వెళ్తున్న…" → Save for my trip + home screen', lang: 'te-IN',
     turns: [['నాకు ఇవన్నీ కావాలి నేను ఫ్లైట్ మోడ్ లో వెళ్తున్న ఇవన్నీ నాకు చూపించాలి', { kind: 'info', has: 'Add to home screen' }]] },
   { name: 'Syam phone test, whole session in order (Dubai T3 → tips → each sentence)', lang: 'te-IN',
@@ -765,7 +730,7 @@ export const FLOW_CASES = [
       ['ప్రైస్ చెక్ చేయాలనుకుంటున్నాను', { kind: 'ask', mode: 'route' }],
       ['నాకు 500 డాలర్లకి ఎన్ని ది రాములు వస్తాయి', { kind: 'amount', has: '1,836' }],
       ['చిట్కాలు చెప్పండి', { kind: 'tips', mode: 'tips' }],
-      ['బెంగళూరు టర్నల్ వన్ లో ఏటీఎం ఎక్కడ ఉంది', { kind: 'info', airport: 'BLR', terminal: 'T1', mode: 'info', has: 'కర్బ్‌సైడ్' }],
+      ['ఢిల్లీ టర్నల్ త్రీ లో ఏటీఎం ఎక్కడ ఉంది', { kind: 'info', airport: 'DEL', terminal: 'T3', mode: 'info', has: 'కోకా-కోలా' }],
       ['నాకు ఇవన్నీ కావాలి నేను ఫ్లైట్ మోడ్ లో వెళ్తున్న ఇవన్నీ నాకు చూపించాలి', { kind: 'info', has: 'Add to home screen' }],
     ] },
   // ---- Changi T3: full conversations from landing to the counter (Telugu exact, Hindi, English) ----
@@ -872,10 +837,6 @@ export const FLOW_CASES = [
     turns: [
       ['which exchange counters are at Delhi terminal 3', { kind: 'info', has: 'EbixCash' }],
     ] },
-  { name: 'No counter at Bengaluru T1: says so', lang: 'en-IN',
-    turns: [
-      ['how many exchange counters at Bengaluru terminal 1', { kind: 'info', has: 'No exchange counter is listed' }],
-    ] },
   // ---- Found by the 20 simulated AI conversations ----
   { name: 'Sim: "దుబాయ్ ఎమిరేట్స్ టెర్మినల్" → Dubai T3', lang: 'te-IN',
     turns: [['దుబాయ్ ఎమిరేట్స్ టెర్మినల్ లో ఉన్నా డబ్బు మార్చాలి', { kind: 'confirm', airport: 'DXB', terminal: 'T3' }]] },
@@ -888,7 +849,7 @@ export const FLOW_CASES = [
   { name: 'Sim: terminal never asked a third time', lang: 'en-IN',
     turns: [['Dubai', { kind: 'ask', expecting: 'terminal' }], ['hmm', { kind: 'ask' }], ['not sure', { kind: 'ask', has: 'tap your terminal' }]] },
   { name: 'Sim: "బ్యాగ్ తీసుకున్నా" while being asked to confirm → straight to the step after bags', lang: 'te-IN',
-    turns: [['బెంగళూరు టెర్మినల్ టూ డబ్బు మార్చాలి', { kind: 'confirm' }], ['బ్యాగ్ తీసుకున్నా', { kind: 'step', mode: 'route', step: 2 }]] },
+    turns: [['లండన్ టెర్మినల్ టూ డబ్బు మార్చాలి', { kind: 'confirm' }], ['బ్యాగ్ తీసుకున్నా', { kind: 'step', mode: 'route', step: 2 }]] },
   { name: 'Sim: "समझ नहीं आ रहा कहाँ हूँ" mid-route → what do you see', lang: 'hi-IN',
     turns: [['सिंगापुर टर्मिनल 4 पर हूँ, पैसे बदलवाने हैं', { kind: 'confirm' }], ['जी हाँ', { step: 0 }],
       ['समझ नहीं आ रहा कहाँ हूँ', { kind: 'ask', expecting: 'stage' }], ['एक बड़ा हॉल है लोग नाम के बोर्ड लेकर खड़े हैं', { kind: 'step', step: 3 }]] },
@@ -977,9 +938,9 @@ export const FLOW_CASES = [
       ['दिल्ली टर्मिनल 3 पैसे बदलने हैं', { kind: 'confirm' }],
       ['रात के 2 बजे हैं, काउंटर खुला है क्या', { kind: 'info', has: 'बैंक का एटीएम' }],
     ] },
-  { name: 'Before/after immigration at Bengaluru T2 (both sides listed)', lang: 'en-IN',
+  { name: 'Before/after immigration at London T2 (both sides listed)', lang: 'en-IN',
     turns: [
-      ['Bengaluru terminal 2 change money', { kind: 'confirm' }],
+      ['London terminal 2 change money', { kind: 'confirm' }],
       ['is the counter before or after immigration', { kind: 'info', has: 'after customs, in the public area' }],
     ] },
   { name: 'Before/after immigration at Delhi T3 (Telugu: not stated → ask the info desk)', lang: 'te-IN',
@@ -1107,7 +1068,57 @@ export async function runSuite(data, rates) {
     const tvx = inrLines(inr, 'DXB', counter('DXB', 'dxb-t3-travelex'))[0];
     check('accepts inr', 'DXB Travelex card: "Official website, 9 Dec 2026" source', tvx.source === 'Official website' && tvx.checked === '2026-12-09', JSON.stringify(tvx));
     check('accepts inr', 'SIN "Travelex (Changi)" matches our Travelex', inrLines(inr, 'SIN', counter('SIN', 'sin-t1-travelex'))[0].source === 'Official Changi store currency list');
-    check('accepts inr', 'Delhi and Bengaluru cards: no INR line (rupees are local)', inrLines(inr, 'DEL', data.airports.DEL.counters[0]).length === 0 && inrLines(inr, 'BLR', data.airports.BLR.counters[0]).length === 0);
+    // ---- London Heathrow (replaced Bengaluru): every terminal × money / SIM / taxi × 3 languages ----
+    {
+      const SAYS = {
+        'en-IN': { ap: 'London terminal', yes: 'yes', exchange: 'change money', sim: 'I need a SIM', taxi: 'I need a taxi' },
+        'hi-IN': { ap: 'लंदन टर्मिनल', yes: 'हाँ', exchange: 'पैसे बदलने हैं', sim: 'सिम चाहिए', taxi: 'टैक्सी चाहिए' },
+        'te-IN': { ap: 'లండన్ టెర్మినల్', yes: 'అవును', exchange: 'డబ్బు మార్చాలి', sim: 'సిమ్ కావాలి', taxi: 'టాక్సీ కావాలి' },
+      };
+      const MUST = {
+        exchange: { 'en-IN': ['Global Exchange', '05:00', 'Before Customs', 'After Customs'], 'hi-IN': ['ग्लोबल एक्सचेंज', '05:00', 'कस्टम्स से पहले', 'कस्टम्स के बाद'], 'te-IN': ['గ్లోబల్ ఎక్స్ఛేంజ్', '05:00', 'కస్టమ్స్‌కు ముందు', 'కస్టమ్స్ తర్వాత'] },
+        sim: { 'en-IN': ['eSIM', '❔', 'Before Customs', 'Sim Local shop'], 'hi-IN': ['eSIM', '❔', 'कस्टम्स से पहले', 'सिम लोकल की दुकान'], 'te-IN': ['eSIM', '❔', 'కస్టమ్స్‌కు ముందు', 'సిమ్ లోకల్ షాప్'] },
+        taxi: { 'en-IN': ['Level 0', 'Taxis signs', '£70–120', '£1.60', 'contactless', 'Uber'], 'hi-IN': ['लेवल 0', 'Taxis', '£70–120', '£1.60', 'कॉन्टैक्टलेस', 'Uber'], 'te-IN': ['లెవల్ 0', 'Taxis', '£70–120', '£1.60', 'కాంటాక్ట్‌లెస్', 'Uber'] },
+      };
+      const APP = { T4: 'Park & Ride Zone A', other: 'Terminal Parking' };
+      for (const lang of Object.keys(SAYS)) for (const t of ['T2', 'T3', 'T4', 'T5']) for (const dest of ['exchange', 'sim', 'taxi']) {
+        const S0 = SAYS[lang];
+        const c = handle(initialState(lang), `${S0.ap} ${t.slice(1)} ${S0[dest]}`, data, rates);
+        const r = handle(c.state, S0.yes, data, rates);
+        const st = r.state;
+        const route = st.mode === 'route' && st.airport === 'LHR' && st.terminal === t && st.dest === dest;
+        const steps = route ? data.airports.LHR[dest === 'exchange' ? 'routes' : dest].routes === undefined
+          ? data.airports.LHR.routes[t] : data.airports.LHR[dest].routes[t] : [];
+        const text = (dest === 'exchange' ? data.airports.LHR.routes[t] : data.airports.LHR[dest].routes[t]).map((id) => data.airports.LHR.steps[id][lang.slice(0, 2)]).join(' ');
+        const must = MUST[dest][lang].concat(dest === 'taxi' && lang === 'en-IN' ? [t === 'T4' ? APP.T4 : APP.other] : []);
+        const missing = must.filter((w) => !text.includes(w));
+        check('london', `[${lang}] LHR ${t} ${dest}: confirm → step-by-step route with the checked facts`, c.reply.kind === 'confirm' && route && r.reply.text.length > 0 && missing.length === 0, `${c.reply.kind} ${st.mode} ${st.airport} ${st.terminal} ${st.dest} missing: ${missing.join(', ')}`);
+      }
+      // T1 is closed: London lists only T2–T5
+      check('london', 'London Heathrow has T2, T3, T4, T5 (no T1), pounds, staff card in English', JSON.stringify(data.airports.LHR.terminals) === '["T2","T3","T4","T5"]' && data.airports.LHR.currency === 'GBP' && data.airports.LHR.staffLanguage === 'en');
+      // Live rates work for pounds: a pound price check gets a verdict
+      { const c = handle(initialState('en-IN'), 'London terminal 3 change money', data, rates); const y = handle(c.state, 'yes', data, rates);
+        const p = handle(y.state, 'They give 70 pounds for 100 dollars', data, rates);
+        check('london', 'Price check in pounds at London (live or sample GBP rate)', p.reply.kind === 'price' && /pound|GBP|£/i.test(p.reply.text), p.reply.kind + ': ' + p.reply.text.slice(0, 120)); }
+      // "Can I change rupees here?" at London: ❔, check at the counter, in 3 languages
+      const RUPEE_Q = { 'en-IN': 'Can I change rupees here?', 'hi-IN': 'क्या यहाँ रुपये बदल सकते हैं?', 'te-IN': 'ఇక్కడ రూపాయలు మార్చవచ్చా?' };
+      const CHECK = { 'en-IN': 'check at the counter', 'hi-IN': 'काउंटर पर पूछें', 'te-IN': 'కౌంటర్ వద్ద అడగండి' };
+      for (const lang of Object.keys(RUPEE_Q)) {
+        const c = handle(initialState(lang), SAYS[lang].ap + ' 3', data, rates);
+        const o = handle(c.state, RUPEE_Q[lang], data, rates);
+        check('london', `[${lang}] "Can I change rupees here?" at London → ❔ not confirmed, check at the counter`, o.reply.text.includes('❔') && o.reply.text.includes(CHECK[lang]), o.reply.text.slice(0, 160));
+      }
+      check('london', 'London counters: Accepts INR? line is ❔ (unconfirmed)', data.airports.LHR.counters.every((c) => inrLines(inr, 'LHR', c).every((l) => l.status === 'unconfirmed')) && inrLines(inr, 'LHR', data.airports.LHR.counters[0]).length === 1);
+      // Bengaluru is no longer listed (its data is kept in data/archive/blr.json)
+      check('london', 'Bengaluru is not in the airport list; its data is kept in the archive', !data.airports.BLR && Object.keys(data.airports).join(',') === 'DXB,LHR,DEL,SIN,BKK' && existsSync(new URL('../public/data/archive/blr.json', import.meta.url)));
+      for (const lang of ['en-IN', 'hi-IN', 'te-IN']) {
+        const o = handle(initialState(lang), { 'en-IN': 'Bengaluru', 'hi-IN': 'बेंगलुरु', 'te-IN': 'బెంగళూరు' }[lang], data, rates);
+        check('london', `[${lang}] saying "Bengaluru" no longer picks an airport`, !o.state.airport, String(o.state.airport));
+        const q = handle(initialState(lang), { 'en-IN': 'I need to change money', 'hi-IN': 'पैसे बदलने हैं', 'te-IN': 'డబ్బు మార్చాలి' }[lang], data, rates).reply.text;
+        check('london', `[${lang}] the airport question names London Heathrow, not Bengaluru`, /London Heathrow|लंदन हीथ्रो|లండన్ హీత్రో/.test(q) && !/Bengaluru|बेंगलुरु|బెంగళూరు/.test(q), q.slice(0, 140));
+      }
+    }
+    check('accepts inr', 'Delhi cards: no INR line (rupees are local)', inrLines(inr, 'DEL', data.airports.DEL.counters[0]).length === 0);
     check('accepts inr', 'no file → nothing claimed', inrLines(null, 'BKK', counter('BKK', 'bkk-basement')).length === 0);
     for (const l of ['en', 'hi', 'te']) check('accepts inr', `labels in ${l}: ✅ ⚠️ ❌ ❔`, ['yes', 'one_way', 'no', 'unconfirmed'].every((k) => inrLabel(inr, k, l).text.length > 3));
     const raw = JSON.stringify(inr);
@@ -1168,7 +1179,7 @@ export async function runSuite(data, rates) {
       const hasRouteFor = (d) => !!(a.routes && Object.values(a.routes).some((r) => r && (r.dest === d || (r[d] !== undefined))));
       check('language', `[${lang}] ${code} ${t}: every FAQ shown gets a real answer (${shown.length} shown)`, bad.length === 0 && shown.length >= 6, bad.join(' | '));
       const sim = say(lang, 'faq').q[3], taxi = say(lang, 'faq').q[4];
-      check('language', `[${lang}] ${code} ${t}: SIM and taxi FAQs shown only where there is a route`, (code === 'DXB') === shown.includes(sim) && (code === 'DXB') === shown.includes(taxi), shown.join(' | '));
+      check('language', `[${lang}] ${code} ${t}: SIM and taxi FAQs shown only where there is a route`, ['DXB', 'LHR'].includes(code) === shown.includes(sim) && ['DXB', 'LHR'].includes(code) === shown.includes(taxi), shown.join(' | '));
     }
     // The first message's greeting, exact in all 3 languages; spoken as "Jes-tiny", shown unchanged
     for (const [l, want] of [['en-IN', 'Hello! Welcome to JesTiny Arrival Guide.'], ['hi-IN', 'नमस्ते! JesTiny Arrival Guide में आपका स्वागत है।'], ['te-IN', 'నమస్కారం! JesTiny Arrival Guide కి స్వాగతం.']]) {
@@ -1242,8 +1253,8 @@ export async function runSuite(data, rates) {
           L.changeAirportAsk('X').includes('X') && L.airportChanged('Dubai', 'DXB').includes('Dubai') && L.airportChanged('Dubai', 'DXB').includes('(DXB)'));
         let st = handle(initialState(l), 'dubai terminal 3', data, rates, { keepLang: true }).state;
         st = handle(st, 'change money', data, rates, { keepLang: true }).state;
-        const o = handle(st, data.airports.BLR.name.en, data, rates, { keepLang: true });
-        check('ux', `[${l}] Yes switches airport like the existing change (asks for the terminal)`, o.state.airport === 'BLR' && !o.state.terminal && o.state.lang === l);
+        const o = handle(st, data.airports.LHR.name.en, data, rates, { keepLang: true });
+        check('ux', `[${l}] Yes switches airport like the existing change (asks for the terminal)`, o.state.airport === 'LHR' && !o.state.terminal && o.state.lang === l);
       }
       check('ux', 'English airport question reads as given', ui('en-IN').changeAirportAsk('Dubai') === 'Do you want to change the airport to Dubai?' && ui('en-IN').airportChanged('Dubai', 'DXB') === 'Airport changed to Dubai (DXB)' && ui('en-IN').selectAirport === 'Select the airport');
     }

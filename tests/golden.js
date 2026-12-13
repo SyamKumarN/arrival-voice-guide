@@ -28,7 +28,7 @@ const fairOk = (value) => (r) => r.kind === 'amount' && r.text.includes(value);
 // a rate question asked before the airport is answered once the airport is said.
 const TRIPS = [
   ['DXB', [1, 2, 3], { en: 'I want to go to Burj Khalifa from Dubai airport', hi: 'मुझे दुबई एयरपोर्ट से बुर्ज खलीफा जाना है', te: 'దుబాయ్ ఎయిర్‌పోర్ట్ నుండి బుర్జ్ ఖలీఫాకి వెళ్ళాలి' }, { en: 'Dubai', hi: 'दुबई', te: 'దుబాయ్' }],
-  ['BLR', [1, 2], { en: 'I want to go to Electronic City from Bangalore airport', hi: 'मुझे बेंगलुरु एयरपोर्ट से इलेक्ट्रॉनिक सिटी जाना है', te: 'బెంగళూరు ఎయిర్‌పోర్ట్ నుండి ఎలక్ట్రానిక్ సిటీకి వెళ్ళాలి' }, { en: 'Bangalore', hi: 'बेंगलुरु', te: 'బెంగళూరు' }],
+  ['LHR', [2, 3, 4, 5], { en: 'I want to go to central London from London airport', hi: 'मुझे लंदन एयरपोर्ट से सेंट्रल लंदन जाना है', te: 'లండన్ ఎయిర్‌పోర్ట్ నుండి సెంట్రల్ లండన్‌కి వెళ్ళాలి' }, { en: 'London', hi: 'लंदन', te: 'లండన్' }],
   ['DEL', [1, 3], { en: 'I want to go to Connaught Place from Delhi airport', hi: 'मुझे दिल्ली एयरपोर्ट से कनॉट प्लेस जाना है', te: 'ఢిల్లీ ఎయిర్‌పోర్ట్ నుండి కన్నాట్ ప్లేస్‌కి వెళ్ళాలి' }, { en: 'Delhi', hi: 'दिल्ली', te: 'ఢిల్లీ' }],
   ['SIN', [1, 2, 3, 4], { en: 'I want to go to Marina Bay from Singapore airport', hi: 'मुझे सिंगापुर एयरपोर्ट से मरीना बे जाना है', te: 'సింగపూర్ ఎయిర్‌పోర్ట్ నుండి మరీనా బేకి వెళ్ళాలి' }, { en: 'Singapore', hi: 'सिंगापुर', te: 'సింగపూర్' }],
   ['BKK', [], { en: 'I want to go to Sukhumvit from Bangkok airport', hi: 'मुझे बैंकॉक एयरपोर्ट से सुखुमवित जाना है', te: 'బ్యాంకాక్ ఎయిర్‌పోర్ట్ నుండి సుఖుమ్విత్‌కి వెళ్ళాలి' }, { en: 'Bangkok', hi: 'बैंकॉक', te: 'బ్యాంకాక్' }],
@@ -363,8 +363,8 @@ export const GOLDEN = [
   // ---- "Immigration": the arrival order, then what they need (all five airports) ----
   { id: 171, about: 'Immigration at Dubai T3 → the order, then the need question', setup: DXB3,
     q: { en: 'I am at immigration', hi: 'मैं इमिग्रेशन पर हूँ', te: 'నేను ఇమ్మిగ్రేషన్ దగ్గర ఉన్నాను' }, ok: immOk('DXB') },
-  { id: 172, about: 'Immigration at Bengaluru T2 (Hinglish / Tenglish)', setup: { en: ['Bangalore terminal 2'], hi: ['बेंगलुरु टर्मिनल 2'], te: ['బెంగళూరు టెర్మినల్ 2'] },
-    q: { en: 'I want to pass immigration', hi: 'immigration kahan hai', te: 'immigration ekkada' }, ok: immOk('BLR') },
+  { id: 172, about: 'Immigration at London T2 (Hinglish / Tenglish)', setup: { en: ['London terminal 2'], hi: ['लंदन टर्मिनल 2'], te: ['లండన్ టెర్మినల్ 2'] },
+    q: { en: 'I want to pass immigration', hi: 'immigration kahan hai', te: 'immigration ekkada' }, ok: immOk('LHR') },
   { id: 173, about: 'Immigration at Delhi T3', setup: { en: ['Delhi terminal 3'], hi: ['दिल्ली टर्मिनल 3'], te: ['ఢిల్లీ టెర్మినల్ 3'] },
     q: { en: 'where is immigration', hi: 'इमिग्रेशन कहाँ है', te: 'ఇమ్మిగ్రేషన్ ఎక్కడ' }, ok: immOk('DEL') },
   { id: 174, about: 'Immigration at Singapore T1, with the speech slip "pasta immigration"', setup: { en: ['Singapore terminal 1'], hi: ['सिंगापुर टर्मिनल 1'], te: ['సింగపూర్ టెర్మినల్ 1'] },
@@ -418,7 +418,7 @@ export const GOLDEN = [
     ok: (r) => ['price', 'amount'].includes(r.kind) },
   { id: 194, about: 'Stress #45: "Naaku 5000 Indian rupees ki Thai baht entha vasthundi?" → Telugu fair amount', setup: { en: ['Bangkok'], hi: ['Bangkok'], te: ['Bangkok'] },
     q: { en: 'How much Thai baht for 5000 Indian rupees?', hi: '5000 rupees ke kitne baht milenge?', te: 'Naaku 5000 Indian rupees ki Thai baht entha vasthundi?' }, ok: fairOk('1,846') },
-  { id: 195, about: 'Stress #662: "Currency exchange rate entha undi dollar ki?" → Telugu rate', setup: { en: ['Bangalore terminal 2'], hi: ['Bangalore terminal 2'], te: ['Bangalore terminal 2'] },
+  { id: 195, about: 'Stress #662: "Currency exchange rate entha undi dollar ki?" → Telugu rate', setup: { en: ['Delhi terminal 3'], hi: ['Delhi terminal 3'], te: ['Delhi terminal 3'] },
     q: { en: 'What is the dollar rate?', hi: 'dollar ka rate kya hai', te: 'Currency exchange rate entha undi dollar ki?' }, ok: (r) => rateOk(r, '92.35') },
   { id: 196, about: 'Telugu in English letters with naaku / kavali / ekkada / cheppu → the SIM route in Telugu', setup: { en: ['Dubai terminal 3'], hi: ['Dubai terminal 3'], te: ['Dubai terminal 3'] },
     q: { en: 'I need a SIM, where is it?', hi: 'Mujhe SIM chahiye, kahan hai batao', te: 'Naaku SIM kavali, ekkada undi cheppu' }, ok: (r, s) => isRoute(s) && s.dest === 'sim' },
@@ -455,7 +455,7 @@ export const GOLDEN = [
     q: { en: 'Can I bring alcohol with me?', hi: 'क्या मैं यहाँ से शराब ले जा सकता हूँ?', te: 'మద్యం తీసుకెళ్ళవచ్చా?' }, ok: customsOk },
 
   // ---- Stress test fix 6: unsure of the terminal → never pick one; the signs, screens or staff (real failed rows) ----
-  { id: 207, about: 'Stress #731: "Terminal 1 ya 2, confused" → no terminal chosen', setup: { en: ['Bengaluru'], hi: ['Bengaluru'], te: ['Bengaluru'] },
+  { id: 207, about: 'Stress #731: "Terminal 1 ya 2, confused" → no terminal chosen', setup: { en: ['London'], hi: ['London'], te: ['London'] },
     q: { en: 'Terminal 1 or 2, I am confused', hi: 'Terminal 1 ya 2, main confuse ho gaya', te: 'టెర్మినల్ 1 లేదా 2, నాకు తెలియదు' }, ok: termUnsureOk },
   { id: 208, about: 'Stress #550/#549/#115: "I don\'t know my terminal" → no terminal chosen, signs or staff', setup: SIN_PLACE,
     q: { en: "I don't know my terminal, I just got off the plane", hi: 'मुझे टर्मिनल नहीं पता, क्या करूँ?', te: 'Nenu Changi lo unna, terminal number teliyadu.' }, ok: termUnsureOk },

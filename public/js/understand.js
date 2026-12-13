@@ -18,7 +18,7 @@ export const INTENTS = [
   'ask_staff', 'no_staff', 'app_help', 'lost', 'next', 'repeat', 'back', 'cant_find', 'start_over',
   'yes', 'no', 'toilet', 'food', 'prayer_room', 'lounge', 'shops', 'missing_bag', 'none',
 ];
-export const AIRPORT_CODES = ['DXB', 'BLR', 'DEL', 'SIN', 'BKK'];
+export const AIRPORT_CODES = ['DXB', 'LHR', 'DEL', 'SIN', 'BKK'];
 export const TERMINALS = ['T1', 'T2', 'T3', 'T4', 'MAIN'];
 export const CURRENCY_CODES = ['USD', 'AED', 'INR', 'THB', 'SGD', 'EUR', 'GBP'];
 export const STAGES = ['immigration', 'baggage', 'customs', 'arrivals'];
@@ -194,7 +194,7 @@ export function formToParsed(form, rules, state = null) {
   return p;
 }
 
-const AIRPORT_WORD = { DXB: 'dubai', BLR: 'bengaluru', DEL: 'delhi', SIN: 'singapore', BKK: 'bangkok' };
+const AIRPORT_WORD = { DXB: 'dubai', LHR: 'london', DEL: 'delhi', SIN: 'singapore', BKK: 'bangkok' };
 const CURRENCY_WORD = { USD: 'dollars', AED: 'dirhams', INR: 'rupees', THB: 'baht', SGD: 'sgd', EUR: 'euros', GBP: 'pounds' };
 const INTENT_WORDS = {
   next_step: 'next', step_done: 'done', list_counters: 'which exchange counters are here',

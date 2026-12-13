@@ -124,6 +124,22 @@
      "checked": "2026-12-09"
     }
    ]
+  },
+  "LHR": {
+   "show_no_confirmed_tip": true,
+   "counters": [
+    {
+     "name": "Global Exchange",
+     "inr": "unconfirmed",
+     "source": "Global Exchange and Heathrow currency exchange pages",
+     "checked": "2026-12-13"
+    }
+   ],
+   "note": {
+    "en": "❔ Global Exchange: not confirmed yet, check at the counter.",
+    "hi": "❔ ग्लोबल एक्सचेंज: अभी पक्का नहीं, काउंटर पर पूछें।",
+    "te": "❔ గ్లోబల్ ఎక్స్ఛేంజ్: ఇంకా నిర్ధారించలేదు, కౌంటర్ వద్ద అడగండి."
+   }
   }
  }
 }

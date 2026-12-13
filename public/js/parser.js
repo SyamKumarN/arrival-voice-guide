@@ -10,7 +10,7 @@ const AIRPORTS = {
   DXB: ['dubai', 'dubai airport', 'dxb', 'दुबई', 'दुबाई', 'दुबइ', 'దుబాయ్', 'దుబాయి', 'డుబాయ్'],
   BKK: ['bangkok', 'bkk', 'suvarnabhumi', 'suvarnabhoomi', 'बैंकॉक', 'बैंकाक', 'बैंकोक', 'सुवर्णभूमि', 'బ్యాంకాక్', 'బాంకాక్', 'సువర్ణభూమి'],
   SIN: ['singapore', 'changi', 'sin', 'सिंगापुर', 'सिंगापोर', 'चांगी', 'సింగపూర్', 'చాంగి'],
-  BLR: ['bengaluru', 'bangalore', 'bengalooru', 'blr', 'kempegowda', 'बेंगलुरु', 'बेंगलुरू', 'बैंगलोर', 'बंगलौर', 'बेंगलूरु', 'బెంగళూరు', 'బెంగుళూరు', 'బెంగుళూర్', 'బెంగళూర్'],
+  LHR: ['london heathrow', 'london', 'heathrow', 'lhr', 'लंदन', 'हीथ्रो', 'लन्दन', 'లండన్', 'హీత్రో', 'హీత్రూ'],
   DEL: ['delhi', 'new delhi', 'dilli', 'del', 'igi', 'indira gandhi', 'दिल्ली', 'डेल्ही', 'ఢిల్లీ', 'డిల్లీ', 'దిల్లీ'],
 };
 
@@ -18,12 +18,12 @@ const AIRPORTS = {
 const TERMINAL_WORDS = ['terminal', 'terminals', 'termnal', 'tarminal', 't', 'टर्मिनल', 'टरमिनल', 'टर्मिनस', 'టెర్మినల్', 'టర్మినల్'];
 // Numbers that can follow "terminal"
 const TERMINAL_NUMBERS = {
-  1: 1, 2: 2, 3: 3, 4: 4, '1ord': 1, '2ord': 2, '3ord': 3, '4ord': 4,
-  one: 1, two: 2, three: 3, four: 4,
-  'वन': 1, 'टू': 2, 'थ्री': 3, 'फोर': 4, 'వన్': 1, 'టూ': 2, 'త్రీ': 3, 'ఫోర్': 4,
-  ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4,
-  'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4,
-  'ఒకటి': 1, 'ఒకటో': 1, 'రెండు': 2, 'రెండో': 2, 'మూడు': 3, 'మూడో': 3, 'నాలుగు': 4, 'నాలుగో': 4,
+  1: 1, 2: 2, 3: 3, 4: 4, 5: 5, '1ord': 1, '2ord': 2, '3ord': 3, '4ord': 4, '5ord': 5,
+  one: 1, two: 2, three: 3, four: 4, five: 5,
+  'वन': 1, 'टू': 2, 'थ्री': 3, 'फोर': 4, 'फाइव': 5, 'फ़ाइव': 5, 'వన్': 1, 'టూ': 2, 'త్రీ': 3, 'ఫోర్': 4, 'ఫైవ్': 5,
+  ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5,
+  'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पाँच': 5, 'पांच': 5,
+  'ఒకటి': 1, 'ఒకటో': 1, 'రెండు': 2, 'రెండో': 2, 'మూడు': 3, 'మూడో': 3, 'నాలుగు': 4, 'నాలుగో': 4, 'ఐదు': 5, 'ఐదో': 5,
   // Spoken variants the recogniser returns on phones
   'ఒకట్': 1, 'ఒన్': 1, 'రెండ్': 2, 'మూడ్': 3, 'మూడొ': 3, 'మూడవ': 3, 'నాల్గు': 4, 'నాల్గో': 4,
   'फ़ोर': 4, 'थ्रि': 3, 'तिन': 3, won: 1, to: 2, too: 2, tree: 3,
@@ -42,7 +42,7 @@ function terminalNumber(tok) {
 }
 // Ordinals said before "terminal": "teesra terminal", "third terminal"
 const ORDINALS = {
-  first: 1, second: 2, third: 3, fourth: 4, '1ord': 1, '2ord': 2, '3ord': 3, '4ord': 4,
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, '1ord': 1, '2ord': 2, '3ord': 3, '4ord': 4, '5ord': 5,
   pehla: 1, pahla: 1, pehle: 1, dusra: 2, doosra: 2, dusre: 2, teesra: 3, tisra: 3, teesre: 3, chautha: 4,
   'पहला': 1, 'पहले': 1, 'दूसरा': 2, 'दूसरे': 2, 'तीसरा': 3, 'तीसरे': 3, 'चौथा': 4, 'चौथे': 4,
   'మొదటి': 1, 'రెండో': 2, 'రెండవ': 2, 'మూడో': 3, 'మూడవ': 3, 'నాలుగో': 4, 'నాలుగవ': 4, 'మూడ్': 3, 'ఒకటో': 1, 'ఒకటవ': 1,
@@ -287,7 +287,7 @@ const HOTEL_BOOK = ['book', 'booking', 'near the airport', 'near airport', 'room
 // Arrival phrasing: a named airport is where they are
 const HERE_WORDS = ['landed', 'i am at', 'im at', 'i am in', 'im in', 'arrived', 'reached', 'here at', 'pe hoon', 'par hoon', 'mein hoon', 'me hu',
   'utra', 'utri', 'पर हूँ', 'पे हूँ', 'में हूँ', 'पहुँच', 'उतरा', 'उतरी', 'ఉన్నాను', 'ఉన్నా', 'దిగాను', 'చేరుకున్నా', 'వచ్చాను'];
-// "From Bangalore airport" / "एयरपोर्ट से" / "ఎయిర్‌పోర్ట్ నుండి": the airport they are at
+// "From London airport" / "एयरपोर्ट से" / "ఎయిర్‌పోర్ట్ నుండి": the airport they are at
 const FROM_HERE = ['from', 'airport se', 'एयरपोर्ट से', 'हवाई अड्डे से', 'నుండి', 'నుంచి'];
 // Questions that only mention a city (weather, hotels, onward travel…): not where they are
 const MENTION_CUES = ['weather', 'temperature', 'forecast', 'rain', 'mausam', 'मौसम', 'వాతావరణం', 'వర్షం', 'restaurant', 'best',
@@ -402,15 +402,15 @@ const ORD_SUFFIX = ['st', 'nd', 'rd', 'th', 'వ', 'వది', 'ో', 'రా',
 function joinOrdinals(tokens) {
   const out = [];
   for (let i = 0; i < tokens.length; i++) {
-    if (/^[1-4]$/.test(tokens[i]) && ORD_SUFFIX.includes(tokens[i + 1])) { out.push(tokens[i] + 'ord'); i++; }
+    if (/^[1-5]$/.test(tokens[i]) && ORD_SUFFIX.includes(tokens[i + 1])) { out.push(tokens[i] + 'ord'); i++; }
     else out.push(tokens[i]);
   }
   return out;
 }
 // "T" said as a letter: "టీ త్రీ", "టి 3", "टी 3", "टी थ्री", "t three"
 const T_LETTERS = ['t', 'టీ', 'టి', 'टी'];
-const T_NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, 'వన్': 1, 'టూ': 2, 'త్రీ': 3, 'ఫోర్': 4, 'वन': 1, 'टू': 2, 'थ्री': 3, 'फोर': 4, 'फ़ोर': 4 };
-const tAfter = (tok) => (/^[1-4]$/.test(tok || '') ? Number(tok) : T_NUMBER_WORDS[tok] || null);
+const T_NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, 'వన్': 1, 'టూ': 2, 'త్రీ': 3, 'ఫోర్': 4, 'वन': 1, 'टू': 2, 'थ्री': 3, 'फोर': 4, 'फ़ोर': 4, five: 5, 'ఫైవ్': 5, 'फाइव': 5 };
+const tAfter = (tok) => (/^[1-5]$/.test(tok || '') ? Number(tok) : T_NUMBER_WORDS[tok] || null);
 
 // Filler words dropped before understanding ("umm", "uh", "like", "matlab", "ante"); the traveller's own words are still shown
 const FILLERS = new Set(['um', 'umm', 'ummm', 'uh', 'uhh', 'uhm', 'hmm', 'erm', 'like', 'matlab', 'मतलब', 'ante', 'అంటే']);
@@ -606,7 +606,7 @@ export function parse(raw, ctx = {}) {
   }
   if (!terminal) {
     // Joined: "terminal3", "టెర్మినల్3"
-    const j = p.norm.match(/(?:terminal|टर्मिनल|టెర్మినల్|టర్మినల్)([1-4])(?!\d)/);
+    const j = p.norm.match(/(?:terminal|टर्मिनल|టెర్మినల్|టర్మినల్)([1-5])(?!\d)/);
     if (j) terminal = 'T' + j[1];
   }
   if (!terminal) {
@@ -615,7 +615,7 @@ export function parse(raw, ctx = {}) {
     if (m && TERMINAL_NUMBERS[m[1]]) terminal = 'T' + TERMINAL_NUMBERS[m[1]];
   }
   // "Dubai 3వది" / "Dubai 3rd": an ordinal digit right with the airport name means the terminal
-  if (!terminal && airport) { const o = tokens.find((t) => /^[1-4]ord$/.test(t)); if (o) terminal = 'T' + o[0]; }
+  if (!terminal && airport) { const o = tokens.find((t) => /^[1-5]ord$/.test(t)); if (o) terminal = 'T' + o[0]; }
   // "Emirates terminal" is Dubai T3; "flydubai" is mostly T2
   if (!terminal && (airport === 'DXB' || ctx.airport === 'DXB' || hasAny(p, ['emirates', 'एमिरेट्स', 'ఎమిరేట్స్']))) {
     if (hasAny(p, ['emirates', 'एमिरेट्स', 'ఎమిరేట్స్'])) { terminal = 'T3'; airport = airport || (ctx.airport ? null : 'DXB'); }
@@ -757,8 +757,8 @@ export function parse(raw, ctx = {}) {
   let transfer = null;
   {
     const nums = [];
-    tokens.forEach((t, k) => { const m = t.match(/^(?:t|terminal|टर्मिनल|టెర్మినల్)?([1-4])$/); if (m) nums.push({ n: m[1], k }); });
-    const termWord = tokens.some((t) => TERMINAL_WORDS.includes(t) || /^(t[1-4]|टर्मिनल|టెర్మినల్|టర్మినల్|terminal)/.test(t));
+    tokens.forEach((t, k) => { const m = t.match(/^(?:t|terminal|टर्मिनल|టెర్మినల్)?([1-5])$/); if (m) nums.push({ n: m[1], k }); });
+    const termWord = tokens.some((t) => TERMINAL_WORDS.includes(t) || /^(t[1-5]|टर्मिनल|టెర్మినల్|టర్మినల్|terminal)/.test(t));
     const distinct = [...new Set(nums.map((x) => x.n))];
     const explicit = hasAny(p, ['change terminal', 'switch terminal', 'transfer to terminal', 'other terminal', 'another terminal', 'terminal transfer',
       'टर्मिनल बदल', 'दूसरे टर्मिनल', 'వేరే టెర్మినల్', 'టెర్మినల్ మార్చ']);
@@ -809,7 +809,7 @@ export function parse(raw, ctx = {}) {
   // Weather questions are out of scope (the AI may add a short checked answer)
   if (!topic && !intent && hasAny(p, ['weather', 'temperature', 'forecast', 'mausam', 'मौसम', 'వాతావరణం'])) topic = 'outofscope';
   // A city named inside such a question isn't where they are: keep the current place
-  // ("from Bangalore airport" / "एयरपोर्ट से" / "ఎయిర్‌పోర్ట్ నుండి" is where they are)
+  // ("from London airport" / "एयरपोर्ट से" / "ఎయిర్‌పోర్ట్ నుండి" is where they are)
   if (airport && !terminal && !hasAny(p, HERE_WORDS) && !hasAny(p, FROM_HERE) &&
       (['onward', 'destination', 'hotelbook', 'outofscope', 'visa', 'customs'].includes(topic) || hasAny(p, MENTION_CUES)) && !['bestvalue', 'taxivalue', 'termtransfer'].includes(topic)) airport = null;
   const priceFollow = hasAny(p, PRICE_FOLLOW);

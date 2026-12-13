@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-29a",
+  "version": "2026-12-13a",
   "airports": {
     "DXB": {
       "name": {
@@ -327,153 +327,451 @@
         "te": "ఎమిరేట్స్ టెర్మినల్ 3, ఫ్లైదుబాయ్ ఎక్కువగా టెర్మినల్ 2, మిగతా చాలా ఎయిర్‌లైన్స్ టెర్మినల్ 1 వాడతాయి."
       }
     },
-    "BLR": {
+    "LHR": {
       "name": {
-        "en": "Bengaluru",
-        "hi": "बेंगलुरु",
-        "te": "బెంగళూరు"
+        "en": "London Heathrow",
+        "hi": "लंदन हीथ्रो",
+        "te": "లండన్ హీత్రో"
       },
-      "currency": "INR",
-      "staffLanguage": "hi",
-      "lastChecked": "2026-10",
+      "currency": "GBP",
       "terminals": [
-        "T1",
-        "T2"
+        "T2",
+        "T3",
+        "T4",
+        "T5"
       ],
       "counters": [
         {
-          "id": "blr-t2-forecourt",
+          "id": "lhr-t2-before",
           "terminal": "T2",
           "name": {
-            "en": "Thomas Cook",
-            "hi": "थॉमस कुक",
-            "te": "థామస్ కుక్"
-          },
-          "side": "landside",
-          "quality": "unknown",
-          "location": {
-            "en": "Level 0, Arrival Forecourt, just outside the exit",
-            "hi": "लेवल 0, अराइवल फ़ोरकोर्ट, एग्ज़िट के ठीक बाहर",
-            "te": "లెవల్ 0, అరైవల్ ఫోర్‌కోర్ట్, ఎగ్జిట్ బయటే"
-          },
-          "open24": true
-        },
-        {
-          "id": "blr-t2-customs",
-          "terminal": "T2",
-          "name": {
-            "en": "Thomas Cook",
-            "hi": "थॉमस कुक",
-            "te": "థామస్ కుక్"
+            "en": "Global Exchange",
+            "hi": "ग्लोबल एक्सचेंज",
+            "te": "గ్లోబల్ ఎక్స్ఛేంజ్"
           },
           "side": "airside",
           "quality": "unknown",
           "location": {
-            "en": "Level 0, next to Indian Customs, before the exit",
-            "hi": "लेवल 0, इंडियन कस्टम्स के पास, एग्ज़िट से पहले",
-            "te": "లెవల్ 0, ఇండియన్ కస్టమ్స్ పక్కన, ఎగ్జిట్ ముందు"
+            "en": "In the baggage claim area, opposite carousels 9 and 10",
+            "hi": "बैगेज क्लेम एरिया में, कैरोसेल 9 और 10 के सामने",
+            "te": "బ్యాగేజ్ క్లెయిమ్ ఏరియాలో, 9, 10 నంబర్ కరౌసెల్‌ల ఎదురుగా"
+          }
+        },
+        {
+          "id": "lhr-t2-after",
+          "terminal": "T2",
+          "name": {
+            "en": "Global Exchange",
+            "hi": "ग्लोबल एक्सचेंज",
+            "te": "గ్లోబల్ ఎక్స్ఛేంజ్"
           },
-          "open24": true
+          "side": "landside",
+          "quality": "unknown",
+          "location": {
+            "en": "In the Arrivals hall, on the right, opposite Boots",
+            "hi": "अराइवल्स हॉल में दाईं ओर, बूट्स के सामने",
+            "te": "అరైవల్స్ హాల్‌లో కుడి వైపు, బూట్స్ ఎదురుగా"
+          }
+        },
+        {
+          "id": "lhr-t3-before",
+          "terminal": "T3",
+          "name": {
+            "en": "Global Exchange",
+            "hi": "ग्लोबल एक्सचेंज",
+            "te": "గ్లోబల్ ఎక్స్ఛేంజ్"
+          },
+          "side": "airside",
+          "quality": "unknown",
+          "location": {
+            "en": "In the baggage claim area, opposite carousel 6",
+            "hi": "बैगेज क्लेम एरिया में, कैरोसेल 6 के सामने",
+            "te": "బ్యాగేజ్ క్లెయిమ్ ఏరియాలో, 6 నంబర్ కరౌసెల్ ఎదురుగా"
+          }
+        },
+        {
+          "id": "lhr-t3-after",
+          "terminal": "T3",
+          "name": {
+            "en": "Global Exchange",
+            "hi": "ग्लोबल एक्सचेंज",
+            "te": "గ్లోబల్ ఎక్స్ఛేంజ్"
+          },
+          "side": "landside",
+          "quality": "unknown",
+          "location": {
+            "en": "In the Arrivals hall, to the left of Marks and Spencer",
+            "hi": "अराइवल्स हॉल में, मार्क्स एंड स्पेंसर के बाईं ओर",
+            "te": "అరైవల్స్ హాల్‌లో, మార్క్స్ అండ్ స్పెన్సర్‌కు ఎడమ వైపు"
+          }
+        },
+        {
+          "id": "lhr-t4-before",
+          "terminal": "T4",
+          "name": {
+            "en": "Global Exchange",
+            "hi": "ग्लोबल एक्सचेंज",
+            "te": "గ్లోబల్ ఎక్స్ఛేంజ్"
+          },
+          "side": "airside",
+          "quality": "unknown",
+          "location": {
+            "en": "Opposite passport control, just after border control",
+            "hi": "बॉर्डर कंट्रोल के ठीक बाद, पासपोर्ट कंट्रोल के सामने",
+            "te": "బార్డర్ కంట్రోల్ దాటగానే, పాస్‌పోర్ట్ కంట్రోల్ ఎదురుగా"
+          }
+        },
+        {
+          "id": "lhr-t4-after",
+          "terminal": "T4",
+          "name": {
+            "en": "Global Exchange",
+            "hi": "ग्लोबल एक्सचेंज",
+            "te": "గ్లోబల్ ఎక్స్ఛేంజ్"
+          },
+          "side": "landside",
+          "quality": "unknown",
+          "location": {
+            "en": "In the Arrivals hall, next to Costa",
+            "hi": "अराइवल्स हॉल में, कोस्टा के बगल में",
+            "te": "అరైవల్స్ హాల్‌లో, కోస్టా పక్కన"
+          }
+        },
+        {
+          "id": "lhr-t5-before",
+          "terminal": "T5",
+          "name": {
+            "en": "Global Exchange",
+            "hi": "ग्लोबल एक्सचेंज",
+            "te": "గ్లోబల్ ఎక్స్ఛేంజ్"
+          },
+          "side": "airside",
+          "quality": "unknown",
+          "location": {
+            "en": "Opposite baggage belts 7 and 8 (another counter is after Border Force, before the baggage hall, on the first floor)",
+            "hi": "बैगेज बेल्ट 7 और 8 के सामने (एक और काउंटर बॉर्डर फ़ोर्स के बाद, बैगेज हॉल से पहले, पहली मंज़िल पर है)",
+            "te": "7, 8 నంబర్ బ్యాగేజ్ బెల్ట్‌ల ఎదురుగా (ఇంకో కౌంటర్ బార్డర్ ఫోర్స్ దాటాక, బ్యాగేజ్ హాల్‌కు ముందు, మొదటి అంతస్తులో ఉంది)"
+          }
+        },
+        {
+          "id": "lhr-t5-after",
+          "terminal": "T5",
+          "name": {
+            "en": "Global Exchange",
+            "hi": "ग्लोबल एक्सचेंज",
+            "te": "గ్లోబల్ ఎక్స్ఛేంజ్"
+          },
+          "side": "landside",
+          "quality": "unknown",
+          "location": {
+            "en": "In the Arrivals hall, just after the baggage claim area",
+            "hi": "अराइवल्स हॉल में, बैगेज क्लेम एरिया के ठीक बाद",
+            "te": "అరైవల్స్ హాల్‌లో, బ్యాగేజ్ క్లెయిమ్ ఏరియా దాటగానే"
+          }
         }
       ],
       "steps": {
-        "immigration": {
-          "en": "Follow the Arrivals signs to Immigration.",
-          "hi": "अराइवल्स के बोर्ड देखते हुए इमिग्रेशन तक जाइए।",
-          "te": "అరైవల్స్ బోర్డులు చూస్తూ ఇమ్మిగ్రేషన్ వరకు వెళ్ళండి.",
+        "lhr_arrivals": {
+          "en": "Follow the Arrivals signs through passport control to the baggage hall.",
+          "hi": "अराइवल्स के बोर्ड देखते हुए पासपोर्ट कंट्रोल से होकर बैगेज हॉल तक जाइए।",
+          "te": "అరైవల్స్ బోర్డులు చూస్తూ పాస్‌పోర్ట్ కంట్రోల్ దాటి బ్యాగేజ్ హాల్‌కి వెళ్ళండి.",
           "stage": "immigration"
         },
-        "bags": {
-          "en": "After Immigration, go to Baggage Claim on Level 0 and collect your bags from belts 1 to 8.",
-          "hi": "इमिग्रेशन के बाद लेवल 0 पर बैगेज क्लेम जाइए और बेल्ट 1 से 8 पर अपना सामान लीजिए।",
-          "te": "ఇమ్మిగ్రేషన్ తర్వాత లెవల్ 0లో బ్యాగేజ్ క్లెయిమ్‌కి వెళ్ళి, 1 నుంచి 8 నంబర్ బెల్ట్‌ల దగ్గర మీ బ్యాగులు తీసుకోండి.",
-          "stage": "baggage"
-        },
-        "customs": {
-          "en": "Clear Customs. A Thomas Cook counter is right next to Indian Customs, before you exit.",
-          "hi": "कस्टम्स पार कीजिए। इंडियन कस्टम्स के ठीक पास, एग्ज़िट से पहले, थॉमस कुक का काउंटर है।",
-          "te": "కస్టమ్స్ దాటండి. ఇండియన్ కస్టమ్స్ పక్కనే, ఎగ్జిట్ ముందు, థామస్ కుక్ కౌంటర్ ఉంది.",
+        "lhr_customs": {
+          "en": "Collect your bags and walk out through Customs into the Arrivals hall.",
+          "hi": "सामान लेकर कस्टम्स से होकर बाहर अराइवल्स हॉल में आइए।",
+          "te": "బ్యాగులు తీసుకుని కస్టమ్స్ దాటి బయట అరైవల్స్ హాల్‌లోకి రండి.",
           "stage": "customs"
         },
-        "counter": {
-          "en": "Leave through Exit Gate 1 or Exit Gate 4. Another Thomas Cook counter is in the Arrival Forecourt, just outside. Both are open 24 hours.",
-          "hi": "एग्ज़िट गेट 1 या एग्ज़िट गेट 4 से बाहर निकलिए। ठीक बाहर अराइवल फ़ोरकोर्ट में थॉमस कुक का एक और काउंटर है। दोनों 24 घंटे खुले रहते हैं।",
-          "te": "ఎగ్జిట్ గేట్ 1 లేదా ఎగ్జిట్ గేట్ 4 నుంచి బయటకు రండి. బయటే అరైవల్ ఫోర్‌కోర్ట్‌లో ఇంకో థామస్ కుక్ కౌంటర్ ఉంది. రెండూ 24 గంటలు తెరిచి ఉంటాయి.",
+        "lhr_fx_tip": {
+          "en": "Rates at the airport are usually weaker than in the city. Change only what you need for the first day, or use a card. Ask the counter for the final amount before you hand over money. Count the money at the counter and ask for a receipt.",
+          "hi": "एयरपोर्ट पर रेट आमतौर पर शहर से कम होते हैं। सिर्फ़ पहले दिन की ज़रूरत जितने पैसे बदलिए, या कार्ड इस्तेमाल कीजिए। पैसे देने से पहले काउंटर से फ़ाइनल अमाउंट पूछिए। काउंटर पर ही पैसे गिनिए और रसीद माँगिए।",
+          "te": "ఎయిర్‌పోర్ట్‌లో రేట్లు సాధారణంగా సిటీ కంటే తక్కువ. మొదటి రోజుకు కావాల్సినంత మాత్రమే మార్చండి, లేదా కార్డ్ వాడండి. డబ్బు ఇచ్చే ముందు కౌంటర్‌లో ఫైనల్ మొత్తం అడగండి. కౌంటర్ దగ్గరే డబ్బు లెక్కపెట్టుకుని, రసీదు అడగండి.",
           "stage": "arrivals"
         },
-        "final_amount": {
-          "en": "Say how much you want to change, and ask for the final amount in rupees before you pay. Count the money at the counter and ask for a receipt.",
-          "hi": "जितने पैसे बदलने हैं बताइए, और पैसे देने से पहले रुपये में फ़ाइनल अमाउंट पूछिए। काउंटर पर ही पैसे गिनिए और रसीद माँगिए।",
-          "te": "ఎంత మార్చాలో చెప్పండి. డబ్బు ఇచ్చే ముందు రూపాయలలో ఫైనల్ మొత్తం ఎంతో అడగండి. కౌంటర్ దగ్గరే డబ్బు లెక్కపెట్టుకుని, రసీదు అడగండి.",
+        "lhr_sim_check": {
+          "en": "eSIM is available. Shop hours are not confirmed ❔, so check at the shop. Check the price and how much data you get before you pay.",
+          "hi": "eSIM मिलता है। दुकान का समय पक्का नहीं है ❔, इसलिए दुकान पर पूछ लीजिए। पैसे देने से पहले दाम और कितना डेटा मिलेगा, पूछ लीजिए।",
+          "te": "eSIM దొరుకుతుంది. షాప్ సమయాలు ఇంకా నిర్ధారించలేదు ❔, కాబట్టి షాప్ దగ్గర అడగండి. డబ్బు ఇచ్చే ముందు ధర, ఎంత డేటా వస్తుందో అడగండి.",
           "stage": "arrivals"
         },
-        "t1_bags": {
-          "en": "Collect your bags from the baggage belt.",
-          "hi": "बेल्ट से अपना सामान लीजिए।",
-          "te": "బెల్ట్ దగ్గర మీ బ్యాగులు తీసుకోండి.",
+        "lhr_taxi_safe": {
+          "en": "Only use a black cab from the official rank, or a car you booked through a licensed operator. A minicab you did not book is unsafe and illegal.",
+          "hi": "सिर्फ़ आधिकारिक रैंक से ब्लैक कैब लीजिए, या किसी लाइसेंस वाले ऑपरेटर से बुक की गई गाड़ी। बिना बुक की मिनीकैब असुरक्षित और ग़ैरक़ानूनी है।",
+          "te": "అధికారిక ర్యాంక్ నుంచి బ్లాక్ క్యాబ్ మాత్రమే తీసుకోండి, లేదా లైసెన్స్ ఉన్న ఆపరేటర్ ద్వారా బుక్ చేసిన కారు. బుక్ చేయని మినీక్యాబ్ సురక్షితం కాదు, చట్టవిరుద్ధం.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_fare": {
+          "en": "To central London it is about £70–120 by meter, 30–60 minutes, plus £1.60 for trips from the rank. Card and contactless are fine, with no extra charge.",
+          "hi": "सेंट्रल लंदन तक मीटर से लगभग £70–120 लगते हैं, 30–60 मिनट, और रैंक से शुरू होने पर £1.60 अलग। कार्ड और कॉन्टैक्टलेस चलते हैं, कोई अतिरिक्त चार्ज नहीं।",
+          "te": "సెంట్రల్ లండన్‌కు మీటర్ ప్రకారం సుమారు £70–120, 30–60 నిమిషాలు, ర్యాంక్ నుంచి మొదలైతే £1.60 అదనం. కార్డ్, కాంటాక్ట్‌లెస్ చెల్లుతాయి, అదనపు ఛార్జీ లేదు.",
+          "stage": "arrivals"
+        },
+        "lhr_fx_before_t2": {
+          "en": "Before Customs: Global Exchange is in the baggage claim area, opposite carousels 9 and 10. Open 05:00–22:00 daily.",
+          "hi": "कस्टम्स से पहले: ग्लोबल एक्सचेंज बैगेज क्लेम एरिया में, कैरोसेल 9 और 10 के सामने है। रोज़ 05:00 से 22:00 तक खुला।",
+          "te": "కస్టమ్స్‌కు ముందు: గ్లోబల్ ఎక్స్ఛేంజ్ బ్యాగేజ్ క్లెయిమ్ ఏరియాలో, 9, 10 నంబర్ కరౌసెల్‌ల ఎదురుగా ఉంది. రోజూ 05:00 నుంచి 22:00 వరకు తెరిచి ఉంటుంది.",
           "stage": "baggage"
         },
-        "t1_exit": {
-          "en": "Walk out into the arrivals area.",
-          "hi": "बाहर अराइवल्स एरिया में आइए।",
-          "te": "బయట అరైవల్స్ ఏరియాలోకి రండి.",
+        "lhr_fx_after_t2": {
+          "en": "After Customs: Global Exchange is in the Arrivals hall, on the right, opposite Boots, open the same hours.",
+          "hi": "कस्टम्स के बाद: ग्लोबल एक्सचेंज अराइवल्स हॉल में दाईं ओर, बूट्स के सामने है, उसी समय पर खुला।",
+          "te": "కస్టమ్స్ తర్వాత: గ్లోబల్ ఎక్స్ఛేంజ్ అరైవల్స్ హాల్‌లో కుడి వైపు, బూట్స్ ఎదురుగా ఉంది, అదే సమయాల్లో తెరిచి ఉంటుంది.",
           "stage": "arrivals"
         },
-        "t1_none": {
-          "en": "The airport lists no exchange counter in Terminal 1. Use an ATM at the kerbside or in the check-in hall, or change money in Terminal 2.",
-          "hi": "एयरपोर्ट की सूची में टर्मिनल 1 में कोई एक्सचेंज काउंटर नहीं है। बाहर कर्बसाइड या चेक-इन हॉल के एटीएम का इस्तेमाल कीजिए, या टर्मिनल 2 में पैसे बदलिए।",
-          "te": "ఎయిర్‌పోర్ట్ లిస్ట్ ప్రకారం టెర్మినల్ 1లో ఎక్స్ఛేంజ్ కౌంటర్ లేదు. బయట కర్బ్‌సైడ్ లేదా చెక్-ఇన్ హాల్‌లోని ఏటీఎం వాడండి, లేదా టెర్మినల్ 2లో డబ్బు మార్చండి.",
-          "stage": "arrivals",
-          "endsAt": "atm"
+        "lhr_sim_before_t2": {
+          "en": "Before Customs: a self-service eSIM kiosk is in the baggage hall near Belt 6. It is open 24/7 and takes card only.",
+          "hi": "कस्टम्स से पहले: बैगेज हॉल में बेल्ट 6 के पास एक सेल्फ़-सर्विस eSIM कियोस्क है। यह 24 घंटे खुला रहता है और सिर्फ़ कार्ड लेता है।",
+          "te": "కస్టమ్స్‌కు ముందు: బ్యాగేజ్ హాల్‌లో 6 నంబర్ బెల్ట్ దగ్గర సెల్ఫ్-సర్వీస్ eSIM కియోస్క్ ఉంది. ఇది 24 గంటలూ తెరిచి ఉంటుంది, కార్డ్ మాత్రమే తీసుకుంటుంది.",
+          "stage": "baggage"
+        },
+        "lhr_sim_after_t2": {
+          "en": "After Customs: the Sim Local shop is in Arrivals.",
+          "hi": "कस्टम्स के बाद: सिम लोकल की दुकान अराइवल्स में है।",
+          "te": "కస్టమ్స్ తర్వాత: సిమ్ లోకల్ షాప్ అరైవల్స్‌లో ఉంది.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_rank_t2": {
+          "en": "Follow the Taxis signs to the black cab rank on Level 0, near Onward Travel.",
+          "hi": "Taxis के बोर्ड देखते हुए लेवल 0 पर, ऑनवर्ड ट्रैवल के पास ब्लैक कैब रैंक तक जाइए।",
+          "te": "Taxis బోర్డులు చూస్తూ లెవల్ 0లో, ఆన్‌వర్డ్ ట్రావెల్ దగ్గర ఉన్న బ్లాక్ క్యాబ్ ర్యాంక్‌కి వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_app_t2": {
+          "en": "Using Uber or another app? The driver can't pick up at the terminal front: meet them in this terminal's Terminal Parking car park.",
+          "hi": "Uber या कोई और ऐप? ड्राइवर टर्मिनल के सामने से नहीं ले सकता: इस टर्मिनल की Terminal Parking कार पार्क में मिलिए।",
+          "te": "Uber లేదా వేరే యాప్ వాడుతున్నారా? డ్రైవర్ టెర్మినల్ ముందు ఎక్కించుకోలేరు: ఈ టెర్మినల్‌లోని Terminal Parking కార్ పార్క్‌లో కలవండి.",
+          "stage": "arrivals"
+        },
+        "lhr_fx_before_t3": {
+          "en": "Before Customs: Global Exchange is in the baggage claim area, opposite carousel 6. Open 05:00–22:00 daily.",
+          "hi": "कस्टम्स से पहले: ग्लोबल एक्सचेंज बैगेज क्लेम एरिया में, कैरोसेल 6 के सामने है। रोज़ 05:00 से 22:00 तक खुला।",
+          "te": "కస్టమ్స్‌కు ముందు: గ్లోబల్ ఎక్స్ఛేంజ్ బ్యాగేజ్ క్లెయిమ్ ఏరియాలో, 6 నంబర్ కరౌసెల్ ఎదురుగా ఉంది. రోజూ 05:00 నుంచి 22:00 వరకు తెరిచి ఉంటుంది.",
+          "stage": "baggage"
+        },
+        "lhr_fx_after_t3": {
+          "en": "After Customs: Global Exchange is in the Arrivals hall, to the left of Marks and Spencer, open the same hours.",
+          "hi": "कस्टम्स के बाद: ग्लोबल एक्सचेंज अराइवल्स हॉल में, मार्क्स एंड स्पेंसर के बाईं ओर है, उसी समय पर खुला।",
+          "te": "కస్టమ్స్ తర్వాత: గ్లోబల్ ఎక్స్ఛేంజ్ అరైవల్స్ హాల్‌లో, మార్క్స్ అండ్ స్పెన్సర్‌కు ఎడమ వైపు ఉంది, అదే సమయాల్లో తెరిచి ఉంటుంది.",
+          "stage": "arrivals"
+        },
+        "lhr_sim_before_t3": {
+          "en": "Before Customs: Sim Local is in the baggage hall.",
+          "hi": "कस्टम्स से पहले: सिम लोकल बैगेज हॉल में है।",
+          "te": "కస్టమ్స్‌కు ముందు: సిమ్ లోకల్ బ్యాగేజ్ హాల్‌లో ఉంది.",
+          "stage": "baggage"
+        },
+        "lhr_sim_after_t3": {
+          "en": "After Customs: the Sim Local shop is in Arrivals.",
+          "hi": "कस्टम्स के बाद: सिम लोकल की दुकान अराइवल्स में है।",
+          "te": "కస్టమ్స్ తర్వాత: సిమ్ లోకల్ షాప్ అరైవల్స్‌లో ఉంది.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_rank_t3": {
+          "en": "Follow the Taxis signs to the black cab rank on Level 0, at the curbside outside Arrivals.",
+          "hi": "Taxis के बोर्ड देखते हुए लेवल 0 पर, अराइवल्स के बाहर सड़क किनारे ब्लैक कैब रैंक तक जाइए।",
+          "te": "Taxis బోర్డులు చూస్తూ లెవల్ 0లో, అరైవల్స్ బయట రోడ్డు పక్కన ఉన్న బ్లాక్ క్యాబ్ ర్యాంక్‌కి వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_app_t3": {
+          "en": "Using Uber or another app? The driver can't pick up at the terminal front: meet them in this terminal's Terminal Parking car park.",
+          "hi": "Uber या कोई और ऐप? ड्राइवर टर्मिनल के सामने से नहीं ले सकता: इस टर्मिनल की Terminal Parking कार पार्क में मिलिए।",
+          "te": "Uber లేదా వేరే యాప్ వాడుతున్నారా? డ్రైవర్ టెర్మినల్ ముందు ఎక్కించుకోలేరు: ఈ టెర్మినల్‌లోని Terminal Parking కార్ పార్క్‌లో కలవండి.",
+          "stage": "arrivals"
+        },
+        "lhr_fx_before_t4": {
+          "en": "Before Customs: Global Exchange is opposite passport control, just after border control. Open 05:00–22:00 daily.",
+          "hi": "कस्टम्स से पहले: ग्लोबल एक्सचेंज बॉर्डर कंट्रोल के ठीक बाद, पासपोर्ट कंट्रोल के सामने है। रोज़ 05:00 से 22:00 तक खुला।",
+          "te": "కస్టమ్స్‌కు ముందు: గ్లోబల్ ఎక్స్ఛేంజ్ బార్డర్ కంట్రోల్ దాటగానే, పాస్‌పోర్ట్ కంట్రోల్ ఎదురుగా ఉంది. రోజూ 05:00 నుంచి 22:00 వరకు తెరిచి ఉంటుంది.",
+          "stage": "baggage"
+        },
+        "lhr_fx_after_t4": {
+          "en": "After Customs: Global Exchange is in the Arrivals hall, next to Costa, open the same hours.",
+          "hi": "कस्टम्स के बाद: ग्लोबल एक्सचेंज अराइवल्स हॉल में, कोस्टा के बगल में है, उसी समय पर खुला।",
+          "te": "కస్టమ్స్ తర్వాత: గ్లోబల్ ఎక్స్ఛేంజ్ అరైవల్స్ హాల్‌లో, కోస్టా పక్కన ఉంది, అదే సమయాల్లో తెరిచి ఉంటుంది.",
+          "stage": "arrivals"
+        },
+        "lhr_sim_before_t4": {
+          "en": "Before Customs: Sim Local is just after passport control.",
+          "hi": "कस्टम्स से पहले: सिम लोकल पासपोर्ट कंट्रोल के ठीक बाद है।",
+          "te": "కస్టమ్స్‌కు ముందు: సిమ్ లోకల్ పాస్‌పోర్ట్ కంట్రోల్ దాటగానే ఉంది.",
+          "stage": "baggage"
+        },
+        "lhr_sim_after_t4": {
+          "en": "After Customs: the Sim Local shop is in Arrivals.",
+          "hi": "कस्टम्स के बाद: सिम लोकल की दुकान अराइवल्स में है।",
+          "te": "కస్టమ్స్ తర్వాత: సిమ్ లోకల్ షాప్ అరైవల్స్‌లో ఉంది.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_rank_t4": {
+          "en": "Follow the Taxis signs to the black cab rank on Level 0, near Onward Travel.",
+          "hi": "Taxis के बोर्ड देखते हुए लेवल 0 पर, ऑनवर्ड ट्रैवल के पास ब्लैक कैब रैंक तक जाइए।",
+          "te": "Taxis బోర్డులు చూస్తూ లెవల్ 0లో, ఆన్‌వర్డ్ ట్రావెల్ దగ్గర ఉన్న బ్లాక్ క్యాబ్ ర్యాంక్‌కి వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_app_t4": {
+          "en": "Using Uber or another app? The driver can't pick up at the terminal front: meet them at the Priority Pick-Up Area or Park & Ride Zone A.",
+          "hi": "Uber या कोई और ऐप? ड्राइवर टर्मिनल के सामने से नहीं ले सकता: प्रायोरिटी पिक-अप एरिया या पार्क एंड राइड ज़ोन A में मिलिए।",
+          "te": "Uber లేదా వేరే యాప్ వాడుతున్నారా? డ్రైవర్ టెర్మినల్ ముందు ఎక్కించుకోలేరు: ప్రయారిటీ పిక్-అప్ ఏరియా లేదా పార్క్ & రైడ్ జోన్ Aలో కలవండి.",
+          "stage": "arrivals"
+        },
+        "lhr_fx_before_t5": {
+          "en": "Before Customs: Global Exchange is opposite baggage belts 7 and 8 (another counter is after Border Force, before the baggage hall, on the first floor). Open 05:00–22:00 daily.",
+          "hi": "कस्टम्स से पहले: ग्लोबल एक्सचेंज बैगेज बेल्ट 7 और 8 के सामने (एक और काउंटर बॉर्डर फ़ोर्स के बाद, बैगेज हॉल से पहले, पहली मंज़िल पर है) है। रोज़ 05:00 से 22:00 तक खुला।",
+          "te": "కస్టమ్స్‌కు ముందు: గ్లోబల్ ఎక్స్ఛేంజ్ 7, 8 నంబర్ బ్యాగేజ్ బెల్ట్‌ల ఎదురుగా (ఇంకో కౌంటర్ బార్డర్ ఫోర్స్ దాటాక, బ్యాగేజ్ హాల్‌కు ముందు, మొదటి అంతస్తులో ఉంది) ఉంది. రోజూ 05:00 నుంచి 22:00 వరకు తెరిచి ఉంటుంది.",
+          "stage": "baggage"
+        },
+        "lhr_fx_after_t5": {
+          "en": "After Customs: Global Exchange is in the Arrivals hall, just after the baggage claim area, open the same hours.",
+          "hi": "कस्टम्स के बाद: ग्लोबल एक्सचेंज अराइवल्स हॉल में, बैगेज क्लेम एरिया के ठीक बाद है, उसी समय पर खुला।",
+          "te": "కస్టమ్స్ తర్వాత: గ్లోబల్ ఎక్స్ఛేంజ్ అరైవల్స్ హాల్‌లో, బ్యాగేజ్ క్లెయిమ్ ఏరియా దాటగానే ఉంది, అదే సమయాల్లో తెరిచి ఉంటుంది.",
+          "stage": "arrivals"
+        },
+        "lhr_sim_before_t5": {
+          "en": "Before Customs: a self-service eSIM kiosk is in the baggage hall. It is open 24/7 and takes card only.",
+          "hi": "कस्टम्स से पहले: बैगेज हॉल में एक सेल्फ़-सर्विस eSIM कियोस्क है। यह 24 घंटे खुला रहता है और सिर्फ़ कार्ड लेता है।",
+          "te": "కస్టమ్స్‌కు ముందు: బ్యాగేజ్ హాల్‌లో సెల్ఫ్-సర్వీస్ eSIM కియోస్క్ ఉంది. ఇది 24 గంటలూ తెరిచి ఉంటుంది, కార్డ్ మాత్రమే తీసుకుంటుంది.",
+          "stage": "baggage"
+        },
+        "lhr_sim_after_t5": {
+          "en": "After Customs: the Sim Local shop is on the ground floor Arrivals concourse.",
+          "hi": "कस्टम्स के बाद: सिम लोकल की दुकान ग्राउंड फ़्लोर के अराइवल्स कॉनकोर्स में है।",
+          "te": "కస్టమ్స్ తర్వాత: సిమ్ లోకల్ షాప్ గ్రౌండ్ ఫ్లోర్ అరైవల్స్ కాన్‌కోర్స్‌లో ఉంది.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_rank_t5": {
+          "en": "Follow the Taxis signs to the black cab rank on Level 0, near Onward Travel.",
+          "hi": "Taxis के बोर्ड देखते हुए लेवल 0 पर, ऑनवर्ड ट्रैवल के पास ब्लैक कैब रैंक तक जाइए।",
+          "te": "Taxis బోర్డులు చూస్తూ లెవల్ 0లో, ఆన్‌వర్డ్ ట్రావెల్ దగ్గర ఉన్న బ్లాక్ క్యాబ్ ర్యాంక్‌కి వెళ్ళండి.",
+          "stage": "arrivals"
+        },
+        "lhr_taxi_app_t5": {
+          "en": "Using Uber or another app? The driver can't pick up at the terminal front: meet them in this terminal's Terminal Parking car park.",
+          "hi": "Uber या कोई और ऐप? ड्राइवर टर्मिनल के सामने से नहीं ले सकता: इस टर्मिनल की Terminal Parking कार पार्क में मिलिए।",
+          "te": "Uber లేదా వేరే యాప్ వాడుతున్నారా? డ్రైవర్ టెర్మినల్ ముందు ఎక్కించుకోలేరు: ఈ టెర్మినల్‌లోని Terminal Parking కార్ పార్క్‌లో కలవండి.",
+          "stage": "arrivals"
         }
       },
       "routes": {
-        "T1": [
-          "t1_bags",
-          "t1_exit",
-          "t1_none"
-        ],
         "T2": [
-          "immigration",
-          "bags",
-          "customs",
-          "counter",
-          "final_amount"
+          "lhr_arrivals",
+          "lhr_fx_before_t2",
+          "lhr_customs",
+          "lhr_fx_after_t2",
+          "lhr_fx_tip"
+        ],
+        "T3": [
+          "lhr_arrivals",
+          "lhr_fx_before_t3",
+          "lhr_customs",
+          "lhr_fx_after_t3",
+          "lhr_fx_tip"
+        ],
+        "T4": [
+          "lhr_arrivals",
+          "lhr_fx_before_t4",
+          "lhr_customs",
+          "lhr_fx_after_t4",
+          "lhr_fx_tip"
+        ],
+        "T5": [
+          "lhr_arrivals",
+          "lhr_fx_before_t5",
+          "lhr_customs",
+          "lhr_fx_after_t5",
+          "lhr_fx_tip"
         ]
       },
-      "warnings": [
-        {
-          "en": "The airport lists Thomas Cook as its exchange operator, open 24 hours at four spots in Terminal 2.",
-          "hi": "एयरपोर्ट थॉमस कुक को अपना एक्सचेंज ऑपरेटर बताता है, जो टर्मिनल 2 में चार जगह 24 घंटे खुला रहता है।",
-          "te": "ఎయిర్‌పోర్ట్ థామస్ కుక్‌ను తన ఎక్స్ఛేంజ్ ఆపరేటర్‌గా చూపిస్తుంది, టెర్మినల్ 2లో నాలుగు చోట్ల 24 గంటలు తెరిచి ఉంటుంది."
-        },
-        {
-          "en": "There is no exchange counter or ATM on Level 1, the international transfer corridor.",
-          "hi": "लेवल 1, यानी इंटरनेशनल ट्रांसफ़र कॉरिडोर में, न एक्सचेंज काउंटर है न एटीएम।",
-          "te": "లెవల్ 1, అంటే ఇంటర్నేషనల్ ట్రాన్స్‌ఫర్ కారిడార్‌లో, ఎక్స్ఛేంజ్ కౌంటర్ గానీ ఏటీఎం గానీ లేవు."
-        }
-      ],
+      "warnings": [],
       "fallback": {
-        "en": "Ask any airport staff member or the info desk for \"currency exchange\". Say \"ask staff\" for a card you can show them.",
-        "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से \"करेंसी एक्सचेंज\" पूछिए। उन्हें दिखाने के लिए कार्ड चाहिए तो \"स्टाफ से पूछना है\" बोलिए।",
-        "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను \"కరెన్సీ ఎక్స్ఛేంజ్\" ఎక్కడ అని అడగండి. వాళ్ళకు చూపించడానికి కార్డ్ కావాలంటే \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి."
+        "en": "Ask any airport staff member or the information desk for \"currency exchange\". Say \"ask staff\" and I will show you a card to show them.",
+        "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से \"करेंसी एक्सचेंज\" पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+        "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను \"కరెన్సీ ఎక్స్ఛేంజ్\" ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
       },
-      "terminalHint": {
-        "en": "International flights use Terminal 2. Terminal 1 is domestic.",
-        "hi": "इंटरनेशनल फ़्लाइट्स टर्मिनल 2 पर आती हैं। टर्मिनल 1 डोमेस्टिक है।",
-        "te": "ఇంటర్నేషనల్ ఫ్లైట్లు టెర్మినల్ 2కి వస్తాయి. టెర్మినల్ 1 డొమెస్టిక్."
-      },
-      "atms": {
-        "T1": {
-          "en": "In Terminal 1, ATMs are at the kerbside and in the check-in hall.",
-          "hi": "टर्मिनल 1 में एटीएम बाहर कर्बसाइड पर और चेक-इन हॉल में हैं।",
-          "te": "టెర్మినల్ 1లో ఏటీఎంలు బయట కర్బ్‌సైడ్‌లో, చెక్-ఇన్ హాల్‌లో ఉన్నాయి."
+      "sim": {
+        "routes": {
+          "T2": [
+            "lhr_arrivals",
+            "lhr_sim_before_t2",
+            "lhr_customs",
+            "lhr_sim_after_t2",
+            "lhr_sim_check"
+          ],
+          "T3": [
+            "lhr_arrivals",
+            "lhr_sim_before_t3",
+            "lhr_customs",
+            "lhr_sim_after_t3",
+            "lhr_sim_check"
+          ],
+          "T4": [
+            "lhr_arrivals",
+            "lhr_sim_before_t4",
+            "lhr_customs",
+            "lhr_sim_after_t4",
+            "lhr_sim_check"
+          ],
+          "T5": [
+            "lhr_arrivals",
+            "lhr_sim_before_t5",
+            "lhr_customs",
+            "lhr_sim_after_t5",
+            "lhr_sim_check"
+          ]
         },
-        "T2": {
-          "en": "In Terminal 2, there is an ATM in the Level 0 Arrival Forecourt, just outside the exit, and more on Level 3. There is none on Level 1.",
-          "hi": "टर्मिनल 2 में लेवल 0 के अराइवल फ़ोरकोर्ट में, एग्ज़िट के ठीक बाहर, एटीएम है, और लेवल 3 पर भी हैं। लेवल 1 पर नहीं है।",
-          "te": "టెర్మినల్ 2లో లెవల్ 0 అరైవల్ ఫోర్‌కోర్ట్‌లో, ఎగ్జిట్ బయటే ఏటీఎం ఉంది, లెవల్ 3లో కూడా ఉన్నాయి. లెవల్ 1లో లేదు."
+        "fallback": {
+          "en": "Ask any airport staff member or the info desk for the SIM card counter. Say \"ask staff\" and I will show you a card to show them.",
+          "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से सिम कार्ड काउंटर पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+          "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను సిమ్ కార్డ్ కౌంటర్ ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
         }
+      },
+      "taxi": {
+        "routes": {
+          "T2": [
+            "lhr_arrivals",
+            "lhr_customs",
+            "lhr_taxi_safe",
+            "lhr_taxi_rank_t2",
+            "lhr_taxi_fare",
+            "lhr_taxi_app_t2"
+          ],
+          "T3": [
+            "lhr_arrivals",
+            "lhr_customs",
+            "lhr_taxi_safe",
+            "lhr_taxi_rank_t3",
+            "lhr_taxi_fare",
+            "lhr_taxi_app_t3"
+          ],
+          "T4": [
+            "lhr_arrivals",
+            "lhr_customs",
+            "lhr_taxi_safe",
+            "lhr_taxi_rank_t4",
+            "lhr_taxi_fare",
+            "lhr_taxi_app_t4"
+          ],
+          "T5": [
+            "lhr_arrivals",
+            "lhr_customs",
+            "lhr_taxi_safe",
+            "lhr_taxi_rank_t5",
+            "lhr_taxi_fare",
+            "lhr_taxi_app_t5"
+          ]
+        },
+        "fallback": {
+          "en": "Ask any airport staff member or the info desk for the taxi stand. Say \"ask staff\" and I will show you a card to show them.",
+          "hi": "किसी भी एयरपोर्ट स्टाफ़ या इन्फ़ॉर्मेशन डेस्क से टैक्सी स्टैंड पूछिए। \"स्टाफ से पूछना है\" बोलिए, मैं उन्हें दिखाने के लिए एक कार्ड खोल दूँगी।",
+          "te": "ఏ ఎయిర్‌పోర్ట్ సిబ్బందినైనా లేదా ఇన్ఫర్మేషన్ డెస్క్‌ను టాక్సీ స్టాండ్ ఎక్కడ అని అడగండి. \"స్టాఫ్‌ని అడగాలి\" అని చెప్పండి, వాళ్ళకు చూపించడానికి కార్డ్ తెరుస్తాను."
+        }
+      },
+      "staffLanguage": "en",
+      "lastChecked": "2026-12",
+      "terminalHint": {
+        "en": "Terminal 1 is closed. London Heathrow uses Terminals 2, 3, 4 and 5.",
+        "hi": "टर्मिनल 1 बंद है। लंदन हीथ्रो में टर्मिनल 2, 3, 4 और 5 चलते हैं।",
+        "te": "టెర్మినల్ 1 మూసివేశారు. లండన్ హీత్రోలో టెర్మినల్ 2, 3, 4, 5 పనిచేస్తాయి."
       }
     },
     "DEL": {

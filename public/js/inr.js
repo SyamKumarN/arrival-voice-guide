@@ -3,7 +3,7 @@
 // a counter that isn't in the file, or is marked unconfirmed, is ❔ "Not confirmed yet".
 
 const STATUSES = ['yes', 'one_way', 'no'];
-const LOCAL_MONEY = ['BLR', 'DEL'];          // rupees are the local money there
+const LOCAL_MONEY = ['DEL'];                 // rupees are the local money there
 
 // Our grouped Bangkok cards: one INR line per company inside them
 const COMPANIES = {
