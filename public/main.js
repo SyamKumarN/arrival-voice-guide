@@ -491,7 +491,7 @@ function render() {
         const row = document.createElement('span');
         row.className = 'inr inr-' + ln.status;
         row.textContent = `${lab.icon} ${ln.name ? pick(ln.name, lang) + ': ' : ''}${lab.text}` +
-          (ln.detail && ln.status !== 'unconfirmed' ? ` (${pick(ln.detail, lang)})` : '');
+          (ln.detail && ln.status !== 'unconfirmed' ? ` · ${pick(ln.detail, lang)}` : '');
         b.append(row);
         if (ln.source || ln.checked) {
           const src = document.createElement('span');
