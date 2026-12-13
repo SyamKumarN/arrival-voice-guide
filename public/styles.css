@@ -393,15 +393,9 @@ body.rail-collapsed { --rail-w: 18px; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #fff; }
 .rail-btn svg { width: 20px; height: 20px; fill: currentColor; }
 .rail-btn .rail-label { font-size: 10px; font-weight: 800; line-height: 1.1; color: currentColor; max-width: 44px; overflow-wrap: anywhere; text-align: center; }
-.rail-ask { background: #3f2496; }            /* deep purple */
-.rail-mic { background: #137a0b; }            /* green */
-.rail-keys { background: #1f3a93; }           /* navy blue */
-.rail-quick { background: #ff9933; color: #1a1000; }   /* saffron, dark icon */
-.rail-tips { background: #0b6b6b; }           /* teal */
-.rail-btn[aria-expanded="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
-.rail-btn[aria-expanded="true"].rail-ask { background: #3f2496; } .rail-btn[aria-expanded="true"].rail-mic { background: #137a0b; }
-.rail-btn[aria-expanded="true"].rail-keys { background: #1f3a93; } .rail-btn[aria-expanded="true"].rail-quick { background: #ff9933; }
-.rail-btn[aria-expanded="true"].rail-tips { background: #0b6b6b; }
+/* One look: every icon deep purple with a white icon and label; the open one saffron with dark icon and label */
+.rail-btn, .rail-ask { background: var(--brand); color: #fff; transition: transform .12s; }   /* colour swaps instantly (icon and fill together) */
+.rail-btn[aria-expanded="true"] { background: #ff9933; color: #1a1000; box-shadow: 0 0 0 2px #b35900; }
 .rail-btn[aria-expanded="true"] svg { fill: currentColor; }
 .rail-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .rail-toggle { background: var(--brand); color: #fff; }
