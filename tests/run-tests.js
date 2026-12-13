@@ -15,7 +15,7 @@ data.inr = load('../public/data/inr.json');
 const rates = load('../public/data/rates-sample.json');
 const verbose = process.argv.includes('--verbose');
 
-const results = [...runSuite(data, rates), ...runMatrix(data, rates), ...runListen(), ...(await runUnderstand(data, rates)), ...runResume(data, rates),
+const results = [...(await runSuite(data, rates)), ...runMatrix(data, rates), ...runListen(), ...(await runUnderstand(data, rates)), ...runResume(data, rates),
   ...(await runGolden(async (st, text) => handle(st, text, data, rates), initialState)).map((r) => ({
     group: 'golden (rules)', name: `#${r.id} [${r.lang}] ${r.about}`, ok: r.pass, detail: `${r.kind}/${r.topic} step ${r.step} lang ${r.langOk ? 'ok' : 'WRONG'}: ${r.reply}` }))];
 const groups = {};

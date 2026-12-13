@@ -9,6 +9,7 @@ import { handle, initialState, afterEmergencyCard, snapshot, restore } from '../
 import { say, ui } from '../public/js/phrases.js';
 import { inrLines, inrLabel, inrShortLabel } from '../public/js/inr.js';
 import { readFileSync, existsSync } from 'node:fs';
+import { createReadyGate } from '../public/js/ready.js';
 const assets = JSON.parse(readFileSync(new URL('../public/assets.json', import.meta.url), 'utf8'));
 
 const num = (s) => {
@@ -1000,7 +1001,7 @@ export const FLOW_CASES = [
 ];
 
 // ---------- Runner ----------
-export function runSuite(data, rates) {
+export async function runSuite(data, rates) {
   const results = [];
   const check = (group, name, ok, detail) => results.push({ group, name, ok: !!ok, detail });
 
@@ -1147,6 +1148,39 @@ export function runSuite(data, rates) {
     check('language', 'mixed "నాకు taxi కావాలి" replies in Telugu', t2.state.lang === 'te-IN');
     const mainSrc = readFileSync(new URL('../public/main.js', import.meta.url), 'utf8');
     check('language', 'language button throws away half-heard speech (no switch back)', /stopSpeaking\(\); muteMic\(\);/.test(mainSrc));
+  }
+
+  // First load: a sentence sent before the airport data is ready waits, then gets answered
+  {
+    const gate = createReadyGate();
+    let st = initialState('en-IN'), loaded = null;
+    const replies = [];
+    const turn = async (text) => { const o = handle(st, text, loaded, rates, {}); st = o.state; replies.push(o.reply); };
+    const ranEarly = gate.run(turn, 'Dubai terminal 3 change money');
+    gate.run(turn, 'yes');
+    check('first load', 'sentences sent before the data is ready are kept, not run (no error)', !ranEarly && gate.waiting === 2 && replies.length === 0);
+    loaded = data;                          // the data arrives
+    await gate.open();
+    check('first load', 'kept sentences answered in order once ready', replies.length === 2 && replies[0].kind === 'confirm' && replies[1].kind === 'step' && st.airport === 'DXB' && st.terminal === 'T3', replies.map((r) => r.kind).join(','));
+    check('first load', 'after that, sentences run straight away', gate.run(turn, 'next') === true && replies.length === 3);
+    // A spoken Telugu sentence kept while loading is answered in Telugu
+    const g2 = createReadyGate(); let s2 = initialState('en-IN'); let r2 = null;
+    g2.run((t) => { const o = handle(s2, t, data, rates, {}); s2 = o.state; r2 = o; }, 'నాకు taxi కావాలి');
+    await g2.open();
+    check('first load', 'spoken sentence kept while loading is answered in its language', r2 && s2.lang === 'te-IN');
+    // A turn that throws doesn't stop the rest
+    const g3 = createReadyGate(); const seen = [];
+    g3.run(() => { throw new Error('x'); }); g3.run((t) => seen.push(t), 'ok');
+    await g3.open();
+    check('first load', 'one failed turn does not lose the next', seen[0] === 'ok');
+    for (const l of ['en-IN', 'hi-IN', 'te-IN']) {
+      const L = ui(l);
+      check('first load', `[${l}] "Getting ready…", load failed and Retry labels`, [L.gettingReady, L.loadFailed, L.retry].every((x) => typeof x === 'string' && x.length > 1));
+    }
+    const mainSrc = readFileSync(new URL('../public/main.js', import.meta.url), 'utf8');
+    check('first load', 'the page keeps sentences until ready, marks ready only after all data is in, and offers Retry',
+      /if \(!gate\.ready\) \{\s*gate\.run\(submit/.test(mainSrc) && mainSrc.indexOf('app.data = data;') > mainSrc.indexOf('app.rates = saved') && /L\.retry/.test(mainSrc));
+    check('first load', 'the waiting code is saved for offline', assets.includes('/js/ready.js'));
   }
 
   // UX polish: new labels in all three languages; every element main.js uses exists on the page; install name

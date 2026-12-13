@@ -110,7 +110,7 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 
 ## Tests
 
-`npm test` runs 2,427 checks, all without keys or network:
+`npm test` runs 2,438 checks, all without keys or network:
 - **Unit tests:**
   - **Parser (301 sentences in English, Hindi, Hinglish and Telugu):** off-topic requests, advice topics, yes/no, and spoken number variants (మూడ్, త్రీ, वन, टू).
   - **Numbers (18) and the price check (9).**
@@ -135,6 +135,7 @@ The page footer shows which build is running ("build abc1234" = the GitHub commi
 - **Refresh and short answers (13):** a refresh carries on from the saved trip; short answers to the question just asked are understood.
 - **Page loads (12):** every browser file passes a syntax check.
 - **Language (58):** the language is worked out from the words, whatever letters the mic used: Hindi, Telugu and English each written in Telugu letters, Devanagari and English letters, mixed sentences ("నాకు taxi కావాలి" is Telugu), the phone sentence "క్యా యహా రూపీ బదల్ సక్తే హై" (Hindi in Telugu letters) answered in Hindi mid-route, a lone place name keeping the language, and a language button tap throwing away half-heard speech.
+- **First load (10):** a sentence typed, spoken or tapped before the airport data has loaded is kept ("Getting ready…" in the chosen language) and answered, in order, once the data is ready; a failed turn doesn't lose the next; the labels for "Getting ready…", the load-failed message and Retry exist in all three languages; the waiting code is saved for offline.
 - **Look and layout (22):** Save for my trip appears once (under the answer, beside Previous chat and the speaker button); the quick-access bar and its panels exist; the mic label says "speak slowly" in all three languages; the bundled font (Latin, Devanagari, Telugu) is on the offline list; the flag-coloured buttons and the lavender background keep WCAG AA contrast; the new labels (Start over confirm, Previous chat, the mic label, "Something else", the INR advice) exist in all three languages; every element the page script uses exists on the page; the type box sits above Can't find it / Ask staff and the mic label above the mic; the app installs as "JesTiny Arrival Guide"; the offline list is complete.
 - **Accepts INR? (19):** every Dubai, Singapore and Bangkok counter card gets its line from the checked file only (anything not in it is ❔), with source and date; the labels exist in all three languages; the public copy has no internal notes; the file is saved for offline use; rate, payment and SIM questions are not mistaken for it.
 - **Golden set (690):** the 230 traveller questions × English, Hindi and Telugu, end to end.

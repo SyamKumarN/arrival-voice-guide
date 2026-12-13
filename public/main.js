@@ -10,6 +10,7 @@ import { createListener } from './js/listen.js';
 import { formToParsed, buildContext } from './js/understand.js';
 import { buildRoute } from './js/decide.js';
 import { inrLines, inrShortLabel } from './js/inr.js';
+import { createReadyGate } from './js/ready.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -26,7 +27,10 @@ const app = {
   lastPrice: null,
   heard: '',
   status: 'idle',           // idle | listening | speaking | thinking
+  loadFailed: false,
 };
+// Sentences that arrive before the airport data has loaded wait here and are answered once it is ready
+const gate = createReadyGate();
 
 // ---------- Loading: data, rates (live with silent fallback), upgrades ----------
 async function getJSON(url, ms = 4000) {
@@ -40,8 +44,9 @@ async function getJSON(url, ms = 4000) {
 }
 
 async function load() {
-  app.data = await getJSON('data/airports.json');
-  try { app.data.inr = await getJSON('data/inr.json'); } catch { app.data.inr = null; }   // no file: every counter shows ❔
+  // The guide's own data: allow a slow first visit up to 15 s (rates and upgrades keep their short limits)
+  const data = await getJSON('data/airports.json', 15000);
+  try { data.inr = await getJSON('data/inr.json', 15000); } catch { data.inr = null; }   // no file: every counter shows ❔
   try {
     const live = await getJSON('/api/rates');
     if (!live || !live.rates || !live.rates.AED) throw new Error('bad rates');
@@ -55,6 +60,7 @@ async function load() {
     try { saved = JSON.parse(store.get('rates') || 'null'); } catch { /* ignore */ }
     app.rates = saved && saved.rates ? { ...saved, source: 'saved' } : { ...(await getJSON('data/rates-sample.json')), source: 'sample' };
   }
+  app.data = data;            // only now is the guide ready (airports, counters and rates all loaded)
   try { app.config = await getJSON('/api/config', 2500); } catch { /* no server: no upgrades */ }
   // Which commit this deploy came from (build.json is written at deploy time; absent when run locally)
   getJSON('build.json', 2500).then((b) => { if (b && b.commit) $('build').textContent = 'build ' + b.commit; }).catch(() => {});
@@ -265,6 +271,14 @@ function rulesUnderstood(out, text = '') {
 async function submit(text, opts = {}) {
   text = String(text || '').trim();
   if (!text) return;
+  // Still loading: keep the sentence, show "Getting ready…", answer it as soon as the data is ready
+  if (!gate.ready) {
+    gate.run(submit, text, opts);
+    app.heard = text;
+    render();
+    showHeard(text, false);
+    return;
+  }
   app.listenAfter = false;
   app.heard = text;
   showHeard(text, false);
@@ -481,6 +495,21 @@ function render() {
   $('fairLabel').textContent = L.fairAmt;
   $('handsFreeLabel').textContent = L.handsFree;
   setStatus(app.status);
+
+  // Data not loaded yet: "Getting ready…", or a clear message with Retry if loading failed
+  if (!data) {
+    $('reply').textContent = app.loadFailed ? L.loadFailed : L.gettingReady;
+    $('stepsCard').hidden = true; $('priceCard').hidden = true;
+    const box = $('choices');
+    box.innerHTML = '';
+    if (app.loadFailed) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'primary'; b.textContent = L.retry;
+      b.onclick = async () => { if (await boot()) await gate.open(); };
+      box.append(b);
+    }
+    return;
+  }
 
   // Where you are
   const place = $('place');
@@ -774,10 +803,29 @@ function bind() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('/sw.js').catch(() => { /* still works online */ });
   }
-  try { await load(); } catch (e) {
-    $('reply').textContent = 'Could not load the guide data. Please reload.';
-    return;
+  // Handy for testing and demos: window.arrival.submit("next")
+  window.arrival = { submit, get state() { return app.state; }, get rates() { return app.rates; }, get reply() { return app.lastReply; },
+    get status() { return app.status; }, get micOn() { return !!rec; }, get ready() { return gate.ready; },
+    get staff() { return $('staffCard').hidden ? null : { ...staffShown, local: $('staffLocal').hidden ? null : $('staffLocal').textContent, en: $('staffEn').textContent }; } };
+  render();                     // "Getting ready…" until the data is in
+  if (await boot()) await gate.open();
+})();
+
+/** Load the guide's data. Fails: say so clearly, with a Retry button. Returns true when ready. */
+let booted = false;
+async function boot() {
+  app.loadFailed = false;
+  render();
+  try { await load(); } catch {
+    app.loadFailed = true;
+    render();
+    return false;
   }
+  if (!booted) { booted = true; afterLoad(); }
+  return true;
+}
+
+function afterLoad() {
   if (!Recognition) showNotice(ui(app.state.lang).noVoiceIn);
   // Going offline: the warning once, then the banner. Back online: the banner goes, quietly.
   if (navigator.onLine === false) showOfflineBanner(true);
@@ -798,8 +846,4 @@ function bind() {
     app.lastReply = resumed.reply || { kind: 'resume', text: say(app.state.lang, 'resumeAll') + (last ? ' ' + last : '') };
   }
   render();
-  // Handy for testing and demos: window.arrival.submit("next")
-  window.arrival = { submit, get state() { return app.state; }, get rates() { return app.rates; }, get reply() { return app.lastReply; },
-    get status() { return app.status; }, get micOn() { return !!rec; },
-    get staff() { return $('staffCard').hidden ? null : { ...staffShown, local: $('staffLocal').hidden ? null : $('staffLocal').textContent, en: $('staffEn').textContent }; } };
-})();
+}
