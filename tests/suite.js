@@ -1204,6 +1204,12 @@ export async function runSuite(data, rates) {
         for (const [what, fg, bg, al] of [['bottom bar text', '#ffffff', [22, 19, 31], .66], ['airport bar text', '#3f2496', [236, 230, 251], .62]])
           check('ux', `glass ${what} keeps AA contrast`, cr(fg, mix(bg, al)) >= 4.5, cr(fg, mix(bg, al)).toFixed(2));
         check('ux', 'glass mic icon keeps AA for graphics (3:1)', cr('#ffffff', mix([91, 63, 184], .78)) >= 3, cr('#ffffff', mix([91, 63, 184], .78)).toFixed(2)); }
+      { const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+        const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+        const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        check('ux', 'header box: full app width like the bottom bar, compact on phones, larger from 900 px',
+          /\.top \{ margin: -16px calc\(-16px - var\(--rail-w\)\) 0 -16px;[^}]*background: #e4dcfb;/.test(css) && /\.top h1 \{ font-size: 22px;/.test(css) && /@media \(min-width: 900px\) \{\s*\.top \{ padding: 16px 20px; \}[\s\S]*?\.top h1 \{ font-size: 34px; \}/.test(css));
+        check('ux', 'header text keeps AA on the lavender box', cr('#4a2fa3', '#e4dcfb') >= 4.5 && cr('#3b2a85', '#e4dcfb') >= 4.5, cr('#3b2a85', '#e4dcfb').toFixed(2)); }
       check('ux', 'every airport change leaves a line in Previous chat', /if \(out\.state\.airport && out\.state\.airport !== before\.airport\)[\s\S]{0,200}airportChanged/.test(m));
       check('ux', 'footer order: Built on JesTiny Guide, Terms, Privacy, About the data; panels in-app (no redirect)',
         /id="siteLink" href="https:\/\/jestinyguide\.com" target="_blank" rel="noopener"[\s\S]*?id="termsBtn" data-info="terms"[\s\S]*?id="privacyBtn" data-info="privacy"[\s\S]*?id="aboutDataBtn" data-info="about"/.test(html) && /<section class="info-panel" id="infoPanel" role="dialog"/.test(html) && /id="infoClose"/.test(html));
