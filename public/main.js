@@ -485,6 +485,7 @@ function render() {
   $('speakBtn').setAttribute('aria-label', app.status === 'speaking' ? L.stopReading : L.readAgain);
   $('speakBtn').title = $('speakBtn').getAttribute('aria-label');
   $('railAskLabel').textContent = L.railAsk; $('micHint').textContent = L.micLabel;
+  { const RS = say(lang, 'railShort'); $('railMicLabel').textContent = RS.mic; $('railKeysLabel').textContent = RS.keys; $('railQuickLabel').textContent = RS.quick; $('railTipsLabel').textContent = RS.tips; }
   $('clearChatBtn').textContent = L.clearChat; $('clearAsk').textContent = L.clearAsk;
   $('clearYes').textContent = L.yes; $('clearNo').textContent = L.no;
   $('tTips').textContent = L.tipsBtn; $('tTraps').textContent = L.trapsBtn;

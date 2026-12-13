@@ -1277,6 +1277,14 @@ export async function runSuite(data, rates) {
     check('ux', 'Tips on screen: first 3, then More tips (tap again to hide)', /id="tipList"[\s\S]*id="moreTipsBtn"/.test(talk) && /li\.hidden = i >= 3 && !app\.moreTips/.test(mainSrc2()) && /app\.moreTips = !app\.moreTips/.test(mainSrc2()));
     check('ux', 'FAQs button and list sit in the side-bar Tips panel', /id="tipsPanel"[\s\S]*id="tFaq"[\s\S]*id="faqList"[\s\S]*?<\/div>\s*<\/div>/.test(html));
     check('ux', 'an FAQ tap sends the question exactly as typed', /submit\(q, \{ keepLang: true \}\)/.test(mainSrc2()));
+    { const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+      const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+      const contrastRatio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+      check('ux', 'side bar: solid white, purple border, shadow; purple toggle', /\.rail \{ background: #fff;[^}]*border: 2px solid var\(--brand\);[^}]*box-shadow/.test(css) && /\.rail-toggle \{ background: var\(--brand\); color: #fff; \}/.test(css));
+      check('ux', 'every side-bar icon has its own colour class and a label', ['railAsk', 'railMic', 'railKeys', 'railQuick', 'railTips'].every((id) => new RegExp(`class="rail-btn rail-[a-z]+" id="${id}"[^>]*>[\\s\\S]*?<span class="rail-label" id="${id}Label"></span></button>`).test(html)));
+      for (const l of ['en-IN', 'hi-IN', 'te-IN']) { const RS = say(l, 'railShort'); check('ux', `[${l}] short side-bar labels`, ['mic', 'keys', 'quick', 'tips'].every((k) => RS[k] && RS[k].length <= 9)); }
+      for (const [fg, bg, name] of [['#ffffff', '#3f2496', 'Ask'], ['#ffffff', '#137a0b', 'Mic'], ['#ffffff', '#1f3a93', 'Keyboard'], ['#1a1000', '#ff9933', 'Quick'], ['#ffffff', '#0b6b6b', 'Tips'], ['#ffffff', '#5b3fb8', 'toggle']])
+        check('ux', `side bar ${name}: label contrast ${contrastRatio(fg, bg).toFixed(1)}:1 meets AA`, contrastRatio(fg, bg) >= 4.5); }
     check('ux', 'Previous chat has Clear chat with a Yes / No question', /id="history"[\s\S]*id="clearChatBtn"[\s\S]*id="clearConfirm"[\s\S]*id="clearYes"[\s\S]*id="clearNo"[\s\S]*<\/details>/.test(html));
     { const m = mainSrc2(); const y = m.slice(m.indexOf("$('clearYes').onclick"), m.indexOf("$('prevChatBtn').onclick"));
       check('ux', 'Clear chat Yes keeps airport, terminal, route and saved trip (only the history changes)', y.includes('app.history') && !/state\.|submit\(|store\.set|clearTrip|restart/.test(y.replace('rememberTrip()', ''))); }

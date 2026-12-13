@@ -815,6 +815,13 @@ const FAQ = {
     'టాక్సీ స్టాండ్ ఎక్కడ ఉంది?', 'టాక్సీ ఎంత అవుతుంది?', 'రాత్రి ఏ కౌంటర్ ఓపెన్‌గా ఉంటుంది?', 'డబ్బు ఇమ్మిగ్రేషన్ ముందా తర్వాతా మార్చాలి?', 'ఏ టెర్మినల్ అని తెలియదు', 'నాకు కనెక్టింగ్ ఫ్లైట్ ఉంది', 'నాకు సహాయం కావాలి'] },
 };
 for (const l of Object.keys(FAQ)) { T[l].faq = FAQ[l]; }
+// Short labels under the side-bar icons
+const RAIL_SHORT = {
+  en: { mic: 'Mic', keys: 'Type', quick: 'Quick', tips: 'Tips' },
+  hi: { mic: 'बोलें', keys: 'लिखें', quick: 'बटन', tips: 'सलाह' },
+  te: { mic: 'మైక్', keys: 'టైప్', quick: 'బటన్లు', tips: 'చిట్కాలు' },
+};
+for (const l of Object.keys(RAIL_SHORT)) { T[l].railShort = RAIL_SHORT[l]; }
 for (const l of Object.keys(CLARIFY)) { const c = CLARIFY[l]; T[l].cardAsk = c.cardAsk; T[l].taxiAsk = c.taxiAsk; T[l].changeAsk = c.changeAsk; T[l].clarifyChoice = c.choice; }
 // Doesn't know the airport
 const AIRPORT_UNSURE = {

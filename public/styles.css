@@ -385,3 +385,23 @@ body.rail-collapsed { --rail-w: 18px; }
 .faq-list { grid-column: 1 / -1; display: grid; gap: 6px; max-height: 42vh; overflow-y: auto; }
 .faq-list[hidden] { display: none; }
 .btn.faq-q { min-height: 44px; font-size: 15px; text-align: left; justify-content: flex-start; background: #fff; border: 2px solid var(--line); color: var(--ink); }
+
+/* Side bar: solid white, strong purple border and shadow; each icon in its own colour with a short label */
+.rail { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; border: 2px solid var(--brand);
+  box-shadow: 0 6px 18px rgba(40, 20, 100, .35), 0 1px 3px rgba(0, 0, 0, .2); }
+.rail-btn, .rail-ask { width: 44px; height: auto; min-height: 48px; border-radius: 14px; border: 0; padding: 5px 0 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #fff; }
+.rail-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.rail-btn .rail-label { font-size: 10px; font-weight: 800; line-height: 1.1; color: currentColor; max-width: 44px; overflow-wrap: anywhere; text-align: center; }
+.rail-ask { background: #3f2496; }            /* deep purple */
+.rail-mic { background: #137a0b; }            /* green */
+.rail-keys { background: #1f3a93; }           /* navy blue */
+.rail-quick { background: #ff9933; color: #1a1000; }   /* saffron, dark icon */
+.rail-tips { background: #0b6b6b; }           /* teal */
+.rail-btn[aria-expanded="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
+.rail-btn[aria-expanded="true"].rail-ask { background: #3f2496; } .rail-btn[aria-expanded="true"].rail-mic { background: #137a0b; }
+.rail-btn[aria-expanded="true"].rail-keys { background: #1f3a93; } .rail-btn[aria-expanded="true"].rail-quick { background: #ff9933; }
+.rail-btn[aria-expanded="true"].rail-tips { background: #0b6b6b; }
+.rail-btn[aria-expanded="true"] svg { fill: currentColor; }
+.rail-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rail-toggle { background: var(--brand); color: #fff; }
